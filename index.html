@@ -222,6 +222,14 @@ input::placeholder,textarea::placeholder{color:#7f9e97}
 .row>button{flex:1 1 160px}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;width:max-content;max-width:min(92vw,480px);padding:12px 16px;border-radius:14px;background:var(--s3);border:1px solid var(--gold);box-shadow:0 8px 24px rgba(0,0,0,.35);font-weight:800}
 .ver{margin:26px 0 0;text-align:center;font-size:13px;color:var(--mute)}
+.letter{background:color-mix(in srgb,var(--gold) 10%,var(--s1));border-color:var(--gold)}
+.letter .k{color:var(--gold)}
+.diary .k{color:var(--mana)}
+.diary p b{color:var(--ink)}
+.dst{margin:10px 0 0!important;font-size:14px;font-weight:800;color:var(--mute)}
+.dst.ok{color:var(--mana)}
+.dst.bad{color:var(--coral)}
+.moodl{display:block;margin-top:6px;font-size:13px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){.buddy{animation:none}.sheet .in,.modal .in{animation:none}.spark{display:none}.lbar i,.ring circle{transition:none}}
 @media (max-width:370px){.q{grid-template-columns:46px minmax(0,1fr) auto;gap:10px}.q .ic{width:46px;height:46px}.q .ic svg{width:36px;height:36px}.arts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -259,6 +267,8 @@ const WDF=['воскресенье','понедельник','вторник','�
 const WDTO=['в воскресенье','в понедельник','во вторник','в среду','в четверг','в пятницу','в субботу'];
 const RANKS=[[0,'Ученик фонаря'],[100,'Следопыт'],[250,'Картограф'],[450,'Мастер карт'],[700,'Хранитель Пути'],[1000,'Маг Башни']];
 const KIND={map:'Квест карты',main:'Главный квест',side:'Побочный квест',eng:'Каждый день'};
+const GH={owner:'Bega17',repo:'put-maga-diary'};
+const TKEY='puty-gh-token';
 
 const ART={
 lantern:{n:'Фонарь с искрой',f:'Светит тем, кто идёт к Башне. Внутри живёт {s}.'},
@@ -378,7 +388,7 @@ const dshort=s=>{const d=parse(s);return d.getDate()+' '+MON[d.getMonth()];};
 const sp=t=>esc(t).replace(/\{s\}/g,'<b>'+esc(S.spirit)+'</b>');
 const spPlain=t=>String(t).replace(/\{s\}/g,S.spirit);
 
-function def(){return {v:2,hero:'Бега',spirit:'Искра',intro:false,done:{},checks:{},notes:{},spells:{},riddles:{},honest:{},timer:null,sound:false,vibe:true};}
+function def(){return {v:2,hero:'Бега',spirit:'Искра',intro:false,done:{},checks:{},notes:{},spells:{},riddles:{},honest:{},diary:{},bonus:{},letters:{},sync:{},timer:null,sound:false,vibe:true};}
 function load(){
 const d=def();let o=null;
 try{o=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){o=null;}
@@ -390,7 +400,7 @@ return d;
 let S=load();
 let canSave=true;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));canSave=true;}catch(e){canSave=false;}}
-const ui={tab:'today',ci:0,sheet:null,dur:{},flow:null,mq:[],tick:0,rang:false,introStep:0,resetArm:0};
+const ui={tab:'today',ci:0,sheet:null,dur:{},flow:null,mq:[],tick:0,rang:false,introStep:0,resetArm:0,dr:{},mood:null,dEdit:false,syncing:null,syncErr:{},ghSt:''};
 
 function chDone(c){return c.quests.every(q=>S.done[q.id]);}
 function mainDone(c){const m=c.quests.filter(q=>q.kind==='main');return m.length?m.every(q=>S.done[q.id]):c.quests.some(q=>S.done[q.id]);}
@@ -398,6 +408,8 @@ function xpAll(){
 let x=S.intro?5:0;
 for(const q of QS)if(S.done[q.id]){x+=q.xp;if(String(S.spells[q.id]||'').trim())x+=5;}
 for(const c of CH){const r=S.riddles[c.id];if(r&&r.ok)x+=10;if(chDone(c))x+=20;}
+for(const d in S.diary){const e=S.diary[d];if(e&&String(e.did||'').trim())x+=10;}
+for(const d in S.bonus){const b=Math.round(+S.bonus[d]);if(b>0&&b<=100)x+=b;}
 return x;
 }
 const lvlOf=x=>Math.floor(x/50)+1;
@@ -407,6 +419,7 @@ function streak(){
 const days=new Set();
 for(const id in S.done){const ts=S.done[id];if(typeof ts==='number')days.add(iso(new Date(ts)));}
 for(const id in S.riddles){const r=S.riddles[id];if(r&&typeof r.t==='number')days.add(iso(new Date(r.t)));}
+for(const d in S.diary)if(/^\d{4}-\d\d-\d\d$/.test(d))days.add(d);
 let d=today(),n=0;if(!days.has(d))d=add(d,-1);
 while(days.has(d)){n++;d=add(d,-1);}
 return n;
@@ -426,6 +439,85 @@ notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='si
 function buzz(p){if(S.vibe&&navigator.vibrate){try{navigator.vibrate(p);}catch(e){}}}
 let toastT=0;
 function toast(m){const el=$('#toast');el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;},2600);}
+
+/* ---------- diary on GitHub ---------- */
+function tok(){try{return localStorage.getItem(TKEY)||'';}catch(e){return '';}}
+function b64e(str){const b=new TextEncoder().encode(str);let o='';for(let i=0;i<b.length;i+=8192)o+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(o);}
+function b64d(str){const bin=atob(String(str).replace(/\s/g,''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u);}
+function gh(path,opt){
+opt=opt||{};
+const h={'Accept':'application/vnd.github+json','Authorization':'Bearer '+tok(),'X-GitHub-Api-Version':'2022-11-28'};
+if(opt.body)h['Content-Type']='application/json';
+return fetch('https://api.github.com/repos/'+GH.owner+'/'+GH.repo+path,{method:opt.method||'GET',cache:'no-store',headers:h,body:opt.body});
+}
+function ghErr(st){return st===401?'токен не подходит, проверь, что скопировал его целиком':st===403?'токену не хватает прав: нужен Contents — Read and write':st===404?'репозиторий не виден: проверь название put-maga-diary и доступ токена к нему':st===409||st===422?'конфликт версий, нажми «Отправить ещё раз»':'GitHub ответил '+st;}
+async function ghPut(file,text,msg){
+let sha;
+const g=await gh('/contents/'+file);
+if(g.ok){const j=await g.json();sha=j.sha;}else if(g.status!==404)throw {st:g.status};
+const body={message:msg,content:b64e(text)};if(sha)body.sha=sha;
+const p=await gh('/contents/'+file,{method:'PUT',body:JSON.stringify(body)});
+if(!p.ok)throw {st:p.status};
+}
+async function ghGet(file){const g=await gh('/contents/'+file);if(!g.ok)return null;const j=await g.json();return j&&j.content?b64d(j.content):null;}
+function diaryMD(d){
+const e=S.diary[d]||{},c=CH.find(z=>z.date===d),x=xpAll(),sk=streak();
+const qs=QS.filter(q=>S.done[q.id]&&iso(new Date(S.done[q.id]))===d);
+let m='# Дневник · '+dlong(d)+' '+d.slice(0,4)+'\n\n';
+if(c)m+='Глава: '+c.num+' «'+c.title+'»\n';
+m+='Самочувствие: '+(e.mood?e.mood+' из 5':'не указано')+'\n\n## Что сделал\n'+(String(e.did||'').trim()||'—')+'\n\n## Что помешало\n'+(String(e.block||'').trim()||'—')+'\n\n## Из игры\n';
+m+=qs.length?qs.map(q=>'- Пройдено: «'+q.t+'» ('+q.task+')'+(String(S.spells[q.id]||'').trim()?'; заклинание: «'+S.spells[q.id]+'»':'')).join('\n')+'\n':'- Квестов в этот день не отмечено\n';
+const r=c&&S.riddles[c.id];if(r)m+='- Загадка: '+(r.ok?'верно':'мимо')+'\n';
+if(S.honest[d])m+='- Честная строка про этот день: «'+S.honest[d]+'»\n';
+if(qs.some(q=>q.id==='c1-map')&&String(S.notes['c1-map']||'').trim())m+='- Заметки карты: '+S.notes['c1-map']+'\n';
+if(S.bonus[d])m+='- Бонус Гильдии: +'+S.bonus[d]+'\n';
+m+='- Свет: '+x+', уровень '+lvlOf(x)+', ранг «'+RANKS[rankOf(x)][1]+'», серия '+sk+' '+pl(sk,['день','дня','дней'])+'\n';
+return m;
+}
+async function pushDiary(d,quiet){
+if(!tok()||!S.diary[d])return;
+ui.syncing=d;render();
+try{
+await ghPut('diary/'+d+'.md',diaryMD(d),'Дневник '+d);
+await ghPut('state.json',JSON.stringify(S,null,1),'Прогресс '+d);
+S.sync[d]=Date.now();delete ui.syncErr[d];save();
+if(!quiet)toast('Запись ушла в дневник на GitHub');
+}catch(err){ui.syncErr[d]=err&&err.st?ghErr(err.st):'нет связи с GitHub';if(!quiet)toast('Не отправилось: '+ui.syncErr[d]);}
+ui.syncing=null;render();
+}
+async function ghTest(){
+if(!tok()){ui.ghSt='Сначала вставь токен';render();return;}
+ui.ghSt='Проверяю…';render();
+try{
+const r=await gh('');
+if(!r.ok){ui.ghSt='Не вышло: '+ghErr(r.status);render();return;}
+await ghPut('state.json',JSON.stringify(S,null,1),'Подключение дневника');
+ui.ghSt='Связь есть: записи будут уходить в put-maga-diary ✓';render();
+const pend=Object.keys(S.diary).filter(d=>!S.sync[d]||S.sync[d]<(S.diary[d].t||0));
+for(const d of pend)await pushDiary(d,true);
+letterAt=0;fetchLetter();
+}catch(err){ui.ghSt='Не вышло: '+(err&&err.st?ghErr(err.st):'нет связи с GitHub');render();}
+}
+let letterAt=0;
+async function fetchLetter(){
+const t=today();
+if(!tok()||S.letters[t]||Date.now()-letterAt<60000)return;
+letterAt=Date.now();
+try{
+const raw=await ghGet('letters/'+t+'.json');if(!raw)return;
+const o=JSON.parse(raw);if(!o||typeof o.text!=='string')return;
+S.letters[t]={title:String(o.title||'Письмо Гильдии').slice(0,80),text:o.text.slice(0,3000),bonus:Math.max(0,Math.min(100,Math.round(+o.bonus||0)))};
+save();buzz(20);render();toast('Пришло письмо Гильдии');
+}catch(e){}
+}
+function diaryStatus(d){
+const e=S.diary[d];if(!e)return '';
+if(ui.syncing===d)return '<p class="dst">Отправляю в дневник…</p>';
+if(!tok())return '<p class="dst">Сохранено в телефоне. Чтобы Claude видел запись, подключи GitHub: Сумка → Дневник на GitHub.</p>';
+if(ui.syncErr[d])return '<p class="dst bad">Не отправилось: '+esc(ui.syncErr[d])+'</p><div class="row"><button type="button" class="sec2" data-a="dretry" data-d="'+d+'">Отправить ещё раз</button></div>';
+if(S.sync[d]&&S.sync[d]>=(e.t||0))return '<p class="dst ok">В дневнике на GitHub ✓</p>';
+return '<p class="dst">Ждёт отправки</p><div class="row"><button type="button" class="sec2" data-a="dretry" data-d="'+d+'">Отправить</button></div>';
+}
 
 /* ---------- drawings ---------- */
 function sigil(ri,lv){
@@ -537,6 +629,8 @@ function todayView(){
 const t=today(),c=CH[ui.ci],st=chState(c,t),i=ui.ci;
 let h='';
 if(t>LAST&&i===CH.length-1)h+='<div class="card meta" style="margin-bottom:14px"><span class="k">Пробные дни позади</span><p>Это были пролог и три главы. Скажи Claude, что понравилось и что нет, и он напишет продолжение.</p></div>';
+const LT=S.letters[t];
+if(LT&&i===chIndexFor(t))h+='<div class="card letter" style="margin-bottom:14px"><span class="k">'+esc(LT.title)+' · '+dshort(t)+'</span><p>'+esc(LT.text).replace(/\n/g,'<br>')+'</p>'+(LT.bonus?(S.bonus[t]?'<p class="dst ok">Получено: +'+LT.bonus+' света</p>':'<div class="acts"><button type="button" class="big" data-a="letter">Забрать +'+LT.bonus+' света</button></div>'):'')+'</div>';
 h+='<div class="hero"><div class="scene">'+scene(c)+'</div><div class="buddy">'+buddySVG(chDone(c))+'</div></div><div class="bubble">'+esc(sayLine(c,t))+'</div>';
 h+='<div class="chh"><button type="button" class="navb" data-a="prev" aria-label="Предыдущая глава"'+(i<=0?' disabled':'')+'>‹</button><div><span class="lab">'+c.num+' · '+dlong(c.date)+(st==='today'?' · сегодня':'')+'</span><h1>'+c.title+'</h1></div><button type="button" class="navb" data-a="next" aria-label="Следующая глава"'+(i>=CH.length-1?' disabled':'')+'>›</button></div>';
 h+='<p class="story">'+sp(c.intro)+'</p><p class="say"><b>'+esc(S.spirit)+':</b> '+sp(c.say)+'</p>';
@@ -549,6 +643,14 @@ h+='<div class="sec card rid"><span class="k">Загадка: '+esc(S.spirit)+' 
 h+='<div class="sec"><div class="sech"><h2>Расписание дня</h2></div><ul class="tl">'+c.events.map(e=>'<li class="'+(e[2]||'')+'"><time>'+e[0]+'</time><span>'+esc(e[1])+'</span></li>').join('')+'</ul></div>';
 if(mainDone(c)&&st!=='future')h+='<div class="sec card endc"><span class="k">Сцена дня'+(chDone(c)?' · глава пройдена':'')+'</span><p>'+sp(c.end)+'</p></div>';
 else h+='<div class="sec card endc wait"><span class="k">Сцена дня</span><p>Откроется, когда пройдёшь '+(c.quests.some(q=>q.kind==='main')?'главные квесты':'хотя бы один квест')+'.</p></div>';
+if(i===chIndexFor(t)){
+const e=S.diary[t],ed=!e||ui.dEdit;
+h+='<div class="sec card diary"><span class="k">Вечерняя запись · '+dshort(t)+(e?'':' · +10')+'</span>';
+if(!ed){h+='<p><b>Что сделал:</b> '+esc(e.did)+'</p>'+(String(e.block||'').trim()?'<p><b>Что помешало:</b> '+esc(e.block)+'</p>':'')+'<p><b>Самочувствие:</b> '+(e.mood?e.mood+' из 5':'не указано')+'</p>'+diaryStatus(t)+'<div class="row"><button type="button" class="sec2" data-a="dedit">Изменить запись</button></div>';}
+else{const dd=ui.dr.dd??(e?e.did:''),db=ui.dr.db??(e?e.block||'':''),md=ui.mood??(e?e.mood:0);
+h+='<p>Пара строк о дне. Их прочитает Claude, чтобы точнее подбирать квесты и свет.</p><label class="fld" for="dDid">Что сделал сегодня</label><textarea id="dDid" rows="3" maxlength="2000" placeholder="Например: сделал UMAP, послушал полчаса Исаева">'+esc(dd)+'</textarea><label class="fld" for="dBlock">Что помешало</label><textarea id="dBlock" rows="2" maxlength="1000" style="min-height:66px" placeholder="Если ничего — оставь пустым">'+esc(db)+'</textarea><span class="fld">Самочувствие</span><div class="chips">'+[1,2,3,4,5].map(n=>'<button type="button" class="chip" data-mood="'+n+'" aria-pressed="'+(md===n)+'">'+n+'</button>').join('')+'</div><span class="moodl">1 — совсем без сил, 5 — отлично</span><div class="acts"><button type="button" class="big" data-a="diary">Записать в дневник</button></div>';}
+h+='</div>';
+}
 h+='<p class="ver">Пробный путь: пролог и три главы</p>';
 $('#v-today').innerHTML=h;
 }
@@ -570,8 +672,13 @@ const keys=Object.keys(ART),own=keys.filter(owned).length;
 h+='<div class="sec"><div class="sech"><h2>Находки</h2><span>'+own+' из '+keys.length+'</span></div><div class="arts">'+keys.map(k=>{const o=owned(k);return '<button type="button" class="art'+(o?'':' off')+'" data-art="'+k+'">'+icon(k)+'<b>'+(o?ART[k].n:'???')+'</b></button>';}).join('')+'</div></div>';
 const spells=QS.filter(q=>S.done[q.id]&&String(S.spells[q.id]||'').trim());
 h+='<div class="sec"><div class="sech"><h2>Гримуар</h2><span>'+spells.length+' '+pl(spells.length,['заклинание','заклинания','заклинаний'])+'</span></div><div class="card">'+(spells.length?spells.map(q=>'<div class="spl"><small>'+q.ch.num+' · '+q.t+'</small><p>'+esc(S.spells[q.id])+'</p></div>').join(''):'<p class="empty">Пока пусто. После квеста запиши, что ты теперь умеешь, — это и есть заклинание.</p>')+'</div></div>';
+const dk=Object.keys(S.diary).sort().reverse();
+h+='<div class="sec"><div class="sech"><h2>Дневник</h2><span>'+dk.length+' '+pl(dk.length,['запись','записи','записей'])+'</span></div><div class="card">'+(dk.length?dk.map(d=>{const e=S.diary[d];return '<div class="spl"><small>'+dlong(d)+' · самочувствие '+(e.mood||'—')+' · '+(S.sync[d]&&S.sync[d]>=(e.t||0)?'в GitHub ✓':tok()?'не отправлено':'только в телефоне')+'</small><p>'+esc(String(e.did||'').slice(0,200))+'</p></div>';}).join(''):'<p class="empty">Пока пусто. Вечерняя запись — внизу вкладки «Сегодня».</p>')+'</div></div>';
+const lk=Object.keys(S.letters).sort().reverse();
+if(lk.length)h+='<div class="sec"><div class="sech"><h2>Письма Гильдии</h2><span>'+lk.length+'</span></div><div class="card">'+lk.map(d=>'<div class="spl"><small>'+dlong(d)+(S.bonus[d]?' · +'+S.bonus[d]+' света':'')+'</small><p>'+esc(S.letters[d].text).replace(/\n/g,'<br>')+'</p></div>').join('')+'</div></div>';
 h+='<div class="sec"><div class="sech"><h2>Ранги</h2></div><ol class="ranks">'+RANKS.map((r,k)=>'<li class="'+(x>=r[0]?'on':'')+(k===ri?' cur':'')+'"><span>'+r[1]+'</span><b>'+r[0]+' света</b></li>').join('')+'</ol></div>';
 h+='<div class="sec"><div class="sech"><h2>Настройки</h2></div><div class="card"><label class="fld" for="heroIn" style="margin-top:0">Твоё имя</label><input type="text" id="heroIn" maxlength="24" value="'+esc(S.hero)+'"><label class="fld" for="nmIn">Имя спутника</label><input type="text" id="nmIn" maxlength="24" value="'+esc(S.spirit)+'"><label class="setr" style="margin-top:10px"><input type="checkbox" data-a="sound"'+(S.sound?' checked':'')+'><span>Звук наград</span></label><label class="setr"><input type="checkbox" data-a="vibe"'+(S.vibe?' checked':'')+'><span>Вибрация</span></label></div>';
+h+='<div class="card" style="margin-top:10px"><span class="k" style="color:var(--mute)">Дневник на GitHub</span><p style="color:var(--soft)">Записи уходят в закрытый репозиторий '+GH.owner+'/'+GH.repo+'. Токен хранится только в этом телефоне.</p><label class="fld" for="ghIn">Токен GitHub</label><input type="password" id="ghIn" autocomplete="off" spellcheck="false" placeholder="'+(tok()?'Токен сохранён':'github_pat_…')+'"><div class="row"><button type="button" class="sec2" data-a="ghsave">'+(tok()?'Проверить связь':'Сохранить и проверить')+'</button>'+(tok()?'<button type="button" class="sec2" data-a="ghforget">Убрать токен</button>':'')+'</div><p class="dst'+(/✓/.test(ui.ghSt)?' ok':/^Не вышло/.test(ui.ghSt)?' bad':'')+'">'+esc(ui.ghSt||(tok()?'Токен сохранён':'Токен ещё не добавлен'))+'</p></div>';
 h+='<div class="card" style="margin-top:10px"><span class="k" style="color:var(--mute)">Сохранение</span><p style="color:var(--soft)">Прогресс хранится в этом браузере. Копия пригодится для переноса или чтобы показать Claude.</p><div class="row"><button type="button" class="sec2" data-a="copy">Скопировать прогресс</button></div><label class="fld" for="impIn">Вставить копию</label><textarea id="impIn" placeholder="Сюда вставляется скопированный текст"></textarea><div class="row"><button type="button" class="sec2" data-a="imp">Восстановить</button><button type="button" class="sec2" data-a="reset" style="border-color:var(--coral);color:var(--coral)">'+(ui.resetArm?'Точно? Нажми ещё раз':'Начать заново')+'</button></div>'+(canSave?'':'<p style="color:var(--coral)">Браузер не даёт сохранять: прогресс пропадёт после закрытия.</p>')+'</div></div>';
 $('#v-bag').innerHTML=h;
 }
@@ -579,7 +686,7 @@ function render(){
 renderTop();
 $$('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===ui.tab)));
 $('#v-today').hidden=ui.tab!=='today';$('#v-path').hidden=ui.tab!=='path';$('#v-bag').hidden=ui.tab!=='bag';
-if(ui.tab==='today')todayView();else if(ui.tab==='path')pathView();else bagView();
+{const ae=document.activeElement,typing=v=>ae&&$(v).contains(ae)&&ae.matches('textarea,input[type=text],input[type=password]');if(ui.tab==='today'){if(!typing('#v-today'))todayView();}else if(ui.tab==='path')pathView();else if(!typing('#v-bag'))bagView();}
 if(ui.sheet)renderSheet();
 }
 
@@ -708,6 +815,7 @@ if(ok){chime();buzz(25);toast('Верно! +10 света');}else{buzz([60]);toa
 render();gainCheck(before);return;}
 const sb=T.closest('[data-step]');if(sb&&!sb.disabled){const id=ui.sheet,k=+sb.dataset.step;const arr=Array.isArray(S.checks[id])?S.checks[id].slice():[];arr[k]=!arr[k];S.checks[id]=arr;save();buzz(10);renderSheet();return;}
 const db=T.closest('[data-dur]');if(db){ui.dur[ui.sheet]=+db.dataset.dur;renderSheet();return;}
+const mb=T.closest('[data-mood]');if(mb){ui.mood=+mb.dataset.mood;render();return;}
 const a=T.closest('[data-a]');if(!a)return;
 if(a.matches('input'))return;
 const k=a.dataset.a;
@@ -728,6 +836,12 @@ const before=xpAll();S.intro=true;save();nextModal();render();chime();buzz([20,4
 pushModal('<span class="mk">Первая находка</span><div class="mart">'+icon('lantern')+'</div><h2>'+ART.lantern.n+'</h2><p>'+sp(ART.lantern.f)+'</p><div class="gain">+5 света</div><div class="acts"><button type="button" class="big" data-a="mclose">В путь</button></div>',sparkle);
 gainCheck(before);}
 else if(k==='claim')claim();
+else if(k==='diary'){const t=today();const did=(($('#dDid')||{}).value||'').trim(),blk=(($('#dBlock')||{}).value||'').trim();if(!did){toast('Напиши хотя бы пару слов о дне');const i=$('#dDid');if(i)i.focus();return;}const before=xpAll(),first=!S.diary[t],prev=S.diary[t]||{};S.diary[t]={did:did.slice(0,2000),block:blk.slice(0,1000),mood:ui.mood??prev.mood??0,t:Date.now(),ch:(CH.find(c=>c.date===t)||{}).id||null};ui.dEdit=false;ui.mood=null;delete ui.dr.dd;delete ui.dr.db;save();a.blur();render();if(first){chime();buzz([20,40,20]);toast('Запись сохранена · +10 света');}else toast('Запись обновлена');gainCheck(before);pushDiary(t,true);}
+else if(k==='dedit'){ui.dEdit=true;render();}
+else if(k==='dretry'){pushDiary(a.dataset.d);}
+else if(k==='letter'){const t=today(),L=S.letters[t];if(!L||S.bonus[t])return;const before=xpAll();S.bonus[t]=L.bonus;save();chime('up');buzz([20,40,20]);render();toast('+'+L.bonus+' света от Гильдии');gainCheck(before);if(S.diary[t])pushDiary(t,true);}
+else if(k==='ghsave'){const v=(($('#ghIn')||{}).value||'').trim();if(v){try{localStorage.setItem(TKEY,v);}catch(err){toast('Браузер не даёт сохранить токен');return;}}ghTest();}
+else if(k==='ghforget'){try{localStorage.removeItem(TKEY);}catch(err){}ui.ghSt='Токен убран';render();}
 else if(k==='mclose'){nextModal();}
 else if(k==='honest'){const v=(($('#honIn')||{}).value||'').trim();if(!v){const i=$('#honIn');if(i)i.focus();return;}S.honest[a.dataset.d]=v.slice(0,200);save();render();toast('Спасибо за честность. Туман стал понятнее');}
 else if(k==='copy'){const txt=JSON.stringify(S),box=$('#impIn');const man=()=>{box.value=txt;box.focus();box.select();toast('Скопируй текст из поля');};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>toast('Прогресс скопирован'),man);else man();}
@@ -741,10 +855,10 @@ else if(el.id==='heroIn'){const v=el.value.trim();if(v){S.hero=v.slice(0,24);sav
 else if(el.id==='nmIn'){const v=el.value.trim();if(v){S.spirit=v.slice(0,24);save();render();toast('Теперь спутника зовут '+S.spirit);}}
 else if(el.id==='ntIn'){S.notes[ui.sheet]=el.value.slice(0,2000);save();}
 });
-document.addEventListener('input',e=>{if(e.target.id==='ntIn'&&ui.sheet){S.notes[ui.sheet]=e.target.value.slice(0,2000);save();}});
+document.addEventListener('input',e=>{const el=e.target;if(el.id==='ntIn'&&ui.sheet){S.notes[ui.sheet]=el.value.slice(0,2000);save();}else if(el.id==='dDid')ui.dr.dd=el.value;else if(el.id==='dBlock')ui.dr.db=el.value;});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#modal').hidden&&!ui.flow&&S.intro)nextModal();else if(ui.sheet)closeSheet();}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();render();}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();render();fetchLetter();}});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['today','path','bag'].includes(h)&&h!==ui.tab){ui.tab=h;render();}});
 
 /* ---------- start ---------- */
@@ -752,6 +866,7 @@ ui.ci=chIndexFor(today());
 {const h=location.hash.slice(1);if(['today','path','bag'].includes(h))ui.tab=h;}
 render();
 if(!S.intro)pushModal(introHTML());
+fetchLetter();
 if(S.timer){if(!QBY[S.timer.q]){S.timer=null;save();}else startTick();}
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 }
