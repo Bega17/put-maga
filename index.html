@@ -13,21 +13,23 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Unbounded:wght@600;700&display=swap">
 <style>
 /* VOICE a cosy fantasy game you want to open every day: warm, playful, clear
-   IDEA a cartographer-mage's journey: each day is a chapter, quests are his real tasks, the fog lifts as he works
-   PICTURE the chapter scene with the lantern companion; the fog map; the bag of artifacts
-   COLOUR night teal world, lantern gold for light, mint for done, coral for misses, lilac for riddles
+   IDEA a cartographer-mage's day: each day is a chapter with a real timetable; quests are his real tasks with plan vs fact
+   PICTURE the chapter scene with the lantern companion; a glowing timeline with a "now" line; chests, scrolls, rings of light
+   COLOUR night teal world, lantern gold for light, mint for done, coral for now/deadlines, lilac for own tasks and riddles
    TYPE Unbounded for titles and numbers + Nunito for text
-   LAYOUT phone app: top bar, scene, story, quests, riddle, schedule; bottom tab bar; 560px column on wide screens */
+   LAYOUT phone app: top bar, scene, now card, ring, timeline, riddle, diary; bottom tab bar; 560px column on wide screens */
 :root{color-scheme:dark;--bg:#0c2329;--s1:#14353d;--s2:#1c4550;--s3:#245361;--line:#2d5a66;--ink:#f3f7ef;--soft:#d6e5df;--mute:#a7c4bc;--gold:#ffcf66;--mana:#63f0c9;--coral:#ff7a62;--lilac:#c9adff;--dark:#082025}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
 body{margin:0;min-height:100vh;background:radial-gradient(120% 50% at 50% 0%,#133740 0%,var(--bg) 70%) no-repeat,var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(1.4px 1.4px at 8% 12%,rgba(255,255,255,.7),transparent 60%),radial-gradient(1px 1px at 22% 30%,rgba(255,255,255,.5),transparent 60%),radial-gradient(1.2px 1.2px at 37% 8%,rgba(255,240,200,.6),transparent 60%),radial-gradient(1px 1px at 52% 22%,rgba(255,255,255,.45),transparent 60%),radial-gradient(1.5px 1.5px at 66% 6%,rgba(255,255,255,.7),transparent 60%),radial-gradient(1px 1px at 81% 18%,rgba(200,255,240,.55),transparent 60%),radial-gradient(1.2px 1.2px at 93% 33%,rgba(255,255,255,.5),transparent 60%),radial-gradient(1px 1px at 14% 52%,rgba(255,255,255,.35),transparent 60%),radial-gradient(1.2px 1.2px at 88% 58%,rgba(255,240,200,.4),transparent 60%),radial-gradient(1px 1px at 45% 70%,rgba(255,255,255,.3),transparent 60%),radial-gradient(1px 1px at 72% 82%,rgba(255,255,255,.3),transparent 60%),radial-gradient(1.3px 1.3px at 28% 90%,rgba(200,255,240,.35),transparent 60%);animation:tw 5s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.45}to{opacity:1}}
 button,input,textarea{font:inherit;color:inherit}
 button{-webkit-appearance:none;appearance:none;cursor:pointer;border:0;background:none;padding:0}
-.app{max-width:560px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(100px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(100px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 h1,h2,h3,.disp{font-family:Unbounded,Nunito,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.12;margin:0}
-h1{font-size:clamp(24px,7vw,30px);text-wrap:balance}
+h1{font-size:clamp(23px,6.6vw,29px);text-wrap:balance}
 h2{font-size:19px}
 h3{font-size:18px}
 .top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:2px 0 14px}
@@ -35,12 +37,12 @@ h3{font-size:18px}
 .rk b{display:block;font-weight:900;font-size:16px;line-height:1.2}
 .rk small{font-size:13px;color:var(--mute);font-weight:700}
 .lbar{height:9px;border-radius:5px;background:var(--s2);overflow:hidden;margin-top:5px}
-.lbar i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#ffad3d,var(--gold));box-shadow:0 0 10px rgba(255,207,102,.55);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.lbar i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#ffad3d,var(--gold));box-shadow:0 0 10px rgba(255,207,102,.55);transition:width .3s ease-out}
 .streak{display:grid;justify-items:center;min-width:48px;padding:4px 6px;border-radius:14px;background:var(--s1)}
 .streak svg{width:22px;height:22px}
 .streak b{font:700 15px/1.1 Unbounded,Nunito,sans-serif;color:var(--gold)}
 .streak small{font-size:13px;color:var(--mute);line-height:1.1}
-.hero{position:relative;height:clamp(200px,56vw,250px);border-radius:24px;overflow:hidden;background:var(--s1);box-shadow:0 12px 30px rgba(0,0,0,.28)}
+.hero{position:relative;height:clamp(176px,48vw,220px);border-radius:24px;overflow:hidden;background:var(--s1);box-shadow:0 12px 30px rgba(0,0,0,.28)}
 .scene{position:absolute;inset:0}
 .scene svg{width:100%;height:100%;display:block}
 .buddy{position:absolute;right:12px;bottom:8px;width:62px;height:82px;animation:bob 3.4s ease-in-out infinite}
@@ -53,24 +55,96 @@ h3{font-size:18px}
 .navb{width:44px;height:44px;border-radius:14px;background:var(--s1);border:1px solid var(--line);color:var(--ink);font-size:24px;line-height:1;display:grid;place-items:center}
 .navb:disabled{opacity:.25;cursor:default}
 .story{margin:10px 0 0;color:var(--soft)}
-.say{margin:10px 0 0;padding:12px 14px;border-radius:16px;background:var(--s1);border:1px solid var(--line);color:var(--soft)}
+.say{margin:10px 0 0;padding:12px 14px;border-radius:16px;background:var(--s2);border:1px solid var(--line);color:var(--soft)}
 .say b{color:var(--gold)}
+.plot{margin-top:12px;border-radius:16px;background:var(--s1);border:1.5px solid var(--line);padding:0 14px}
+.plot summary{min-height:48px;display:flex;align-items:center;gap:8px;font-weight:900;color:var(--gold);cursor:pointer;list-style:none}
+.plot summary::-webkit-details-marker{display:none}
+.plot summary::after{content:"▾";margin-left:auto;color:var(--mute)}
+.plot[open] summary::after{content:"▴"}
+.plot .story{margin:0 0 10px}
+.plot .say{margin:0 0 14px}
 .sec{margin-top:24px}
 .sech{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}
 .sech span{font-size:14px;color:var(--mute);font-weight:700;white-space:nowrap}
-.q{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;margin-bottom:10px;padding:12px;text-align:left;border-radius:18px;background:var(--s1);border:1.5px solid var(--line);color:var(--ink);position:relative}
-.q .ic{width:54px;height:54px;border-radius:16px;background:var(--s2);display:grid;place-items:center}
-.q .ic svg{width:42px;height:42px}
-.q .k{display:block;font-size:13px;font-weight:800;color:var(--mute)}
-.q b{display:block;font-size:17px;font-weight:900;line-height:1.25}
-.q .tk{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:var(--soft)}
-.q .rw{font:700 15px Unbounded,Nunito,sans-serif;color:var(--gold);white-space:nowrap}
-.q .ok{width:30px;height:30px;color:var(--mana)}
-.q.next{margin-top:18px;border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,207,102,.18)}
-.q.next::after{content:"следующий шаг";position:absolute;top:-12px;left:16px;padding:1px 10px;border-radius:999px;background:var(--gold);color:var(--dark);font-size:13px;font-weight:900}
-.q.done{background:color-mix(in srgb,var(--mana) 9%,var(--s1));border-color:color-mix(in srgb,var(--mana) 50%,var(--line))}
-.q.done b{color:var(--mana)}
-.q.lock{opacity:.62}
+/* now card */
+.nowc{position:relative;margin-top:14px;padding:14px 16px;border-radius:20px;background:linear-gradient(160deg,#1d4a55,#143a43);border:1.5px solid var(--line);box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.nowc .nk{display:block;font-size:13px;font-weight:900;color:var(--mana);letter-spacing:.02em}
+.nowc>b{display:block;margin-top:3px;font:700 19px/1.25 Unbounded,Nunito,sans-serif}
+.nowc p{margin:6px 0 0;color:var(--soft);font-size:15px}
+.nowc.cur{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,207,102,.16),0 10px 24px rgba(0,0,0,.25)}
+.nowc.cur .nk{color:var(--gold)}
+.nowc.run{border-color:var(--gold);background:linear-gradient(160deg,#2b5a44,#173f3b);text-align:center}
+.nowc.run .nk{color:var(--gold)}
+.nrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.nrow>*{flex:1 1 130px}
+.big-t{font:700 clamp(38px,11vw,50px)/1 Unbounded,Nunito,sans-serif;color:var(--gold);margin:10px 0 2px;text-shadow:0 0 18px rgba(255,207,102,.35);font-variant-numeric:tabular-nums}
+.lnk{display:inline;min-height:0;padding:0;margin-top:10px;color:var(--mute);font-weight:800;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+/* ring */
+.ringc{display:grid;grid-template-columns:74px minmax(0,1fr);gap:14px;align-items:center;margin-top:12px;padding:12px 14px;border-radius:20px;background:var(--s1);border:1.5px solid var(--line)}
+.rg{position:relative;width:74px;height:74px}
+.rg svg{width:100%;height:100%;display:block}
+.rg .pc{transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+.rg b{position:absolute;inset:0;display:grid;place-items:center;font:700 15px Unbounded,Nunito,sans-serif;color:var(--gold)}
+.rt .nk{display:block;font-size:13px;font-weight:900;color:var(--mute)}
+.rt>b{font:700 22px/1.15 Unbounded,Nunito,sans-serif;color:var(--gold)}
+.rt>b small{font-size:14px;color:var(--mute)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pills span{padding:3px 9px;border-radius:999px;background:var(--s2);font-size:13px;font-weight:800;color:var(--soft)}
+/* timeline */
+.tl2{list-style:none;margin:0;padding:0;position:relative}
+.tl2::before{content:"";position:absolute;left:73px;top:12px;bottom:12px;width:3px;border-radius:2px;background:var(--line)}
+.tr{position:relative;display:grid;grid-template-columns:60px 30px minmax(0,1fr);align-items:start;margin-bottom:8px}
+.tr>time{padding-top:12px;padding-right:2px;text-align:right;font:700 14px/1.15 Unbounded,Nunito,sans-serif;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tr>time small{display:block;margin-top:3px;font:800 12px/1 Nunito,sans-serif;color:var(--mute)}
+.tr>time.lab{font:800 12px/1.2 Nunito,sans-serif;color:var(--mute);white-space:normal}
+.nd{position:relative;z-index:1;justify-self:center;margin-top:14px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:3px solid var(--line)}
+.tr.done .nd{background:var(--mana);border-color:var(--mana)}
+.tr.cur .nd,.tr.run .nd{border-color:var(--gold);background:var(--gold);box-shadow:0 0 0 5px rgba(255,207,102,.22);animation:pls 1.6s ease-in-out infinite}
+@keyframes pls{50%{box-shadow:0 0 0 9px rgba(255,207,102,.04)}}
+.bd{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:10px 12px;text-align:left;border-radius:16px;background:var(--s1);border:1.5px solid var(--line);color:var(--ink);overflow:hidden}
+.bd .ic{width:44px;height:44px;border-radius:13px;background:var(--s2);display:grid;place-items:center}
+.bd .ic svg{width:34px;height:34px}
+.bd .k{display:block;font-size:12px;font-weight:800;color:var(--mute)}
+.bd b{display:block;font-size:16px;font-weight:900;line-height:1.25}
+.bd .tk{display:block;margin-top:1px;font-size:14px;line-height:1.35;color:var(--soft)}
+.bd .rw{font:700 14px Unbounded,Nunito,sans-serif;color:var(--gold);white-space:nowrap}
+.bd .ok{width:26px;height:26px;color:var(--mana)}
+.tr.done .bd{background:color-mix(in srgb,var(--mana) 8%,var(--s1));border-color:color-mix(in srgb,var(--mana) 45%,var(--line))}
+.tr.done .bd b{color:var(--mana)}
+.tr.cur .bd{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,207,102,.14)}
+.tr.run .bd{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--s1))}
+.tr.over .bd{border-style:dashed;opacity:.86}
+.tr.lock .bd{opacity:.72}
+.bd.ev{display:block;padding:8px 12px;background:transparent;border:1.5px dashed var(--line)}
+.bd.ev b{font-size:15px;color:var(--soft)}
+.bd.ev .tk{font-size:13px;color:var(--mute)}
+.bd.own{border-style:dashed;border-color:color-mix(in srgb,var(--lilac) 60%,var(--line))}
+.bd.flat{grid-template-columns:minmax(0,1fr) auto}
+.bd.dlr .k{color:var(--coral)}
+.bd.anc{background:linear-gradient(120deg,#183e48,#14353d)}
+.bd.anc .k{color:var(--lilac)}
+.bd.epr .k{color:var(--lilac)}
+.bd.epr.open{border-color:var(--lilac);box-shadow:0 0 0 3px rgba(201,173,255,.14)}
+.bgs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.bg{padding:2px 8px;border-radius:10px;background:var(--s2);font-size:12px;font-weight:800;color:var(--soft);line-height:1.5}
+.bg.gold{background:rgba(255,207,102,.16);color:var(--gold)}
+.bg.run{background:var(--gold);color:var(--dark);font-variant-numeric:tabular-nums}
+.bg.warn{background:rgba(255,122,98,.16);color:var(--coral)}
+.bg.lil{background:rgba(201,173,255,.16);color:var(--lilac)}
+.pbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,207,102,.15)}
+.pbar i{display:block;height:100%;background:var(--gold)}
+.tg{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);font-weight:900;color:var(--ink);white-space:nowrap}
+.tg.on{border-color:var(--mana);color:var(--mana)}
+.tg.lil{border-color:var(--lilac);color:var(--lilac)}
+.ab{min-height:44px;padding:0 16px;border-radius:12px;background:var(--gold);color:var(--dark);font-weight:900;box-shadow:0 3px 0 #c4922c;white-space:nowrap}
+.ab:active{transform:translateY(2px);box-shadow:0 1px 0 #c4922c}
+.lk{font-size:13px;font-weight:900;color:var(--mute);white-space:nowrap}
+.nowl{position:relative;height:2px;margin:6px 0 14px 60px;background:linear-gradient(90deg,var(--coral),transparent 85%);border-radius:2px}
+.nowl::before{content:"";position:absolute;left:10px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 4px rgba(255,122,98,.2)}
+.nowl span{position:absolute;left:26px;top:-11px;padding:1px 9px;border-radius:999px;background:var(--coral);color:var(--dark);font-size:12px;font-weight:900;line-height:1.5}
+.addb{display:block;width:100%;min-height:52px;margin-top:6px;border-radius:16px;border:1.5px dashed color-mix(in srgb,var(--lilac) 60%,var(--line));color:var(--lilac);font-weight:900;font-size:16px}
+/* cards */
 .card{padding:14px;border-radius:18px;background:var(--s1);border:1.5px solid var(--line)}
 .card .k{display:block;font-size:13px;font-weight:900}
 .card p{margin:6px 0 0}
@@ -92,18 +166,19 @@ h3{font-size:18px}
 .endc.wait .k{color:var(--mute)}
 .meta{background:color-mix(in srgb,var(--mana) 10%,var(--s1));border-color:color-mix(in srgb,var(--mana) 50%,var(--line))}
 .meta .k{color:var(--mana)}
-.tban{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:12px 16px;border-radius:16px;background:var(--gold);color:var(--dark);font-weight:900;text-align:left}
-.tban svg{width:26px;height:26px;flex:none}
-.tban span{margin-left:auto;font:700 16px Unbounded,Nunito,sans-serif}
-.tl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.tl li{display:grid;grid-template-columns:minmax(62px,max-content) minmax(0,1fr);gap:12px;align-items:baseline;padding:11px 14px;border-radius:14px;background:var(--s1)}
-.tl time{font:700 15px Unbounded,Nunito,sans-serif;color:var(--gold);white-space:nowrap}
-.tl .dl time{color:var(--coral)}
+.chestc{background:linear-gradient(180deg,color-mix(in srgb,#c28650 18%,var(--s1)),var(--s1));border-color:#c28650}
+.chestc .k{color:#f0b07a}
+.chrow{display:flex;gap:12px;align-items:center;margin-top:8px}
+.chrow svg{width:58px;height:58px;flex:none;animation:wob 2.4s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(0)}8%{transform:rotate(-7deg)}16%{transform:rotate(6deg)}24%{transform:rotate(0)}}
+.chrow p{margin:0!important;color:var(--soft)}
+.lore{font-style:italic;color:var(--ink)!important}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));background:rgba(10,32,38,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line)}
 .tabbar .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .tab{display:grid;justify-items:center;gap:1px;min-height:56px;padding:6px 0;border-radius:14px;color:var(--mute);font-weight:800;font-size:13px}
 .tab svg{width:26px;height:26px}
 .tab[aria-selected=true]{color:var(--gold);background:var(--s1)}
+/* sheet */
 .sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(3,14,17,.62)}
 .sheet .in{width:100%;max-width:560px;max-height:90vh;overflow:auto;overscroll-behavior:contain;padding:10px 18px calc(22px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:var(--s1)}
 .sheet .in.anim{animation:up .28s ease-out}
@@ -117,6 +192,7 @@ h3{font-size:18px}
 .x{width:44px;height:44px;border-radius:12px;background:var(--s2);color:var(--ink);font-size:22px;line-height:1;display:grid;place-items:center}
 .task{margin:12px 0 0;font-weight:800;color:var(--ink)}
 .flav{margin:8px 0 0;font-style:italic;color:var(--soft)}
+.flav b{font-style:normal;color:var(--gold)}
 .h4{margin:16px 0 8px;font-size:14px;font-weight:900;color:var(--mute)}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .step{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;width:100%;padding:11px 12px;text-align:left;border-radius:14px;background:var(--s2);color:var(--ink);font-size:15px;line-height:1.4}
@@ -126,51 +202,70 @@ h3{font-size:18px}
 .step[aria-pressed=true] .bx{background:var(--mana);border-color:var(--mana)}
 .step[aria-pressed=true] .bx svg{opacity:1}
 .step:disabled{cursor:default}
+.ports{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.port{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--s2);border:1.5px solid var(--mana);color:var(--mana);font-weight:900;text-decoration:none}
+.port.add{border-style:dashed;border-color:var(--line);color:var(--mute)}
 .rewl{display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--gold) 10%,var(--s2));font-weight:800}
 .rewl svg{width:36px;height:36px;flex:none}
 .rewl span{color:var(--gold);font-family:Unbounded,Nunito,sans-serif;white-space:nowrap}
 .acts{display:grid;gap:10px;margin-top:16px}
+.modal .acts.stick{position:sticky;bottom:-20px;z-index:2;margin:16px -20px -20px;padding:14px 20px 20px;background:linear-gradient(180deg,rgba(20,53,61,0),var(--s1) 28%)}
+.tbox{display:grid;gap:8px;padding:12px;border-radius:16px;background:var(--s2);text-align:center}
+.tbox .nk{font-size:13px;font-weight:900;color:var(--gold)}
+.tbox .big-t{margin:2px 0}
 .big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;padding:0 16px;border-radius:16px;background:var(--gold);color:var(--dark);font:900 18px/1 Nunito,system-ui,sans-serif;box-shadow:0 4px 0 #c4922c}
 .big:active{transform:translateY(2px);box-shadow:0 2px 0 #c4922c}
+.big.sm{min-height:50px;font-size:17px}
 .sec2{width:100%;min-height:50px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);color:var(--ink);font-weight:800}
+.sec2.go{border-color:var(--mana);color:var(--mana);font-weight:900}
+.sec2.del{border-color:var(--coral);color:var(--coral)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);color:var(--mute);font-weight:800}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);color:var(--mute);font-weight:800}
 .chip[aria-pressed=true]{border-color:var(--gold);background:var(--s2);color:var(--ink)}
 .lockn{padding:14px;border-radius:14px;background:var(--s2);color:var(--mute);font-weight:800;text-align:center}
 .donen{padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--mana) 12%,var(--s2));color:var(--mana);font-weight:800}
 .donen p{margin:6px 0 0;color:var(--ink);font-weight:600}
 .link{min-height:44px;color:var(--mute);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+/* modal */
 .modal{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:rgba(3,14,17,.74)}
 .modal .in{position:relative;width:100%;max-width:420px;max-height:90vh;overflow:auto;padding:24px 20px 20px;border-radius:26px;background:var(--s1);border:1.5px solid var(--line);text-align:center;animation:pop .38s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{transform:scale(.86);opacity:0}to{transform:none;opacity:1}}
 .modal h2{font-size:22px}
 .modal p{margin:8px 0 0;color:var(--soft)}
+.mscene{height:150px;margin:4px -4px 14px;border-radius:18px;overflow:hidden}
+.mscene svg{width:100%;height:100%;display:block}
+.fadein{animation:fi .9s ease-out both}
+.fadein.d2{animation-delay:.35s}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .mart{position:relative;width:128px;height:128px;margin:0 auto 10px;display:grid;place-items:center}
-.mart::before{content:"";position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,rgba(255,207,102,.5),transparent 68%)}
+.mart::before{content:"";position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,rgba(255,207,102,.5),transparent 68%);animation:glow 2.2s ease-in-out infinite}
+@keyframes glow{50%{transform:scale(1.08);opacity:.8}}
 .mart svg{position:relative;width:104px;height:104px}
+.mart.pop svg{animation:pop2 .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop2{from{transform:scale(.3) rotate(-14deg)}to{transform:none}}
 .mk{display:block;font-size:14px;font-weight:900;color:var(--gold);margin-bottom:6px}
 .gain{display:inline-block;margin:12px 0 2px;padding:6px 16px;border-radius:999px;background:rgba(255,207,102,.18);color:var(--gold);font:700 18px Unbounded,Nunito,sans-serif}
+.pun{margin:6px 0 0!important;color:var(--mana)!important;font-weight:900}
 .fld{display:block;margin:16px 0 6px;text-align:left;font-size:14px;font-weight:800;color:var(--mute)}
 .fld span{color:var(--gold)}
-input[type=text],textarea{width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+.note{text-align:left;font-size:14px}
+input[type=text],input[type=time],input[type=number],input[type=url],input[type=password],textarea{width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
 textarea{min-height:92px;resize:vertical;line-height:1.45}
 input::placeholder,textarea::placeholder{color:#7f9e97}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}
+.two .fld{margin-top:12px}
+.fct{margin-bottom:8px}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .spark{position:absolute;left:50%;top:84px;width:10px;height:10px;margin:-5px;pointer-events:none;background:var(--gold);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:fly .9s ease-out forwards}
 @keyframes fly{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1.1);opacity:0}}
+.flyn{position:fixed;z-index:80;pointer-events:none;font:700 30px/1 Unbounded,Nunito,sans-serif;color:var(--gold);text-shadow:0 0 14px rgba(255,207,102,.85);animation:flyup 1.4s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes flyup{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}100%{opacity:0;transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) scale(.55)}}
 .dots{display:flex;justify-content:center;gap:6px;margin:14px 0 4px}
 .dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
 .dots i.on{background:var(--gold)}
 .ibuddy{width:84px;height:110px;margin:0 auto 6px}
 .ibuddy svg{width:100%;height:100%}
-.focus{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 38%,#14424b,#061a1f 72%);text-align:center}
-.focus .wrapf{width:100%;max-width:380px}
-.fk{font-size:15px;font-weight:900;color:var(--gold)}
-.ring{position:relative;width:min(68vw,260px);height:min(68vw,260px);margin:18px auto}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring circle{transition:stroke-dashoffset 1s linear}
-.ftm{position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(40px,12vw,54px)/1 Unbounded,Nunito,sans-serif}
-.fh{color:var(--soft);margin:0 0 18px}
+/* path */
 .mapw{border-radius:22px;overflow:hidden;background:#0f3c48;border:1.5px solid var(--line)}
 .mapw svg{display:block;width:100%;height:auto}
 .mapw text{font-family:Nunito,system-ui,sans-serif;font-weight:900;paint-order:stroke;stroke:#0f3c48;stroke-width:4px;stroke-linejoin:round}
@@ -195,6 +290,7 @@ input::placeholder,textarea::placeholder{color:#7f9e97}
 .goals b{display:block;font-weight:800;line-height:1.3}
 .goals span{font-size:13px;color:var(--mute)}
 .goals em{font:700 14px Unbounded,Nunito,sans-serif;font-style:normal;color:var(--gold);white-space:nowrap}
+/* bag */
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .stat{padding:12px 6px;border-radius:16px;background:var(--s1);text-align:center}
 .stat b{display:block;font:700 22px/1.15 Unbounded,Nunito,sans-serif;color:var(--gold)}
@@ -219,22 +315,24 @@ input::placeholder,textarea::placeholder{color:#7f9e97}
 .setr:first-of-type{border-top:0}
 .setr input{width:22px;height:22px;margin:0;accent-color:var(--gold);flex:none}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.row>button{flex:1 1 160px}
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;width:max-content;max-width:min(92vw,480px);padding:12px 16px;border-radius:14px;background:var(--s3);border:1px solid var(--gold);box-shadow:0 8px 24px rgba(0,0,0,.35);font-weight:800}
+.row>button{flex:1 1 140px}
+.toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;width:max-content;max-width:min(92vw,480px);padding:12px 16px;border-radius:14px;background:var(--s3);border:1px solid var(--gold);box-shadow:0 8px 24px rgba(0,0,0,.35);font-weight:800}
 .ver{margin:26px 0 0;text-align:center;font-size:13px;color:var(--mute)}
 .letter{background:color-mix(in srgb,var(--gold) 10%,var(--s1));border-color:var(--gold)}
 .letter .k{color:var(--gold)}
 .diary .k{color:var(--mana)}
 .diary p b{color:var(--ink)}
+.pfs{margin:10px 0 0!important;padding:10px 12px;border-radius:12px;background:var(--s2);font-size:14px;color:var(--soft)}
 .dst{margin:10px 0 0!important;font-size:14px;font-weight:800;color:var(--mute)}
 .dst.ok{color:var(--mana)}
 .dst.bad{color:var(--coral)}
 .moodl{display:block;margin-top:6px;font-size:13px;color:var(--mute)}
-@media (prefers-reduced-motion:reduce){.buddy{animation:none}.sheet .in,.modal .in{animation:none}.spark{display:none}.lbar i,.ring circle{transition:none}}
-@media (max-width:370px){.q{grid-template-columns:46px minmax(0,1fr) auto;gap:10px}.q .ic{width:46px;height:46px}.q .ic svg{width:36px;height:36px}.arts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.sky,.buddy,.chrow svg,.mart::before,.nd{animation:none!important}.sheet .in,.modal .in,.fadein,.mart.pop svg{animation:none}.spark,.flyn{display:none}.lbar i,.rg .pc{transition:none}}
+@media (max-width:370px){.tr{grid-template-columns:54px 26px minmax(0,1fr)}.tl2::before{left:65px}.nowl{margin-left:54px}.bd{grid-template-columns:38px minmax(0,1fr) auto;gap:8px;padding:10px}.bd .ic{width:38px;height:38px}.bd .ic svg{width:30px;height:30px}.bd.flat{grid-template-columns:minmax(0,1fr) auto}.arts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
+<div class="sky" aria-hidden="true"></div>
 <div class="app">
 <header class="top" id="top">
 <svg class="sig" id="sig" viewBox="0 0 120 120" aria-hidden="true"></svg>
@@ -254,7 +352,6 @@ input::placeholder,textarea::placeholder{color:#7f9e97}
 </div></nav>
 <div id="sheet" class="sheet" hidden></div>
 <div id="modal" class="modal" hidden></div>
-<div id="focus" class="focus" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script>
 {
@@ -262,172 +359,273 @@ const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='puty-maga-v2';
+const DAY0=4; /* the game day starts at 04:00, so 00:00–03:59 still belongs to the evening before */
 const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 const WDF=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
 const WDTO=['в воскресенье','в понедельник','во вторник','в среду','в четверг','в пятницу','в субботу'];
-const RANKS=[[0,'Ученик фонаря'],[100,'Следопыт'],[250,'Картограф'],[450,'Мастер карт'],[700,'Хранитель Пути'],[1000,'Маг Башни']];
-const KIND={map:'Квест карты',main:'Главный квест',side:'Побочный квест',eng:'Каждый день'};
+const RANKS=[[0,'Ученик фонаря'],[300,'Следопыт'],[1000,'Картограф'],[2500,'Мастер карт'],[4500,'Хранитель Пути'],[7500,'Маг Башни']];
+const KIND={map:'Квест карты',main:'Главный квест',side:'Побочный квест',eng:'Каждый день',life:'Быт',cls:'Пара',work:'Работа'};
 const GH={owner:'Bega17',repo:'put-maga-diary'};
 const TKEY='puty-gh-token';
+const LINKS={
+myitmo:{n:'my.itmo',u:'https://my.itmo.ru'},
+bars:{n:'БаРС',u:'https://bars.itmo.ru'},
+geo:{n:'GEO',u:'https://www.ncbi.nlm.nih.gov/geo/'},
+isaev:{n:'Курс Исаева',u:'https://isaev.cc/fbb.msu.2024/'},
+proj:{n:'Чат проекта',user:1},
+eng:{n:'Чат English',user:1},
+dm:{n:'Чат дискретки',user:1}
+};
+const FACTS=[15,30,45,60,90,120];
 
 const ART={
 lantern:{n:'Фонарь с искрой',f:'Светит тем, кто идёт к Башне. Внутри живёт {s}.'},
-shell:{n:'Ракушка-эхо',f:'Хранит голос мудреца. Приложи к уху — услышишь про снижение размерности.'},
-map:{n:'Карта Гильдии',f:'Туман отступил. Теперь видно, где ты стоишь и куда идти.'},
-lens:{n:'Линза UMAP',f:'Сквозь неё облако клеток распадается на острова.'},
-feather:{n:'Перо оракула',f:'С ним ответы на квизе пишутся чуть увереннее.'},
-scale:{n:'Змеиная чешуйка',f:'Её дают тем, кто сам заговорил на змеином языке.'},
-badge:{n:'Жетон имён',f:'Первые имена кланов Цитадели. Пока карандашом.'},
-seal:{n:'Печать Совета',f:'Наставники видели твою карту.'},
-compass:{n:'Компас батчей',f:'Подсказывает, где различия настоящие, а где шум от разных образцов.'},
-hourglass:{n:'Песочные часы',f:'Десять минут, которые экономят баллы.'},
-chest:{n:'Сундук главы 4',f:'Откроется в продолжении.'}
+compass:{n:'Компас искателя',f:'Среди сотни кристаллов показывает тот, с которого стоит начать.'},
+band:{n:'Повязка стража',f:'Её носят те, кто начинает утро с тела, а не с телефона.'},
+basket:{n:'Корзина странника',f:'Полная корзина утром — два дня без мыслей «что бы поесть».'},
+map:{n:'Карта Пяти Врат',f:'Теперь видно, сколько у тебя очков у каждых Врат и что за ними ждёт.'},
+crystal:{n:'Кристалл памяти',f:'Первый кристалл из Глубокого колодца. Внутри — миллионы прочтений одного образца.'},
+chalk:{n:'Мел наставника',f:'Кто объясняет другому, тот понимает дважды.'},
+gear:{n:'Шестерёнка Голема',f:'Голем учится на примерах. Ты — тоже.'},
+feather:{n:'Перо оракула',f:'С ним ответы на входном квизе пишутся чуть увереннее.'},
+scope:{n:'Окуляр Обсерватории',f:'Сквозь него случайность выглядит как распределение.'},
+bell:{n:'Колокольчик урока',f:'Звенит, когда знание переходит из одной головы в другую.'},
+pot:{n:'Котелок очага',f:'Суп на два дня — это два утра без лишних решений.'},
+horn:{n:'Рог Севера',f:'Слова, грамматика и голос — три струны одного рога.'}
 };
 const REG={
-tavern:{n:'Таверна',s:'смены в ресторане'},
-cit:{n:'Цитадель Стражей',s:'проект: T-клетки'},
+tavern:{n:'Таверна',s:'смены и быт'},
+cit:{n:'Цитадель Стражей',s:'проект: балк и single-cell'},
 snake:{n:'Змеиная башня',s:'Python'},
 obs:{n:'Обсерватория',s:'статистика'},
 rune:{n:'Руны',s:'дискретная математика'},
 golem:{n:'Голем',s:'введение в ML'},
 fort:{n:'Форпост',s:'курс МИФИ'},
-tower:{n:'Башня Испытаний',s:'январская сессия'}
+tower:{n:'Башня Испытаний',s:'январская сессия и английский'}
 };
+const LORE=[
+'В Гильдии говорят: карту рисует не тот, кто знает дорогу, а тот, кто идёт по ней каждый день.',
+'Хороший кристалл звенит двумя нотами — тихой и громкой. Треснувший гудит одной.',
+'Искры в фонарях не рождаются. Они приходят к тем, кто зажигает свет для других.',
+'Первый Маг Башни прошёл Пять Врат не с первой попытки. Об этом не принято вспоминать, но это правда.',
+'Кристаллы памяти помнят всё, что в них записали. Даже ошибки. Особенно ошибки.',
+'Северный ветер приносит слова из далёких городов. Кто отвечает ему, тот начинает понимать дорогу.',
+'Голем из Академии ничего не знает с рождения. Он смотрит на тысячи примеров — и начинает угадывать.',
+'Оракул Обсерватории никогда не говорит «точно». Он говорит «с вероятностью».',
+'Змеи Змеиной башни уважают отступы больше, чем титулы.',
+'Руны не прощают спешки. Но прощают тех, кто возвращается к ним на следующий день.',
+'Таверна «Две луны» — единственное место, где картографы отдыхают без чувства вины.',
+'У каждых Врат есть страж. Говорят, он проверяет не знания, а спокойствие.',
+'Котелок на огне — тоже карта: он показывает, что завтра будет обед.',
+'В архиве Гильдии хранится дневник первого картографа. Подвигов там почти нет — только записи о каждом дне.',
+'Фонарь не становится ярче от одного большого подвига. Он растёт от маленьких — каждый вечер.',
+'Совет Гильдии собирается по пятницам. Кто приходит с вопросом, уходит с дорогой.',
+'Туман на карте рассеивается не там, куда смотришь, а там, куда идёшь.',
+'Даже Маг Башни когда-то был учеником фонаря и путал var с obs.',
+'Отжимания стражей никто не считает. Кроме самих стражей.',
+'Сон — тоже заклинание. Его забывают чаще всего.'
+];
+/* quests of earlier versions: kept only so that light earned with them does not disappear */
+const LEG={'p-echo':['Эхо мудреца',15],'c1-umap':['Первые силуэты',40],'c1-wind':['Слово ветра',10],'c2-stepik':['Змеиный язык',40],'c2-names':['Имена стражей',40],'c2-wind':['Слово ветра',10],'c3-council':['Три вопроса Совету',20],'c3-batch':['Компас батчей',40],'c3-hour':['Песочные часы оракула',15],'c3-wind':['Слово ветра',10]};
 
 const CH=[
 {id:'p',date:'2026-12-01',num:'Пролог',title:'Фонарь в таверне',shift:true,land:'tavern',
 pal:{s1:'#0a1c26',s2:'#1e4652',far:'#173b46',mid:'#12313a',near:'#0b232a',tw:'#0f2b33',path:'#ffcf66',glow:'#ffd36b',stars:1,orb:[300,40,13,'#f4f1dc']},
 intro:'Вечер, таверна «Две луны». Ты разносишь кружки девятый час, и голова гудит. На подоконнике кто-то забыл старый фонарь. Внутри — искорка. Она открывает глаза и зевает.',
-say:'Не бойся, я не пожар. Я свет для тех, кто идёт к Башне Испытаний. Сегодня у тебя смена, так что без подвигов: один маленький шаг, если захочешь.',
-events:[['весь день','Смена в таверне']],
-quests:[
-{id:'p-echo',kind:'side',t:'Эхо мудреца',task:'10–15 минут лекции Исаева про снижение размерности, в наушниках',dur:'10–15 мин',xp:15,art:'shell',reg:'cit',
-fl:'Мудрец говорит медленно, а ты слушаешь между заказами. Даже одна понятая мысль — уже шаг.',
-steps:['Открой курс Исаева: isaev.cc/fbb.msu.2024','Найди лекцию про контроль дисперсии и снижение размерности','Послушай 10–15 минут, можно в перерыве','Запомни одну мысль: запишешь её как заклинание'],ex:'понимаю, зачем перед UMAP делают PCA'}],
-riddle:{q:'Пока слушаешь — загадка. В AnnData X — таблица экспрессии, obs — данные о клетках, var — о генах. Где живёт пометка «этот ген митохондриальный»?',o:['В X','В obs','В var','В uns'],a:2,e:'В var: это свойство гена, а не клетки. А вот доля митохондриальных генов у каждой клетки — уже столбец в obs.'},
-end:'Смена закончилась. Фонарь ты почему-то забрал с собой. {s} устроилась в нём поудобнее: «Завтра утром начнём по-настоящему. Сначала — карта».'},
-{id:'c1',date:'2026-12-02',num:'Глава 1',title:'Карта в тумане',land:'easel',
-pal:{s1:'#1d3c51',s2:'#f0b07a',far:'#46707a',mid:'#2c535b',near:'#1a3b41',tw:'#2a4d56',path:'#fff1c9',glow:'#ffd98a',fog:1,orb:[300,150,22,'#ffe2a6']},
-intro:'Утро в Гильдии. Старый картограф кладёт перед тобой лист: он пустой, только по краям клубится туман. «До Пяти Врат шесть недель. Без карты будешь ходить кругами».',
-say:'Сначала узнаем, где мы стоим. Потом — в Цитадель Стражей: там в тумане тысячи клеток-стражей, и никто не знает, как их зовут.',
-events:[['15:10','Введение в ML'],['17:10','Статистика'],['19:00','Репетиторство'],['23:59','Срок ДЗ 9 по дискретке','dl']],
-quests:[
-{id:'c1-map',kind:'map',t:'Составь карту',task:'Узнать, где ты по каждому курсу',dur:'20 мин',xp:25,art:'map',reg:'all',notes:1,
-fl:'Не обязательно всё за раз. Отметь, что узнал, остальное допишешь по дороге.',
-steps:['ИСУ: баллы по ML, Python, дискретке и статистике','Дискретка: процент за домашки','Stepik: баллы и ближайшие дедлайны по Python','ML: как ставят оценку и какой будет экзамен — спроси на паре','Python: попроси у преподавателя примеры задач с экзамена','Проект: что нужно к 15-му и к защите — спросишь в пятницу'],ex:'знаю свои баллы по всем курсам'},
-{id:'c1-umap',kind:'main',t:'Первые силуэты',task:'Проект: нормализация → PCA → UMAP → кластеры',dur:'60–90 мин',xp:40,art:'lens',reg:'cit',focus:1,
-fl:'Туман над Цитаделью густой. Но через правильную линзу облако клеток распадается на острова.',
-steps:['Нормализуй и прологарифмируй данные','Выбери вариабельные гены и посчитай PCA','Построй UMAP','Найди кластеры Leiden и раскрась ими UMAP','Сохрани картинку: она нужна на пятничном созвоне'],ex:'строю UMAP и вижу кластеры'},
-{id:'c1-oracle',kind:'side',t:'Шёпот оракула',task:'Перед статистикой: 10 минут повтора прошлой лекции',dur:'10 мин',xp:15,art:'feather',reg:'obs',
+say:'Сегодня смена — без подвигов и без вины. Один маленький шаг в перерыве, а дома — короткая запись, серия и сон до 01:30.',
+plan:[
+{id:'p-shift',type:'event',any:1,lab:'весь день',t:'Смена в таверне',sub:'без счёта и без вины'},
+{id:'p-pick',type:'quest',any:1,lab:'в перерыве',kind:'side',t:'Выбор кристалла',task:'10 минут: выбрать балк из своего списка',dur:'10 мин',xp:10,art:'compass',reg:'cit',portals:['geo'],notes:'GSE и сколько в нём образцов',
+fl:'В Гильдии говорят: хороший поиск начинается с правильного кристалла. Хватит десяти минут в перерыве — а не успеешь, выберешь утром.',
+steps:['Открой свой список датасетов','Выбери балк, у которого на GEO есть сырые риды (SRA)','Лучше поменьше образцов: так всё успеет скачаться и посчитаться к пятнице','Запиши GSE и число образцов в заметки'],ex:'знаю, какой балк беру',say:'Один кристалл — десять минут. Остальное подождёт до утра.'},
+{id:'p-home',type:'event',from:'24:00',t:'Дома',sub:'смена позади'},
+{id:'p-diary',type:'diary',from:'24:05',to:'24:10',t:'Вечерняя запись',sub:'сегодня можно коротко'},
+{id:'p-ep',type:'ep',from:'24:10',to:'24:35',t:'Серия Фрирен'},
+{id:'p-sleep',type:'sleep',from:'25:30'}
+],
+riddle:{q:'Пока едешь домой — загадка. В AnnData X — таблица экспрессии, obs — данные о клетках, var — о генах. Где живёт пометка «этот ген митохондриальный»?',o:['В X','В obs','В var','В uns'],a:2,e:'В var: это свойство гена, а не клетки. А вот доля митохондриальных генов у каждой клетки — уже столбец в obs.'},
+end:'Смена закончилась. Фонарь ты почему-то забрал с собой. {s} устроилась в нём поудобнее: «Завтра Гильдия даст первое настоящее поручение. Подъём в 9:30 — выспись».'},
+{id:'c1',date:'2026-12-02',num:'Глава 1',title:'Глубокий колодец',land:'well',go:'Спуститься в колодец',
+pal:{s1:'#1d3c51',s2:'#f0b07a',far:'#46707a',mid:'#2c535b',near:'#1a3b41',tw:'#2a4d56',path:'#fff1c9',glow:'#ffd98a',orb:[300,150,22,'#ffe2a6']},
+intro:'Утро после таверны. {s} стучит изнутри по стеклу фонаря: «Вставай, картограф, гонец из Цитадели!» На столе письмо с печатью Совета. Под старым крылом Цитадели нашли Глубокий колодец, полный кристаллов памяти. Каждый кристалл — образец, и не все они чисты: одни треснули, другие помутнели, третьи звенят чужим эхом. До Совета 15-го Гильдии нужно знать, каким кристаллам можно верить. Работу поручили тебе.',
+say:'До дна сегодня не дойдём — и не надо. Цель дня: спуститься и зажечь лампы проверки. И ещё: у каждого дела теперь своё время. Жми «Начать», когда приступаешь, — я посчитаю, сколько оно заняло на самом деле.',
+plan:[
+{id:'c1-wake',type:'wake',from:'09:30'},
+{id:'c1-push',type:'quest',from:'09:32',to:'09:45',flex:1,kind:'life',t:'Разминка стража',task:'Отжимания — сколько получается с хорошей техникой',dur:'10 мин',xp:10,art:'band',reg:'tower',push:1,
+fl:'Стражи Цитадели начинают утро с тела. Один подход — уже утро стража.',
+steps:['Отожмись, сколько получается с хорошей техникой','Впиши число — игра запомнит рекорд'],ex:'начинаю утро с разминки',say:'Сначала тело — потом магия.'},
+{id:'c1-market',type:'quest',from:'09:45',to:'10:30',flex:1,kind:'life',t:'Утро странника',task:'Магазин и завтрак: продукты на суп и второе на два дня, яйца',dur:'45 мин',xp:10,art:'basket',reg:'tavern',
+fl:'Готовить будешь вечером, а сейчас — только корзина и яичница. Странник, который купил еду утром, вечером не гадает, что поесть.',
+steps:['Список: что нужно для супа и второго на два дня','Купить продукты и яйца','Быстрый завтрак'],ex:'закупаюсь на два дня вперёд',say:'Корзина утром — свобода вечером.'},
+{id:'c1-map',type:'quest',from:'10:30',to:'10:50',flex:1,kind:'map',t:'Карта Пяти Врат',task:'Твои баллы в my.itmo и правила экзамена по ML',dur:'20 мин',xp:20,art:'map',reg:'all',portals:['myitmo','bars'],notes:'Баллы по каждому предмету, что известно про экзамен по ML…',
+fl:'До Пяти Врат шесть недель. Карта покажет, у каких Врат ты сильнее, а где придётся набирать очки.',
+steps:['Открой my.itmo или bars.itmo.ru, вход — логин и пароль от ИСУ','Выпиши баллы по каждому предмету','Экзамен по ML: поищи правила на странице курса или в чате курса; не нашёл — спросишь на паре в 15:10','Запиши всё в заметки'],ex:'знаю свои баллы по всем курсам',say:'Сначала узнаем, где мы стоим.'},
+{id:'c1-well',type:'quest',from:'11:00',to:'13:00',flex:1,kind:'main',t:'Глубокий колодец',task:'Балк: выбрать датасет, запустить скачивание и FastQC на кластере',dur:'2 ч',xp:60,art:'crystal',reg:'cit',portals:['proj','geo'],notes:'GSE, сколько образцов, что запущено, где лежит на кластере',
+fl:'Колодец глубокий, до дна за одно утро не дойти. Цель — спуститься и зажечь лампы проверки. Сколько это займёт на самом деле, честно отметишь в конце: так Гильдия научится планировать твои дни.',
+steps:['Если не выбрал вчера — выбери балк: на GEO есть сырые риды (SRA), образцов поменьше','Открой чат проекта и напиши: «Помоги сделать QC балка из сырых ридов: скачивание, FastQC, FastQ Screen, MultiQC»','Запусти скачивание ридов на кластере через sbatch','Запусти FastQC, когда скачается хотя бы часть файлов','Запиши в заметки, что запущено и где лежит'],ex:'запускаю FastQC на кластере',say:'Лампы проверки светят медленно. Пока считается — запиши, где что лежит.'},
+{id:'c1-lunch',type:'meal',from:'13:00',to:'13:30',flex:1,t:'Обед',sub:'без экрана — глаза тоже отдыхают'},
+{id:'c1-prep',type:'quest',from:'13:30',to:'15:00',flex:1,kind:'work',t:'Подготовка к уроку',task:'Материал к уроку в 19:00',dur:'1,5 ч',xp:30,art:'chalk',reg:'tavern',
+fl:'Наставник, который пришёл с планом, ведёт урок спокойно — и отдыхает после него.',
+steps:['Вспомни, на чём остановились в прошлый раз','Составь план урока','Подготовь задания и материалы'],ex:'готовлю урок по плану',say:'Мел наточен — урок пойдёт легче.'},
+{id:'c1-ml',type:'quest',from:'15:10',to:'16:40',kind:'cls',notime:1,t:'Академия Голема',task:'Пара по введению в ML',dur:'1,5 ч',xp:10,art:'gear',reg:'golem',
+fl:'Голем учится на примерах. Если правила экзамена ещё не нашёл — спроси прямо на паре.',
+steps:['Будь на паре','Правила экзамена ещё неизвестны — спроси','Одну мысль с пары запиши как заклинание'],ex:'понимаю, что такое переобучение',say:'Голем гудит шестерёнками. Одну мысль с пары — в гримуар.'},
+{id:'c1-oracle',type:'quest',from:'17:00',to:'17:10',kind:'side',t:'Шёпот оракула',task:'10 минут повтора прошлой лекции по статистике',dur:'10 мин',xp:10,art:'feather',reg:'obs',
 fl:'Оракул спрашивает про вчерашнее. Кто повторил — получает баллы почти даром.',
-steps:['Открой конспект или запись прошлой лекции','Пробеги главное за 10 минут: входной квиз будет именно по ней'],ex:'помню главную идею прошлой лекции'},
-{id:'c1-wind',kind:'eng',t:'Слово ветра',task:'Английский 15 минут',dur:'15 мин',xp:10,reg:'tower',
-fl:'Ветер приносит слова из далёких городов. Одно слово в день — и через месяц ты понимаешь ветер.',
-steps:['15 минут английского — как тебе удобно','Слово дня: to map out — продумать, спланировать. «Let\'s map out the week.»'],ex:'to map out = спланировать'}],
-riddle:{q:'Почему UMAP обычно строят не по всем генам, а по главным компонентам PCA?',o:['Так картинка красивее','PCA убирает шум и сжимает данные: UMAP работает быстрее и честнее','Иначе scanpy выдаст ошибку','Чтобы гены превратились в клетки'],a:1,e:'PCA оставляет главные направления изменчивости и отбрасывает шум. UMAP по 30–50 компонентам работает быстрее и обычно точнее, чем по тысячам генов.'},
-end:'К вечеру туман над Цитаделью поредел. На твоём листе проступили острова — облака точек, каждое своего цвета. {s}: «Это кланы стражей. Завтра узнаем, как их зовут».'},
-{id:'c2',date:'2026-12-03',num:'Глава 2',title:'Змеиный язык',land:'snake',
-pal:{s1:'#2a7f8f',s2:'#c4ebdf',far:'#5ea69d',mid:'#3f8379',near:'#2b605a',tw:'#3d7a73',path:'#fff7d6',glow:'#fff1b0',orb:[90,42,16,'#fff6cf']},
-intro:'В Змеиной башне заклинания пишут на языке, где важен каждый отступ. Говорят, на Вратах Python страж даёт двадцать минут, две задачи и смотрит на тебя через камеру.',
-say:'Камера меня не пугает. Пугают чужие заклинания, переписанные без понимания. Сегодня пишем сами, руками.',
-events:[['16:00','Python'],['19:00','Репетиторство']],
-quests:[
-{id:'c2-stepik',kind:'main',t:'Змеиный язык',task:'Ближайшая домашка на Stepik: сам, без ИИ и автодополнения',dur:'60–90 мин',xp:40,art:'scale',reg:'snake',focus:1,
-fl:'Змеи уважают тех, кто говорит на их языке сам.',
-steps:['Открой Stepik и найди задачу с ближайшим дедлайном','Решай руками: без ИИ и без автодополнения','Застрял дольше 15 минут — спроси у Claude подсказку, не решение','Отправь решение'],ex:'сам пишу цикл по словарю'},
-{id:'c2-names',kind:'main',t:'Имена стражей',task:'Проект: первая автоматическая разметка CellTypist',dur:'60–90 мин',xp:40,art:'badge',reg:'cit',focus:1,
-fl:'У каждого клана есть имя. Писарь подскажет, но проверять его — твоя работа.',
-steps:['Запусти CellTypist с моделью для иммунных клеток','Посмотри, какие типы клеток он нашёл в кластерах','Проверь 2–3 кластера по маркерам: CD3E, CD4, CD8A','Запиши, где разметка совпала с маркерами, а где нет'],ex:'проверяю разметку по маркерам'},
-{id:'c2-wind',kind:'eng',t:'Слово ветра',task:'Английский 15 минут',dur:'15 мин',xp:10,reg:'tower',
-fl:'Сегодня ветер принёс слово про то, как привыкают к новому.',
-steps:['15 минут английского','Слово дня: to get the hang of — освоиться, набить руку. «I\'m getting the hang of scanpy.»'],ex:'to get the hang of = освоиться'}],
-riddle:{q:'Змеиная загадка. Что выведет print(len({1, 1, 2}))?',o:['3','2','1','Ошибку'],a:1,e:'Фигурные скобки с числами — это множество, а в множестве повторы исчезают. Остаётся {1, 2}, длина 2.'},
-end:'Чешуйка в сумке ещё тёплая. А у кланов Цитадели появились первые имена — пока карандашом. {s}: «Завтра Совет. Покажем им острова».'},
-{id:'c3',date:'2026-12-04',num:'Глава 3',title:'Совет наставников',land:'hall',
-pal:{s1:'#25344f',s2:'#e98e6f',far:'#4b5b74',mid:'#35485f',near:'#22344a',tw:'#33435a',path:'#ffe0b8',glow:'#ffcf66',stars:1,orb:[318,128,18,'#ffd0a0']},
-intro:'Раз в неделю наставники Гильдии собирают учеников за круглым столом. Кто приходит с картой, уходит с ответами. Кто без карты — с новыми вопросами.',
-say:'У нас есть острова на UMAP и черновые имена. Покажем их и спросим главное.',
-events:[['10:30','Созвон группы'],['17:10','Статистика']],
-quests:[
-{id:'c3-council',kind:'side',t:'Три вопроса Совету',task:'Подготовиться к созвону в 10:30',dur:'10 мин',xp:20,art:'seal',reg:'cit',
-fl:'Совет любит конкретные вопросы. Три вопроса — и ты уходишь с планом.',
-steps:['Открой картинку UMAP с кластерами','Спроси: что именно нужно сделать к 15-му?','Спроси: что показывать на защите 19 января?','Спроси: какие маркеры согласовать с напарницей по проекту?'],ex:'знаю, что нужно к 15-му'},
-{id:'c3-batch',kind:'main',t:'Компас батчей',task:'Лекция Исаева про батч-коррекцию и типы клеток + проверка разметки',dur:'60–90 мин',xp:40,art:'compass',reg:'cit',focus:1,
-fl:'Иногда острова на карте — это не кланы, а разные образцы. Компас помогает отличить одно от другого.',
-steps:['Посмотри лекцию про батч-коррекцию и определение типов клеток, можно половину','Запиши: когда батч-коррекция помогает, а когда стирает настоящую биологию','Проверь свой UMAP: не слиплись ли разные образцы, не разбит ли один тип на части','Отметь, что поправить в разметке'],ex:'отличаю батч-эффект от биологии'},
-{id:'c3-hour',kind:'side',t:'Песочные часы оракула',task:'Перед статистикой: 10 минут повтора',dur:'10 мин',xp:15,art:'hourglass',reg:'obs',
-fl:'Песок бежит быстро. Десяти минут хватит, чтобы квиз не застал врасплох.',
-steps:['Пробеги прошлую лекцию за 10 минут','Вспомни одну формулу или идею: она почти наверняка будет на квизе'],ex:'помню формулу с прошлой лекции'},
-{id:'c3-wind',kind:'eng',t:'Слово ветра',task:'Английский 15 минут',dur:'15 мин',xp:10,reg:'tower',
-fl:'Ветер после Совета приносит слово про продолжение разговора.',
-steps:['15 минут английского','Слово дня: a follow-up — продолжение, уточняющее письмо. «I\'ll send a follow-up after the call.»'],ex:'a follow-up = уточняющее письмо'}],
-riddle:{q:'Руническая загадка. Сколько строк в таблице истинности функции f(a, b, c)?',o:['3','6','8','9'],a:2,e:'Каждая переменная — 0 или 1, значит строк 2 × 2 × 2 = 8. Для n переменных — 2 в степени n.'},
-end:'Совет поставил печать на твою карту. Впереди выходные и Форпост МИФИ: третья домашка ждёт до 13 декабря. {s}: «Глава 4 ещё пишется. Скажи Claude, понравился ли путь, и он допишет продолжение».'}
+steps:['Открой слайды или запись прошлой лекции','Найди три главные мысли: входной квиз будет по ним'],ex:'помню главную идею прошлой лекции',say:'Десять минут — и квиз не застанет врасплох.'},
+{id:'c1-stat',type:'quest',from:'17:10',to:'18:40',kind:'cls',notime:1,t:'Обсерватория',task:'Пара по статистике',dur:'1,5 ч',xp:10,art:'scope',reg:'obs',
+fl:'В Обсерватории учат видеть закономерность там, где другие видят шум.',
+steps:['Будь на паре','Одну мысль с пары запиши как заклинание'],ex:'понимаю, что показывает p-value',say:'Смотри в окуляр: у случайности тоже есть форма.'},
+{id:'c1-lesson',type:'quest',from:'19:00',to:'20:30',kind:'work',notime:1,t:'Урок с ученицей',task:'Занятие 19:00–20:30',dur:'1,5 ч',xp:15,art:'bell',reg:'tavern',
+fl:'Сегодня наставник — ты.',steps:['Проведи урок по плану','Отметь, что задать на дом'],ex:'объясняю тему так, что её понимают',say:'Колокольчик звенит — сегодня наставник ты.'},
+{id:'c1-hearth',type:'quest',from:'20:30',to:'22:00',flex:1,kind:'life',t:'Очаг',task:'Ужин и готовка на два дня: суп и второе',dur:'1,5 ч',xp:15,art:'pot',reg:'tavern',
+fl:'Котелок на огне — лучший отдых после длинного дня. И завтрашний обед уже готов.',
+steps:['Поужинай','Свари суп на два дня','Приготовь второе','Разложи по контейнерам'],ex:'готовлю на два дня вперёд',say:'Пахнет супом. Завтрашний ты скажет спасибо.'},
+{id:'c1-hw9',type:'dl',from:'22:00',to:'23:00',dl:'до 23:59',t:'ДЗ 9 по дискретке',sub:'сдать до 23:59'},
+{id:'c1-eng',type:'quest',from:'23:00',to:'23:20',flex:1,kind:'eng',t:'Голос Севера',task:'Английский 20 минут: слова, грамматика, разговор',dur:'20 мин',xp:25,art:'horn',reg:'tower',portals:['eng'],spellQ:'Тема грамматики и пять новых слов',
+fl:'Три струны одного рога: слова, грамматика и голос. Двадцать минут каждый день — и через месяц ты слышишь разницу.',
+steps:['Открой чат English. Если его ещё нет — создай в проекте чат «English» и напиши: «Начнём занятие»','Слова, 5 мин: повтор и 5 новых — половина из твоих предметов, половина общие B2','Грамматика, 7 мин: правило дня и 5 упражнений','Разговор, 8 мин: 2–3 вопроса голосом или текстом, разбор трёх ошибок, ответ ещё раз — быстрее'],ex:'Артикли. Слова: overfitting, to tackle…',say:'Северный ветер говорит по-английски. Слушай и отвечай.'},
+{id:'c1-diary',type:'diary',from:'23:20',to:'23:35',t:'Вечерняя запись',sub:'15 минут, по-русски'},
+{id:'c1-ep',type:'ep',from:'23:35',to:'24:05',t:'Серия Фрирен'},
+{id:'c1-sleep',type:'sleep',from:'25:30'}
+],
+riddle:{q:'Загадка колодца. Как обычно выглядит хороший образец балка на графике плотности log(TPM+1)?',o:['Один высокий пик у нуля','Два чётких пика: у нуля и у хорошо экспрессирующихся генов','Ровная полка без пиков','Много мелких пиков'],a:1,e:'Так разбирали на созвоне группы: у хорошего образца видны два облака — низкоэкспрессированные гены у нуля и второй пик хорошо экспрессирующихся. Облака смешались или пик у нуля слишком высокий — образец под подозрением.'},
+end:'Лампы над колодцем зажглись одна за другой. Кристаллы поднимаются к свету медленно, но завтра ты прочтёшь их трещины. {s}: «Хороший день. Запиши его — и серия твоя»'}
 ];
 const GOALS=[
+['2026-12-04','Цитадель: QC балка к созвону','cit'],
 ['2026-12-13','Форпост: домашка 3 МИФИ','fort'],
-['2026-12-15','Цитадель: две разметки к 15-му','cit'],
+['2026-12-15','Цитадель: предварительный отчёт группы','cit'],
 ['2027-01-12','Врата Рун: дискретка, устно','rune'],
 ['2027-01-13','Врата Голема: введение в ML','golem'],
 ['2027-01-15','Врата Змеи: Python, живой кодинг','snake'],
 ['2027-01-19','Врата Цитадели: защита проекта','cit'],
 ['2027-01-26','Врата Оракула: статистика','obs']
 ];
-const QS=[];CH.forEach(c=>c.quests.forEach(q=>{q.ch=c;QS.push(q);}));
-const QBY={};QS.forEach(q=>{QBY[q.id]=q;});
+const BBY={},QBY={},QS=[];
+CH.forEach(c=>c.plan.forEach((b,i)=>{b.ch=c;b.ix=i;BBY[b.id]=b;if(b.type==='quest'){QS.push(b);QBY[b.id]=b;}}));
 const LAST=CH[CH.length-1].date;
+const PH={id:'ph',land:'',pal:{s1:'#0a1c26',s2:'#1e4652',far:'#173b46',mid:'#12313a',near:'#0b232a',tw:'#0f2b33',path:'#ffcf66',glow:'#ffd36b',stars:1,orb:[90,46,14,'#f4f1dc']}};
 
+/* ---------- time ---------- */
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const parse=s=>{const a=String(s).split('-').map(Number);return new Date(a[0],a[1]-1,a[2]);};
 const add=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d);};
 const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
-const today=()=>iso(new Date());
+const lday=ts=>iso(new Date((ts==null?Date.now():ts)-DAY0*36e5));
+const today=()=>lday();
+const tm=s=>{const a=String(s).split(':').map(Number);return a[0]*60+(a[1]||0);};
+const hm=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
+const nowMin=()=>{const d=new Date();let m=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;if(d.getHours()<DAY0)m+=1440;return m;};
+const minOf=(ts,date)=>(ts-parse(date).getTime())/60000;
+const durTxt=m=>{m=Math.max(0,Math.round(m));if(m<60)return m+' мин';const h=Math.floor(m/60),r=m%60;return h+' ч'+(r?' '+r+' мин':'');};
 const pl=(n,f)=>{const a=Math.abs(n)%100,b=a%10;return f[a>10&&a<20?2:b===1?0:b>=2&&b<=4?1:2];};
 const dlong=s=>{const d=parse(s);return WDF[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()];};
 const dshort=s=>{const d=parse(s);return d.getDate()+' '+MON[d.getMonth()];};
 const sp=t=>esc(t).replace(/\{s\}/g,'<b>'+esc(S.spirit)+'</b>');
-const spPlain=t=>String(t).replace(/\{s\}/g,S.spirit);
+const hmTs=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
 
-function def(){return {v:2,hero:'Бега',spirit:'Искра',intro:false,done:{},checks:{},notes:{},spells:{},riddles:{},honest:{},diary:{},bonus:{},letters:{},sync:{},timer:null,sound:false,vibe:true};}
+/* ---------- state ---------- */
+function def(){return {v:3,hero:'Бега',spirit:'Искра',intro:false,done:{},checks:{},notes:{},spells:{},riddles:{},honest:{},diary:{},bonus:{},letters:{},sync:{},sound:false,vibe:true,tm:{},fact:{},punct:{},moves:{},wake:{},sleep:{},push:{},pushRec:{},custom:[],awards:{},seenAw:{},ep:{},chest:{},links:{},dl:{},seenCh:{}};}
 function load(){
 const d=def();let o=null;
 try{o=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){o=null;}
-if(o&&typeof o==='object')for(const k in d){if(o[k]!==undefined&&o[k]!==null&&typeof o[k]===typeof d[k])d[k]=o[k];else if(k==='timer'&&o.timer&&typeof o.timer==='object')d.timer=o.timer;}
+if(o&&typeof o==='object')for(const k in d){const v=o[k];if(v===undefined||v===null)continue;if(Array.isArray(d[k])){if(Array.isArray(v))d[k]=v;}else if(typeof v===typeof d[k]&&!Array.isArray(v))d[k]=v;}
 if(typeof d.spirit!=='string'||!d.spirit.trim())d.spirit='Искра';
 if(typeof d.hero!=='string'||!d.hero.trim())d.hero='Бега';
+d.custom=d.custom.filter(u=>u&&typeof u==='object'&&typeof u.id==='string'&&typeof u.t==='string'&&/^\d{4}-\d\d-\d\d$/.test(u.date)&&isFinite(u.f)&&isFinite(u.e));
+if(d.intro&&!d.seenCh.p)d.seenCh.p=1;
+d.v=3;
 return d;
 }
 let S=load();
 let canSave=true;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));canSave=true;}catch(e){canSave=false;}}
-const ui={tab:'today',ci:0,sheet:null,dur:{},flow:null,mq:[],tick:0,rang:false,introStep:0,resetArm:0,dr:{},mood:null,dEdit:false,syncing:null,syncErr:{},ghSt:''};
+const ui={tab:'today',day:null,lastDay:null,sheet:null,sheetAnim:false,flow:null,mq:[],introStep:0,resetArm:0,dr:{},mood:null,dEdit:false,syncing:null,syncErr:{},ghSt:'',shownX:null,raf:0,uDay:0,uEdit:null,delArm:null,aEdit:null};
 
-function chDone(c){return c.quests.every(q=>S.done[q.id]);}
-function mainDone(c){const m=c.quests.filter(q=>q.kind==='main');return m.length?m.every(q=>S.done[q.id]):c.quests.some(q=>S.done[q.id]);}
+/* ---------- days and blocks ---------- */
+const chOf=date=>CH.find(c=>c.date===date)||null;
+function dayList(){const t=today(),a=new Set(CH.map(c=>c.date));a.add(t);S.custom.forEach(u=>{if(u.date>=t)a.add(u.date);});return [...a].sort();}
+function disp(b,date){
+if(b.type==='own')return {f:b.u.f,e:b.u.e,mv:0};
+if(b.any||!b.from)return {f:null,e:null,mv:0};
+const mv=((S.moves[date]||{})[b.id])||0,f=tm(b.from)+mv,e=(b.to?tm(b.to):tm(b.from))+mv;
+return {f,e,mv};
+}
+function ownBlock(u){return {id:u.id,type:'own',t:u.t,u,date:u.date};}
+function dayBlocks(date){
+const c=chOf(date);
+let pl=c?c.plan.slice():[{id:'x-diary',type:'diary',from:'23:20',to:'23:35',t:'Вечерняя запись',sub:'15 минут, по-русски',ix:900},{id:'x-ep',type:'ep',from:'23:35',to:'24:05',t:'Серия Фрирен',ix:901}];
+const all=pl.concat(S.custom.filter(u=>u.date===date).map(ownBlock));
+const key=b=>{if(b.any)return -10000+(b.ix||0);const d=disp(b,date);return d.f+(b.type==='sleep'?.5:0)+((b.ix||0)/1000);};
+return all.sort((a,b)=>key(a)-key(b));
+}
+function blockAny(id){if(BBY[id])return BBY[id];const u=S.custom.find(z=>z.id===id);return u?ownBlock(u):null;}
+const bDate=b=>b.type==='own'?b.u.date:b.ch?b.ch.date:null;
+function isDone(b,date){switch(b.type){case 'quest':return !!S.done[b.id];case 'own':return !!b.u.done;case 'dl':return !!S.dl[b.id];case 'diary':return !!S.diary[date];case 'ep':return !!S.ep[date];case 'wake':return !!S.wake[date];case 'sleep':return !!S.sleep[date];default:return false;}}
+const anc=(date,type)=>{const c=chOf(date);return c?c.plan.find(b=>b.type===type)||null:null;};
+function wakeOk(d){const b=anc(d,'wake');return !!(b&&S.wake[d]&&minOf(S.wake[d],d)<=tm(b.from)+15);}
+function sleepOk(d){const b=anc(d,'sleep');return !!(b&&S.sleep[d]&&minOf(S.sleep[d],d)<=tm(b.from));}
+function regimeDay(d){const c=chOf(d);if(!c)return false;const as=c.plan.filter(b=>b.type==='wake'||b.type==='sleep');return as.length>0&&as.every(b=>b.type==='wake'?wakeOk(d):sleepOk(d));}
+function regime(){let d=today(),n=0;if(!regimeDay(d))d=add(d,-1);while(regimeDay(d)){n++;d=add(d,-1);}return n;}
+function overlap(b,date){
+if(!b.flex||b.any||!b.from||!b.ch)return null;
+const base=tm(b.from);
+const nf=b.ch.plan.filter(x=>!x.flex&&!x.any&&x.from&&x.type!=='wake'&&x.type!=='sleep'&&tm(x.from)>=base).sort((a,c)=>tm(a.from)-tm(c.from))[0];
+if(!nf)return null;const m=Math.round(disp(b,date).e-disp(nf,date).f);return m>0?{t:nf.t,m}:null;
+}
+
+/* ---------- light ---------- */
+function chDone(c){const qs=c.plan.filter(b=>b.type==='quest');return qs.length>0&&qs.every(q=>S.done[q.id]);}
+function mainDone(c){const qs=c.plan.filter(b=>b.type==='quest'),m=qs.filter(q=>q.kind==='main');return m.length?m.every(q=>S.done[q.id]):qs.some(q=>S.done[q.id]);}
+const chestL=d=>{const c=S.chest[d];return c&&c.l>0&&c.l<=30?c.l:0;};
+const awardL=u=>{const a=S.awards[u.id];return u.done&&a?a.l:0;};
+const qLight=q=>q.xp+(String(S.spells[q.id]||'').trim()?5:0)+(S.punct[q.id]?3:0);
 function xpAll(){
 let x=S.intro?5:0;
-for(const q of QS)if(S.done[q.id]){x+=q.xp;if(String(S.spells[q.id]||'').trim())x+=5;}
-for(const c of CH){const r=S.riddles[c.id];if(r&&r.ok)x+=10;if(chDone(c))x+=20;}
+for(const q of QS)if(S.done[q.id])x+=qLight(q);
+for(const id in S.done)if(!QBY[id]&&LEG[id]){x+=LEG[id][1];if(String(S.spells[id]||'').trim())x+=5;}
+for(const cid in S.riddles){const r=S.riddles[cid];if(r&&r.ok)x+=10;}
+for(const c of CH)if(chDone(c))x+=20;
 for(const d in S.diary){const e=S.diary[d];if(e&&String(e.did||'').trim())x+=10;}
 for(const d in S.bonus){const b=Math.round(+S.bonus[d]);if(b>0&&b<=100)x+=b;}
+for(const d in S.wake)if(wakeOk(d))x+=5;
+for(const d in S.sleep)if(sleepOk(d))x+=5;
+for(const d in S.pushRec)if(S.pushRec[d])x+=5;
+for(const d in S.chest)x+=chestL(d);
+for(const u of S.custom)x+=awardL(u);
 return x;
 }
-const lvlOf=x=>Math.floor(x/50)+1;
+function dayLight(d){
+const c=chOf(d);let x=0;
+if(c){for(const b of c.plan)if(b.type==='quest'&&S.done[b.id])x+=qLight(b);const r=S.riddles[c.id];if(r&&r.ok)x+=10;if(chDone(c))x+=20;}
+if(S.diary[d]&&String(S.diary[d].did||'').trim())x+=10;
+if(wakeOk(d))x+=5;if(sleepOk(d))x+=5;if(S.pushRec[d])x+=5;x+=chestL(d);
+const bn=Math.round(+S.bonus[d]||0);if(bn>0&&bn<=100)x+=bn;
+for(const u of S.custom)if(u.date===d)x+=awardL(u);
+return x;
+}
+function dayPot(d){const c=chOf(d);let x=10;if(c){for(const b of c.plan){if(b.type==='quest')x+=b.xp;if(b.type==='wake'||b.type==='sleep')x+=5;}x+=30;}return x;}
+const lvlOf=x=>Math.max(1,Math.floor((1+Math.sqrt(1+4*Math.max(0,x)/25))/2));
+const lvlAt=L=>25*L*(L-1);
 function rankOf(x){let i=0;RANKS.forEach((r,k)=>{if(x>=r[0])i=k;});return i;}
-function owned(a){if(a==='lantern')return S.intro;const q=QS.find(z=>z.art===a);return !!(q&&S.done[q.id]);}
+function owned(a){if(a==='lantern')return S.intro;return QS.some(q=>q.art===a&&S.done[q.id]);}
 function streak(){
 const days=new Set();
-for(const id in S.done){const ts=S.done[id];if(typeof ts==='number')days.add(iso(new Date(ts)));}
-for(const id in S.riddles){const r=S.riddles[id];if(r&&typeof r.t==='number')days.add(iso(new Date(r.t)));}
+for(const id in S.done){const ts=S.done[id];if(typeof ts==='number')days.add(lday(ts));}
+for(const id in S.riddles){const r=S.riddles[id];if(r&&typeof r.t==='number')days.add(lday(r.t));}
 for(const d in S.diary)if(/^\d{4}-\d\d-\d\d$/.test(d))days.add(d);
+for(const d in S.wake)days.add(d);
+for(const u of S.custom)if(u.done)days.add(lday(u.done));
 let d=today(),n=0;if(!days.has(d))d=add(d,-1);
 while(days.has(d)){n++;d=add(d,-1);}
 return n;
 }
-function chIndexFor(t){const i=CH.findIndex(c=>c.date===t);if(i>=0)return i;return t<CH[0].date?0:CH.length-1;}
-const chState=(c,t)=>c.date>t?'future':c.date===t?'today':'past';
-function greet(){const h=new Date().getHours(),n=S.hero;return h<5?'Не спится, '+n+'?':h<12?'Доброе утро, '+n+'.':h<18?'Привет, '+n+'.':'Добрый вечер, '+n+'.';}
+const pushRecord=()=>Math.max(0,...Object.values(S.push).map(v=>+v||0));
+const epCount=()=>Object.keys(S.ep).length;
+function greet(){const h=new Date().getHours(),n=S.hero;return h<5?'Не спится, '+n+'?':h<12?'Доброе утро, '+n+'!':h<18?'Привет, '+n+'.':'Добрый вечер, '+n+'.';}
 
+/* ---------- feedback ---------- */
 function chime(kind){
 if(!S.sound)return;
 try{
@@ -438,7 +636,15 @@ notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='si
 }
 function buzz(p){if(S.vibe&&navigator.vibrate){try{navigator.vibrate(p);}catch(e){}}}
 let toastT=0;
-function toast(m){const el=$('#toast');el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;},2600);}
+function toast(m){const el=$('#toast');el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;},2800);}
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function flyGain(n){
+if(!n||n<=0||calm())return;
+const el=document.createElement('div');el.className='flyn';el.textContent='+'+n;
+const r=$('#lvl').getBoundingClientRect(),x=innerWidth/2,y=innerHeight*.42;
+el.style.left=x+'px';el.style.top=y+'px';el.style.setProperty('--tx',(r.left+40-x)+'px');el.style.setProperty('--ty',(r.top+8-y)+'px');
+document.body.appendChild(el);setTimeout(()=>el.remove(),1500);
+}
 
 /* ---------- diary on GitHub ---------- */
 function tok(){try{return localStorage.getItem(TKEY)||'';}catch(e){return '';}}
@@ -461,17 +667,36 @@ if(!p.ok)throw {st:p.status};
 }
 async function ghGet(file){const g=await gh('/contents/'+file);if(!g.ok)return null;const j=await g.json();return j&&j.content?b64d(j.content):null;}
 function diaryMD(d){
-const e=S.diary[d]||{},c=CH.find(z=>z.date===d),x=xpAll(),sk=streak();
-const qs=QS.filter(q=>S.done[q.id]&&iso(new Date(S.done[q.id]))===d);
+const e=S.diary[d]||{},c=chOf(d),x=xpAll();
 let m='# Дневник · '+dlong(d)+' '+d.slice(0,4)+'\n\n';
 if(c)m+='Глава: '+c.num+' «'+c.title+'»\n';
-m+='Самочувствие: '+(e.mood?e.mood+' из 5':'не указано')+'\n\n## Что сделал\n'+(String(e.did||'').trim()||'—')+'\n\n## Что помешало\n'+(String(e.block||'').trim()||'—')+'\n\n## Из игры\n';
-m+=qs.length?qs.map(q=>'- Пройдено: «'+q.t+'» ('+q.task+')'+(String(S.spells[q.id]||'').trim()?'; заклинание: «'+S.spells[q.id]+'»':'')).join('\n')+'\n':'- Квестов в этот день не отмечено\n';
+m+='Самочувствие: '+(e.mood?e.mood+' из 5':'не указано')+'\n';
+const w=anc(d,'wake'),sl=anc(d,'sleep');
+if(w)m+='Подъём: '+(S.wake[d]?hm(minOf(S.wake[d],d))+(wakeOk(d)?' (вовремя':' (позже цели')+', цель '+hm(tm(w.from))+')':'не отмечен (цель '+hm(tm(w.from))+')')+'\n';
+if(sl)m+='Отбой: '+(S.sleep[d]?hm(minOf(S.sleep[d],d))+(sleepOk(d)?' (вовремя':' (позже цели')+', цель '+hm(tm(sl.from))+')':'ещё не отмечен (цель '+hm(tm(sl.from))+')')+'\n';
+if(S.push[d])m+='Отжимания: '+S.push[d]+(S.pushRec[d]?' (рекорд)':'')+'\n';
+m+='\n## Что сделал\n'+(String(e.did||'').trim()||'—')+'\n\n## Что помешало\n'+(String(e.block||'').trim()||'—')+'\n\n## План и факт\n| Время | Дело | План | Факт | Статус |\n|---|---|---|---|---|\n';
+for(const b of dayBlocks(d)){
+if(b.type!=='quest'&&b.type!=='own'&&b.type!=='dl')continue;
+const x2=disp(b,d),time=b.any?(b.lab||''):hm(x2.f)+'–'+hm(x2.e),plan=b.any?'—':durTxt(x2.e-x2.f),fct=S.fact[b.id]?durTxt(S.fact[b.id]):'—';
+let name=b.type==='own'?'Своя: '+b.t+' [id: '+b.id+']':b.t;if(x2.mv)name+=' (сдвинут на +'+x2.mv+' мин)';
+let st=isDone(b,d)?'✓':'—';
+if(b.type==='own'){const a=S.awards[b.id];st+=a?' · оценено +'+a.l:' · ждёт оценки';}
+if(b.type==='quest'&&S.punct[b.id])st+=' · начат вовремя';
+m+='| '+time+' | '+String(name).replace(/\|/g,'/')+' | '+plan+' | '+fct+' | '+st+' |\n';
+}
+const notes=c?c.plan.filter(b=>b.type==='quest'&&String(S.notes[b.id]||'').trim()):[];
+if(notes.length)m+='\n## Заметки\n'+notes.map(b=>'- '+b.t+': '+String(S.notes[b.id]).replace(/\n/g,' ')).join('\n')+'\n';
+const sps=c?c.plan.filter(b=>b.type==='quest'&&S.done[b.id]&&String(S.spells[b.id]||'').trim()):[];
+if(sps.length)m+='\n## Заклинания\n'+sps.map(b=>'- '+b.t+': «'+S.spells[b.id]+'»').join('\n')+'\n';
+m+='\n## Из игры\n';
 const r=c&&S.riddles[c.id];if(r)m+='- Загадка: '+(r.ok?'верно':'мимо')+'\n';
-if(S.honest[d])m+='- Честная строка про этот день: «'+S.honest[d]+'»\n';
-if(qs.some(q=>q.id==='c1-map')&&String(S.notes['c1-map']||'').trim())m+='- Заметки карты: '+S.notes['c1-map']+'\n';
+if(S.honest[d])m+='- Честная строка: «'+S.honest[d]+'»\n';
+if(S.chest[d])m+='- Сундук дня: +'+S.chest[d].l+' света\n';
+if(S.ep[d])m+='- Серия Фрирен: да\n';
 if(S.bonus[d])m+='- Бонус Гильдии: +'+S.bonus[d]+'\n';
-m+='- Свет: '+x+', уровень '+lvlOf(x)+', ранг «'+RANKS[rankOf(x)][1]+'», серия '+sk+' '+pl(sk,['день','дня','дней'])+'\n';
+m+='- Свет за день: '+dayLight(d)+' из '+dayPot(d)+'\n';
+m+='- Всего: '+x+' света, уровень '+lvlOf(x)+', ранг «'+RANKS[rankOf(x)][1]+'», серия '+streak()+', режим '+regime()+'\n';
 return m;
 }
 async function pushDiary(d,quiet){
@@ -495,7 +720,7 @@ await ghPut('state.json',JSON.stringify(S,null,1),'Подключение дне
 ui.ghSt='Связь есть: записи будут уходить в put-maga-diary ✓';render();
 const pend=Object.keys(S.diary).filter(d=>!S.sync[d]||S.sync[d]<(S.diary[d].t||0));
 for(const d of pend)await pushDiary(d,true);
-letterAt=0;fetchLetter();
+letterAt=0;fetchLetter();awAt=0;fetchAwards();
 }catch(err){ui.ghSt='Не вышло: '+(err&&err.st?ghErr(err.st):'нет связи с GitHub');render();}
 }
 let letterAt=0;
@@ -508,6 +733,21 @@ const raw=await ghGet('letters/'+t+'.json');if(!raw)return;
 const o=JSON.parse(raw);if(!o||typeof o.text!=='string')return;
 S.letters[t]={title:String(o.title||'Письмо Гильдии').slice(0,80),text:o.text.slice(0,3000),bonus:Math.max(0,Math.min(100,Math.round(+o.bonus||0)))};
 save();buzz(20);render();toast('Пришло письмо Гильдии');
+}catch(e){}
+}
+let awAt=0;
+async function fetchAwards(){
+if(!tok()||Date.now()-awAt<60000)return;
+awAt=Date.now();
+try{
+const raw=await ghGet('awards.json');if(!raw)return;
+const o=JSON.parse(raw);if(!o||typeof o!=='object'||Array.isArray(o))return;
+const A={};for(const id in o){const v=o[id];if(!v||typeof v!=='object')continue;A[id]={l:Math.max(0,Math.min(100,Math.round(+v.light||0))),why:String(v.why||'').slice(0,240)};}
+const before=xpAll();S.awards=A;
+const fresh=Object.keys(A).filter(id=>!S.seenAw[id]&&S.custom.some(u=>u.id===id));
+fresh.forEach(id=>{S.seenAw[id]=Date.now();});save();render();
+fresh.forEach(id=>{const u=S.custom.find(z=>z.id===id);pushModal(awardHTML(u,A[id]),sparkle);});
+gainCheck(before);
 }catch(e){}
 }
 function diaryStatus(d){
@@ -533,50 +773,58 @@ function buddySVG(happy,id){
 id=id||'bd';
 return '<svg viewBox="0 0 64 84" aria-hidden="true"><defs><radialGradient id="'+id+'"><stop offset="0" stop-color="#ffd977" stop-opacity=".9"/><stop offset="1" stop-color="#ffd977" stop-opacity="0"/></radialGradient></defs><circle cx="32" cy="44" r="34" fill="url(#'+id+')"/><circle cx="32" cy="7" r="4.5" fill="none" stroke="#24363b" stroke-width="3"/><path d="M19 20h26l-4-8H23z" fill="#24363b"/><rect x="16" y="20" width="32" height="42" rx="10" fill="#fff4cc" fill-opacity=".3" stroke="#24363b" stroke-width="3.5"/><path d="M32 27l3.6 8 8.4 3.6-8.4 3.6-3.6 8-3.6-8-8.4-3.6 8.4-3.6z" fill="#ffcf66"/>'+(happy?'<path d="M27.6 38.8q1.8-2.2 3.6 0M32.8 38.8q1.8-2.2 3.6 0" stroke="#24363b" stroke-width="1.7" fill="none" stroke-linecap="round"/>':'<circle cx="29.6" cy="38.4" r="1.6" fill="#24363b"/><circle cx="34.4" cy="38.4" r="1.6" fill="#24363b"/>')+'<rect x="13" y="61" width="38" height="8" rx="4" fill="#24363b"/></svg>';
 }
-function land(k){
-if(k==='tavern')return '<g transform="translate(84 104)"><path d="M14-6h8v18h-8z" fill="#3a2a28"/><circle cx="18" cy="-14" r="5" fill="#cfd8d6" opacity=".25"/><circle cx="24" cy="-24" r="7" fill="#cfd8d6" opacity=".18"/><rect x="-36" y="22" width="72" height="56" fill="#3d2b29"/><path d="M-44 25 0-8 44 25z" fill="#5c3c36"/><circle cx="-18" cy="44" r="18" fill="url(#GL)"/><circle cx="18" cy="44" r="18" fill="url(#GL)"/><rect x="-25" y="36" width="14" height="15" rx="2" fill="#ffcf66"/><rect x="11" y="36" width="14" height="15" rx="2" fill="#ffcf66"/><path d="M-18 36v15M-25 43.5h14M18 36v15M11 43.5h14" stroke="#3d2b29" stroke-width="1.6"/><rect x="-7" y="54" width="14" height="24" rx="7" fill="#22171a"/><path d="M36 34h14" stroke="#22171a" stroke-width="2"/><rect x="42" y="35" width="18" height="12" rx="2" fill="#8a5a3a"/><circle cx="47" cy="41" r="2.2" fill="#ffcf66"/><circle cx="55" cy="41" r="2.2" fill="#ffcf66"/></g>';
-if(k==='easel')return '<g transform="translate(86 112)"><path d="M-22 78-5 8M22 78 5 8M0 78V18" stroke="#5b4630" stroke-width="4" stroke-linecap="round"/><rect x="-38" y="-4" width="76" height="52" rx="3" fill="#f3e6c4" stroke="#c9ab6a" stroke-width="2"/><ellipse cx="-30" cy="4" rx="16" ry="10" fill="#fff" opacity=".7"/><ellipse cx="30" cy="42" rx="18" ry="10" fill="#fff" opacity=".7"/><ellipse cx="26" cy="2" rx="12" ry="7" fill="#fff" opacity=".6"/><path d="M-28 36c10-12 18-4 26-16s16-10 22-14" fill="none" stroke="#e2574c" stroke-width="2.2" stroke-dasharray="3 3"/><path d="M18 0l6 6M24 0l-6 6" stroke="#e2574c" stroke-width="2.2"/><circle cx="-26" cy="36" r="3" fill="#2f6d5c"/></g>';
-if(k==='snake'){let b='';for(let i=0;i<5;i++)b+='<path d="M-17 '+(32+i*22)+' 17 '+(18+i*22)+'v8L-17 '+(40+i*22)+'z" fill="#7fdc8f" opacity=".8"/>';return '<g transform="translate(88 58)"><rect x="-17" y="10" width="34" height="130" rx="4" fill="#2c6a5a"/>'+b+'<path d="M-22 13 0-14 22 13z" fill="#1d4b40"/><path d="M0-14c9-14 26-11 24 1-2 8-13 7-17 2" fill="#7fdc8f"/><circle cx="16" cy="-12" r="1.8" fill="#123"/><path d="M24-10l6 2-6 2" stroke="#e2574c" stroke-width="1.6" fill="none"/><rect x="-4" y="52" width="8" height="12" rx="4" fill="#ffe9a6"/></g>';}
-if(k==='hall')return '<g transform="translate(86 106)"><rect x="-44" y="30" width="88" height="54" fill="#3e4b68"/><path d="M-50 32 0 2 50 32z" fill="#56668a"/><circle cx="0" cy="20" r="7" fill="#ffcf66"/><rect x="-34" y="38" width="7" height="46" fill="#c9d3e6" opacity=".8"/><rect x="-14" y="38" width="7" height="46" fill="#c9d3e6" opacity=".8"/><rect x="7" y="38" width="7" height="46" fill="#c9d3e6" opacity=".8"/><rect x="27" y="38" width="7" height="46" fill="#c9d3e6" opacity=".8"/><path d="M-60 26v40l7-6 7 6V26z" fill="#d8434f"/><path d="M46 26v40l7-6 7 6V26z" fill="#d8434f"/><circle cx="-53" cy="40" r="3.5" fill="#ffcf66"/><circle cx="53" cy="40" r="3.5" fill="#ffcf66"/></g>';
+function land(k,x){
+if(k==='tavern')return '<g transform="translate(84 104)"><path d="M14-6h8v18h-8z" fill="#3a2a28"/><circle cx="18" cy="-14" r="5" fill="#cfd8d6" opacity=".25"/><circle cx="24" cy="-24" r="7" fill="#cfd8d6" opacity=".18"/><rect x="-36" y="22" width="72" height="56" fill="#3d2b29"/><path d="M-44 25 0-8 44 25z" fill="#5c3c36"/><circle cx="-18" cy="44" r="18" fill="url(#GL'+x+')"/><circle cx="18" cy="44" r="18" fill="url(#GL'+x+')"/><rect x="-25" y="36" width="14" height="15" rx="2" fill="#ffcf66"/><rect x="11" y="36" width="14" height="15" rx="2" fill="#ffcf66"/><path d="M-18 36v15M-25 43.5h14M18 36v15M11 43.5h14" stroke="#3d2b29" stroke-width="1.6"/><rect x="-7" y="54" width="14" height="24" rx="7" fill="#22171a"/><path d="M36 34h14" stroke="#22171a" stroke-width="2"/><rect x="42" y="35" width="18" height="12" rx="2" fill="#8a5a3a"/><circle cx="47" cy="41" r="2.2" fill="#ffcf66"/><circle cx="55" cy="41" r="2.2" fill="#ffcf66"/></g>';
+if(k==='well'){
+let cr='';const C=[[-30,-34,7,'#bff7ff'],[24,-48,6,'#c9adff'],[-6,-62,5,'#bff7ff'],[38,-18,5,'#ffe2a6'],[-44,-8,4,'#c9adff'],[10,-30,4,'#bff7ff']];
+C.forEach((c,i)=>{cr+='<path d="M'+c[0]+' '+(c[1]-c[2]*1.6)+'l'+c[2]+' '+c[2]*1.6+'-'+c[2]+' '+c[2]*1.6+'-'+c[2]+'-'+c[2]*1.6+'z" fill="'+c[3]+'" opacity="'+(.75+(i%3)*.08)+'"/>';});
+return '<defs><radialGradient id="CG'+x+'"><stop offset="0" stop-color="#9ff3ff" stop-opacity=".9"/><stop offset="1" stop-color="#9ff3ff" stop-opacity="0"/></radialGradient></defs><g transform="translate(96 132)"><ellipse cx="0" cy="-14" rx="74" ry="56" fill="url(#CG'+x+')" opacity=".6"/>'+cr+'<path d="M-34 6V-42M34 6V-42" stroke="#5b4630" stroke-width="5" stroke-linecap="round"/><path d="M-48-38 0-62 48-38z" fill="#7a4f45"/><path d="M-48-38 0-62 48-38" fill="none" stroke="#5c3c36" stroke-width="3" stroke-linejoin="round"/><path d="M-30-26h60" stroke="#5b4630" stroke-width="4" stroke-linecap="round"/><path d="M0-26V-2" stroke="#e6d6ad" stroke-width="2"/><path d="M-8-4h16l-2 11h-12z" fill="#8a5a3a"/><path d="M-3-6 0-12 3-6 0-2z" fill="#bff7ff"/><rect x="-40" y="6" width="80" height="44" rx="4" fill="#5d6a72"/><path d="M-40 20h80M-40 35h80M-22 6v14M6 6v14M28 6v14M-32 20v15M-6 20v15M18 20v15M-16 35v15M12 35v15" stroke="#4a565d" stroke-width="2"/><ellipse cx="0" cy="6" rx="40" ry="10" fill="#3a474e"/><ellipse cx="0" cy="6" rx="32" ry="7" fill="#0c2a33"/><ellipse cx="0" cy="6" rx="24" ry="4.5" fill="#9ff3ff" opacity=".6"/></g>';
+}
 return '';
 }
-function scene(c){
+function scene(c,x){
+x=x||'';
 const P=c.pal;
-let s='<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="SK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+P.s1+'"/><stop offset="1" stop-color="'+P.s2+'"/></linearGradient><radialGradient id="GL"><stop offset="0" stop-color="'+P.glow+'" stop-opacity=".85"/><stop offset="1" stop-color="'+P.glow+'" stop-opacity="0"/></radialGradient></defs><rect width="400" height="220" fill="url(#SK)"/>';
-if(P.stars){let r=11+c.id.length*7;for(let i=0;i<30;i++){r=r*16807%2147483647;const x=r%400;r=r*16807%2147483647;const y=r%120;r=r*16807%2147483647;s+='<circle cx="'+x+'" cy="'+y+'" r="'+(.5+(r%10)/10).toFixed(1)+'" fill="#fff" opacity="'+(.35+(r%6)/10).toFixed(2)+'"/>';}}
-const o=P.orb;s+='<circle cx="'+o[0]+'" cy="'+o[1]+'" r="'+(o[2]*3)+'" fill="url(#GL)" opacity=".7"/><circle cx="'+o[0]+'" cy="'+o[1]+'" r="'+o[2]+'" fill="'+o[3]+'"/>';
+let s='<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="SK'+x+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+P.s1+'"/><stop offset="1" stop-color="'+P.s2+'"/></linearGradient><radialGradient id="GL'+x+'"><stop offset="0" stop-color="'+P.glow+'" stop-opacity=".85"/><stop offset="1" stop-color="'+P.glow+'" stop-opacity="0"/></radialGradient></defs><rect width="400" height="220" fill="url(#SK'+x+')"/>';
+if(P.stars){let r=11+c.id.length*7;for(let i=0;i<30;i++){r=r*16807%2147483647;const px=r%400;r=r*16807%2147483647;const py=r%120;r=r*16807%2147483647;s+='<circle cx="'+px+'" cy="'+py+'" r="'+(.5+(r%10)/10).toFixed(1)+'" fill="#fff" opacity="'+(.35+(r%6)/10).toFixed(2)+'"/>';}}
+const o=P.orb;s+='<circle cx="'+o[0]+'" cy="'+o[1]+'" r="'+(o[2]*3)+'" fill="url(#GL'+x+')" opacity=".7"/><circle cx="'+o[0]+'" cy="'+o[1]+'" r="'+o[2]+'" fill="'+o[3]+'"/>';
 s+='<path d="M0 148 40 112 76 136 122 92 162 128 206 98 252 132 298 90 344 124 400 102V220H0z" fill="'+P.far+'"/>';
-s+='<g transform="translate(330 58)"><circle cx="0" cy="20" r="18" fill="url(#GL)"/><rect x="-9" y="0" width="18" height="76" fill="'+P.tw+'"/><path d="M-12 0h24v-8h-5v4h-4v-4h-6v4h-4v-4h-5z" fill="'+P.tw+'"/><path d="M-6-8 0-28 6-8z" fill="'+P.tw+'"/><rect x="-3" y="14" width="6" height="10" rx="3" fill="#ffd86b"/></g>';
+s+='<g transform="translate(330 58)"><circle cx="0" cy="20" r="18" fill="url(#GL'+x+')"/><rect x="-9" y="0" width="18" height="76" fill="'+P.tw+'"/><path d="M-12 0h24v-8h-5v4h-4v-4h-6v4h-4v-4h-5z" fill="'+P.tw+'"/><path d="M-6-8 0-28 6-8z" fill="'+P.tw+'"/><rect x="-3" y="14" width="6" height="10" rx="3" fill="#ffd86b"/></g>';
 s+='<path d="M0 168C62 150 120 160 182 150S300 158 400 142V220H0z" fill="'+P.mid+'"/>';
 s+='<path d="M150 220C178 198 128 186 176 170S262 158 302 142C316 136 324 132 330 130" fill="none" stroke="'+P.path+'" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 8" opacity=".85"/>';
-if(P.fog)s+='<g fill="#eef5f2" opacity=".5"><ellipse cx="210" cy="166" rx="130" ry="15"/><ellipse cx="330" cy="146" rx="90" ry="11"/><ellipse cx="60" cy="178" rx="100" ry="12"/></g>';
-s+=land(c.land);
+s+=land(c.land,x);
 s+='<path d="M0 196C90 184 170 202 262 190S360 192 400 186V220H0z" fill="'+P.near+'"/>';
 return s+'</svg>';
 }
 function icon(a){
 const I={
 lantern:'<circle cx="24" cy="6" r="3" fill="none" stroke="#3b5258" stroke-width="2"/><path d="M17 12h14l-2.4-4h-9.2z" fill="#3b5258"/><rect x="14" y="12" width="20" height="26" rx="6" fill="#ffcf66" fill-opacity=".35" stroke="#e8b54a" stroke-width="2.5"/><path d="M24 17.5l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z" fill="#ffcf66"/><rect x="12" y="37" width="24" height="5" rx="2.5" fill="#3b5258"/>',
-shell:'<path d="M24 41 8 23C10 12 18 8 24 8s14 4 16 15z" fill="#ffc2ab" stroke="#e98a6f" stroke-width="2" stroke-linejoin="round"/><path d="M24 40 12 19M24 40 18 12.5M24 40V9.5M24 40l6-27.5M24 40l12-21" stroke="#e98a6f" stroke-width="1.6"/><rect x="19" y="38" width="10" height="5" rx="2" fill="#e98a6f"/>',
 map:'<path d="M7 12l11-3 12 3 11-3v27l-11 3-12-3-11 3z" fill="#f3e6c4" stroke="#c9ab6a" stroke-width="2" stroke-linejoin="round"/><path d="M18 9v27M30 12v27" stroke="#c9ab6a" stroke-width="1.5"/><path d="M11 31c5-6 9-2 13-8s8-6 12-8" fill="none" stroke="#e2574c" stroke-width="2" stroke-dasharray="3 3"/><path d="M33 12l5 5M38 12l-5 5" stroke="#e2574c" stroke-width="2"/>',
-lens:'<circle cx="20" cy="20" r="13" fill="#63f0c9" fill-opacity=".14" stroke="#9fe8d6" stroke-width="3"/><path d="M29.5 29.5 40 40" stroke="#9fe8d6" stroke-width="5" stroke-linecap="round"/><circle cx="15" cy="16" r="2.4" fill="#ffcf66"/><circle cx="19" cy="14" r="2" fill="#ffcf66"/><circle cx="16" cy="25" r="2.4" fill="#ff7a62"/><circle cx="20" cy="27" r="2" fill="#ff7a62"/><circle cx="25" cy="19" r="2.4" fill="#c9adff"/><circle cx="26" cy="23" r="2" fill="#c9adff"/>',
 feather:'<path d="M37 7C23 11 14 23 11 41c9-10 19-17 26-34z" fill="#c9adff" stroke="#9d7be0" stroke-width="2" stroke-linejoin="round"/><path d="M11 41 29 17" stroke="#9d7be0" stroke-width="1.6"/>',
-scale:'<path d="M24 6c10 8 14 16 14 22a14 14 0 0 1-28 0c0-6 4-14 14-22z" fill="#7fdc8f" stroke="#3fae62" stroke-width="2"/><path d="M18 27c2-6 6-10 10-12" stroke="#eaffea" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".85"/>',
-badge:'<circle cx="24" cy="8" r="3" fill="none" stroke="#c9ab6a" stroke-width="2"/><rect x="9" y="12" width="30" height="27" rx="5" fill="#f3e6c4" stroke="#c9ab6a" stroke-width="2"/><path d="M9 17a5 5 0 0 1 5-5h20a5 5 0 0 1 5 5v3H9z" fill="#e2574c"/><text x="24" y="34" text-anchor="middle" font-family="Unbounded,Nunito,sans-serif" font-weight="700" font-size="12" fill="#2b3b3f">T</text>',
-seal:'<path d="M20 10c1-5 7-5 8 0" stroke="#d8434f" stroke-width="3" fill="none"/><circle cx="24" cy="26" r="14" fill="#d8434f"/><circle cx="24" cy="26" r="9.5" fill="none" stroke="#ffb0a8" stroke-width="1.6"/><path d="M24 19l2 4.6 4.8.4-3.7 3.1 1.2 4.7L24 29.3l-4.3 2.5 1.2-4.7-3.7-3.1 4.8-.4z" fill="#ffd6d0"/>',
 compass:'<circle cx="24" cy="24" r="16" fill="#14353d" stroke="#ffcf66" stroke-width="3"/><path d="M24 11l4 13h-8z" fill="#ff7a62"/><path d="M20 24h8l-4 13z" fill="#f3f7ef"/><circle cx="24" cy="24" r="2.2" fill="#ffcf66"/>',
-hourglass:'<path d="M14 8h20M14 40h20" stroke="#c9ab6a" stroke-width="3" stroke-linecap="round"/><path d="M16 9c0 9 6 12 6 15s-6 6-6 15h16c0-9-6-12-6-15s6-6 6-15z" fill="#9fe8d6" fill-opacity=".22" stroke="#9fe8d6" stroke-width="2" stroke-linejoin="round"/><path d="M19 36c2-4 8-4 10 0v2H19z" fill="#ffcf66"/><path d="M20.5 14h7c-1 4-3.5 5-3.5 7-0-2-2.5-3-3.5-7z" fill="#ffcf66"/>',
-chest:'<path d="M8 22c0-10 32-10 32 0z" fill="#c28650" stroke="#7a4f2a" stroke-width="2"/><rect x="8" y="21" width="32" height="19" rx="3" fill="#a9713f" stroke="#7a4f2a" stroke-width="2"/><rect x="21" y="24" width="6" height="8" rx="1.5" fill="#ffcf66"/>',
+chest:'<path d="M8 22c0-10 32-10 32 0z" fill="#c28650" stroke="#7a4f2a" stroke-width="2"/><rect x="8" y="21" width="32" height="19" rx="3" fill="#a9713f" stroke="#7a4f2a" stroke-width="2"/><rect x="21" y="24" width="6" height="8" rx="1.5" fill="#ffcf66"/><path d="M8 26h32" stroke="#7a4f2a" stroke-width="1.6"/>',
+band:'<path d="M6 21c10-7 26-7 36 0v8c-10-7-26-7-36 0z" fill="#e2574c" stroke="#b33c33" stroke-width="1.6" stroke-linejoin="round"/><path d="M36 24l7 9-6 2-3-8z" fill="#c43f36"/><path d="M38 27l3 12-5-3z" fill="#e2574c"/><path d="M14 22.5h18" stroke="#ffd6d0" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>',
+basket:'<path d="M14 20l6-10M34 20l-6-10" stroke="#7a4f2a" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="18" cy="18" rx="4" ry="5" fill="#fff3c4"/><ellipse cx="25" cy="17" rx="4" ry="5" fill="#fff8e1"/><path d="M30 19l7-8" stroke="#7fdc8f" stroke-width="3" stroke-linecap="round"/><path d="M8 20h32l-4 18a3 3 0 0 1-3 2H15a3 3 0 0 1-3-2z" fill="#c28650" stroke="#7a4f2a" stroke-width="2" stroke-linejoin="round"/><path d="M11 27h26M13 33h22" stroke="#7a4f2a" stroke-width="1.6"/>',
+crystal:'<path d="M24 4l10 12-10 28-10-28z" fill="#9ff3ff" fill-opacity=".85" stroke="#5fd0e0" stroke-width="2" stroke-linejoin="round"/><path d="M14 16h20M24 4v40" stroke="#e8fdff" stroke-width="1.4" opacity=".8"/><path d="M8 30l4-6 4 6-4 8z" fill="#c9adff" opacity=".85"/><path d="M35 32l3-4 3 4-3 6z" fill="#ffcf66" opacity=".9"/>',
+chalk:'<rect x="6" y="8" width="36" height="25" rx="3" fill="#2f5d50" stroke="#7a4f2a" stroke-width="2.4"/><path d="M12 17q4-4 8 0t8 0M12 25h14" stroke="#eaf7f0" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M15 33l-3 9M33 33l3 9" stroke="#7a4f2a" stroke-width="2.4" stroke-linecap="round"/><rect x="29" y="22" width="10" height="4" rx="1.5" transform="rotate(-25 34 24)" fill="#fff"/>',
+gear:'<g stroke="#8a9aa6" stroke-width="5" stroke-linecap="round"><path d="M24 6v6M24 36v6M6 24h6M36 24h6M11.3 11.3l4.2 4.2M32.5 32.5l4.2 4.2M36.7 11.3l-4.2 4.2M15.5 32.5l-4.2 4.2"/></g><circle cx="24" cy="24" r="11" fill="#8a9aa6"/><circle cx="24" cy="24" r="4.5" fill="#14353d"/><circle cx="24" cy="24" r="1.8" fill="#63f0c9"/>',
+scope:'<path d="M8 31l22-12 4 7-22 12z" fill="#8fa3b8" stroke="#33465a" stroke-width="2" stroke-linejoin="round"/><path d="M30 19l6-3 4 7-6 3z" fill="#6b7d92" stroke="#33465a" stroke-width="2" stroke-linejoin="round"/><path d="M20 34l-6 9M22 33l4 10" stroke="#33465a" stroke-width="2.4" stroke-linecap="round"/><circle cx="39" cy="8" r="2.2" fill="#ffcf66"/><circle cx="30" cy="6" r="1.4" fill="#fff"/><circle cx="44" cy="15" r="1.2" fill="#fff"/>',
+bell:'<path d="M24 4v4" stroke="#c4922c" stroke-width="2.4" stroke-linecap="round"/><path d="M24 8c-7 0-11 5-11 12v8l-4 5h30l-4-5v-8c0-7-4-12-11-12z" fill="#ffcf66" stroke="#c4922c" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="37" r="3.5" fill="#c4922c"/><path d="M18 14q-2 3-2 7" stroke="#fff3c4" stroke-width="2" fill="none" stroke-linecap="round"/>',
+pot:'<path d="M18 14c-2-3 2-5 0-8M24 14c-2-3 2-5 0-8M30 14c-2-3 2-5 0-8" stroke="#d6e5df" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/><path d="M8 20h32v10a10 10 0 0 1-10 10H18A10 10 0 0 1 8 30z" fill="#4a5a63" stroke="#2b3a41" stroke-width="2"/><path d="M5 21h4M39 21h4" stroke="#2b3a41" stroke-width="3" stroke-linecap="round"/><ellipse cx="24" cy="20" rx="16" ry="3.5" fill="#f0b07a"/><path d="M14 43c4 2 16 2 20 0" stroke="#ff7a62" stroke-width="3" stroke-linecap="round"/>',
+horn:'<path d="M7 31c9 0 17-6 21-15l10-7c3 11-2 23-13 27-6 2-12 0-18-5z" fill="#f3e6c4" stroke="#c9ab6a" stroke-width="2" stroke-linejoin="round"/><path d="M38 9l5-2" stroke="#c9ab6a" stroke-width="3" stroke-linecap="round"/><path d="M15 25q5 4 11 1M19 20q5 4 11 1" stroke="#63c9b0" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M4 36q4-3 8 0M2 41q5-3 10 0" stroke="#9fe8d6" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+quill:'<path d="M38 6C24 10 15 22 12 39c8-9 18-16 26-33z" fill="#c9adff" stroke="#9d7be0" stroke-width="2" stroke-linejoin="round"/><path d="M12 39l16-21" stroke="#9d7be0" stroke-width="1.6"/><path d="M8 42h18" stroke="#c9ab6a" stroke-width="2.4" stroke-linecap="round"/>',
+film:'<rect x="6" y="11" width="36" height="25" rx="4" fill="#1c4550" stroke="#c9adff" stroke-width="2"/><path d="M21 17v13l11-6.5z" fill="#ffcf66"/><path d="M15 41h18" stroke="#c9adff" stroke-width="2.4" stroke-linecap="round"/>',
+seal:'<path d="M20 10c1-5 7-5 8 0" stroke="#d8434f" stroke-width="3" fill="none"/><circle cx="24" cy="26" r="14" fill="#d8434f"/><circle cx="24" cy="26" r="9.5" fill="none" stroke="#ffb0a8" stroke-width="1.6"/><path d="M24 19l2 4.6 4.8.4-3.7 3.1 1.2 4.7L24 29.3l-4.3 2.5 1.2-4.7-3.7-3.1 4.8-.4z" fill="#ffd6d0"/>',
+moon:'<path d="M30 8a16 16 0 1 0 10 28A13 13 0 0 1 30 8z" fill="#f4f1dc"/><circle cx="36" cy="12" r="1.6" fill="#fff"/><circle cx="12" cy="10" r="1.2" fill="#fff"/>',
+sun:'<circle cx="24" cy="26" r="9" fill="#ffcf66"/><g stroke="#ffcf66" stroke-width="3" stroke-linecap="round"><path d="M24 9v4M24 39v4M7 26h4M37 26h4M12 14l3 3M33 35l3 3M36 14l-3 3M15 35l-3 3"/></g>',
 wind:'<path d="M7 18h22a5 5 0 1 0-5-5" fill="none" stroke="#9fe8d6" stroke-width="3" stroke-linecap="round"/><path d="M7 26h30a5 5 0 1 1-5 5" fill="none" stroke="#c9adff" stroke-width="3" stroke-linecap="round"/><path d="M7 34h14" stroke="#9fe8d6" stroke-width="3" stroke-linecap="round"/>'
 };
 return '<svg viewBox="0 0 48 48" aria-hidden="true">'+(I[a]||I.wind)+'</svg>';
 }
-const qIcon=q=>icon(q.art||'wind');
 const check='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const okIcon='<svg class="ok" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="currentColor"/><path d="M8.5 15.5l4.2 4.2 8.8-9" fill="none" stroke="#082025" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-
 function mapSVG(){
-const t=today(),mapDone=!!S.done['c1-map'];
+const mapDone=!!S.done['c1-map'];
 const lit=r=>QS.some(q=>S.done[q.id]&&q.reg===r);
 const P={tower:[170,68],rune:[262,92],cit:[86,116],snake:[166,152],obs:[262,160],golem:[206,206],tavern:[82,194],fort:[306,232]};
 const IC={
@@ -602,116 +850,275 @@ if(!mapDone){s+='<g fill="#e3ece9" opacity=".94"><ellipse cx="120" cy="80" rx="8
 return s+'</svg>';
 }
 
-/* ---------- views ---------- */
-function renderTop(){
-const x=xpAll(),ri=rankOf(x),lv=lvlOf(x);
-$('#sig').innerHTML=sigil(ri,lv);
-$('#rank').textContent=RANKS[ri][1];
-$('#lvl').textContent='ур. '+lv+' · '+x+' света';
-$('#lbar').style.width=((x%50)/50*100)+'%';
-$('#streak').textContent=streak();
+/* ---------- timers ---------- */
+function runId(){for(const id in S.tm){const T=S.tm[id];if(T&&T.run)return id;}return null;}
+function elMs(id){const T=S.tm[id];if(!T)return 0;return (T.acc||0)+(T.run?Math.max(0,Date.now()-T.run):0);}
+function fmtEl(ms){const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;return (h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(ss).padStart(2,'0');}
+function startQ(id){
+const b=blockAny(id);if(!b)return;const date=bDate(b);
+if(date>today()){toast('Это откроется '+WDTO[parse(date).getDay()]);return;}
+const r=runId();if(r&&r!==id)pauseQ(r);
+const T=S.tm[id]||(S.tm[id]={acc:0,run:null,first:0});
+if(T.run)return;
+T.run=Date.now();let pun=false;
+if(!T.first){T.first=T.run;if(b.type==='quest'&&date===today()&&b.from&&!b.any){const st=disp(b,date).f;if(Math.abs(minOf(T.first,date)-st)<=10){S.punct[id]=1;pun=true;}}}
+save();buzz(30);
+toast(pun?'Вовремя! +3 света за точность — засчитаются, когда закончишь':'Таймер пошёл: «'+b.t+'»');
 }
-function sayLine(c,t){
-const st=chState(c,t),qs=c.quests,n=qs.filter(q=>S.done[q.id]).length,next=qs.find(q=>!S.done[q.id]);
-if(st==='future')return 'Это будущая глава. Подглядывать можно, а квесты откроются '+WDTO[parse(c.date).getDay()]+'.';
-if(n===qs.length)return 'Глава пройдена целиком. Я свечу ярче, чем вчера.';
-if(st==='past')return n?'Этот день прошёл. Остальное можно догнать.':'Этот день прошёл без нас. Догнать можно, без спешки.';
-if(c.shift&&!n)return 'Смена — это привал. Хватит одного маленького шага.';
-if(!n)return greet()+' Начнём с «'+next.t+'»?';
-if(mainDone(c))return 'Главное сделано. Остальное — для блеска.';
-return 'Хорошо идём. Дальше — «'+next.t+'».';
+function pauseQ(id){const T=S.tm[id];if(!T||!T.run)return;T.acc=(T.acc||0)+Math.max(0,Date.now()-T.run);T.run=null;save();}
+function readFact(id){const i=$('#fIn');if(!i)return;const v=String(i.value).trim();if(v===''){delete S.fact[id];return;}const n=Math.round(+v);if(n>0&&n<=1440)S.fact[id]=n;}
+function factHTML(id){
+const v=S.fact[id];
+return '<span class="fld">Сколько заняло на самом деле?</span><div class="chips fct">'+FACTS.map(m=>'<button type="button" class="chip" data-fm="'+m+'" aria-pressed="'+(v===m)+'">'+(m<60?m+' мин':m===90?'1,5 ч':(m/60)+' ч')+'</button>').join('')+'</div><input type="number" id="fIn" inputmode="numeric" min="1" max="1440" placeholder="или своё число минут" value="'+(v!=null?v:'')+'">';
 }
-function qCard(q,st,isNext){
-const d=!!S.done[q.id],lock=st==='future';
-return '<button type="button" class="q'+(d?' done':'')+(lock?' lock':'')+(isNext?' next':'')+'" data-q="'+q.id+'"><span class="ic">'+qIcon(q)+'</span><span><span class="k">'+KIND[q.kind]+' · '+q.dur+'</span><b>'+q.t+'</b><span class="tk">'+esc(q.task)+'</span></span>'+(d?okIcon:'<span class="rw">+'+q.xp+'</span>')+'</button>';
+
+/* ---------- today ---------- */
+function sayLine(date,c){
+const t=today();
+if(date>t)return 'Это будущая глава. Подглядывать можно, а квесты откроются '+WDTO[parse(date).getDay()]+'.';
+if(date<t)return c&&chDone(c)?'Эта глава пройдена целиком. Красиво было.':'Этот день прошёл. Отметить сделанное можно и сейчас.';
+const r=runId();if(r){const b=blockAny(r);return (b&&b.say)||'Я держу фонарь. Работай — время идёт.';}
+if(c&&chDone(c))return 'Глава пройдена целиком. Я свечу ярче, чем вчера.';
+const nm=nowMin(),bl=dayBlocks(date);
+const cur=bl.find(b=>(b.type==='quest'||b.type==='own')&&!b.any&&!isDone(b,date)&&(()=>{const d=disp(b,date);return nm>=d.f&&nm<d.e;})());
+if(cur&&cur.say)return cur.say;
+if(c&&c.shift)return 'Смена — это привал. Хватит одного маленького шага.';
+const nx=bl.find(b=>b.type==='quest'&&!S.done[b.id]&&!b.any&&disp(b,date).f>nm);
+return greet()+(nx?' Дальше — «'+nx.t+'».':'');
+}
+function nowHTML(date){
+if(date!==today())return '';
+const nm=nowMin(),bl=dayBlocks(date),r=runId(),rb=r?blockAny(r):null;
+const mvd=S.moves[date]&&Object.keys(S.moves[date]).length?'<button type="button" class="lnk" data-a="unmove">вернуть исходное время</button>':'';
+if(rb)return '<div class="nowc run"><span class="nk">Идёт квест</span><b>'+esc(rb.t)+'</b><div class="big-t tmr" data-tid="'+r+'">'+fmtEl(elMs(r))+'</div><div class="nrow"><button type="button" class="sec2" data-a="pause" data-id="'+r+'">Пауза</button><button type="button" class="big sm" data-a="fin" data-id="'+r+'">Готово</button></div></div>';
+const w=bl.find(b=>b.type==='wake');
+if(w&&!S.wake[date]&&nm<tm(w.from)+240)return '<div class="nowc"><span class="nk">'+esc(greet())+'</span><b>Подъём · цель '+hm(tm(w.from))+'</b><p>Нажми, как только встал: вовремя — +5 света и день в серию режима.</p><div class="nrow"><button type="button" class="big sm" data-a="wake">Встал</button></div></div>';
+const act=bl.filter(b=>(b.type==='quest'||b.type==='own')&&!b.any&&!isDone(b,date));
+const curOf=b=>{const d=disp(b,date);return d.f!=null&&d.e>d.f&&nm>=d.f&&nm<d.e;};
+const cur=act.find(curOf);
+if(cur){const d=disp(cur,date);return '<div class="nowc cur"><span class="nk">Сейчас · до '+hm(d.e)+' · ещё '+durTxt(d.e-nm)+'</span><b>'+esc(cur.t)+'</b>'+(cur.task?'<p>'+esc(cur.task)+'</p>':'')+'<div class="nrow">'+(cur.flex?'<button type="button" class="sec2" data-a="late">Опаздываю +30</button>':'')+(cur.notime?'<button type="button" class="big sm" data-a="open" data-id="'+cur.id+'">Открыть</button>':'<button type="button" class="big sm" data-a="start" data-id="'+cur.id+'">▶ Начать</button>')+'</div>'+mvd+'</div>';}
+const dl=bl.find(b=>b.type==='dl'&&!isDone(b,date)&&curOf(b));
+if(dl)return '<div class="nowc cur"><span class="nk">Сейчас · дедлайн '+esc(dl.dl||'')+'</span><b>'+esc(dl.t)+'</b><div class="nrow"><button type="button" class="big sm" data-a="dl" data-id="'+dl.id+'">✓ Сдано</button></div></div>';
+const dy=bl.find(b=>b.type==='diary');
+if(dy&&!S.diary[date]&&!dy.any&&nm>=disp(dy,date).f)return '<div class="nowc"><span class="nk">Вечер</span><b>Время вечерней записи</b><p>15 минут: что сделал и что мешало. После неё откроются сундук дня и серия.</p><div class="nrow"><button type="button" class="big sm" data-a="godiary">Записать</button></div></div>';
+const ep=bl.find(b=>b.type==='ep');
+if(ep&&S.diary[date]&&!S.ep[date]&&nm>=disp(dy||ep,date).f)return '<div class="nowc"><span class="nk">Награда дня</span><b>Серия Фрирен открыта</b><p>Приятного просмотра. Потом — «Ложусь».</p><div class="nrow"><button type="button" class="big sm" data-a="ep">Смотрю</button></div></div>';
+const c=chOf(date);
+if(c&&c.shift&&nm<1440){const pk=bl.find(b=>b.type==='quest'&&b.any&&!S.done[b.id]);return '<div class="nowc"><span class="nk">Смена · без счёта и без вины</span><b>'+(pk?'Если будет перерыв':'Дома в 00:00')+'</b><p>'+(pk?'10 минут на «'+esc(pk.t)+'». Не получится — выберешь утром.':'Дома — короткая запись, серия и сон до 01:30.')+'</p>'+(pk?'<div class="nrow"><button type="button" class="big sm" data-a="open" data-id="'+pk.id+'">Открыть квест</button></div>':'')+'</div>';}
+if(!c&&!act.length)return '';
+const over=act.filter(b=>nm>=disp(b,date).e);
+const nx=bl.filter(b=>!b.any&&!isDone(b,date)&&b.type!=='wake'&&b.type!=='sleep').map(b=>[b,disp(b,date)]).filter(x=>x[1].f!=null&&x[1].f>nm).sort((a,b)=>a[1].f-b[1].f)[0];
+if(nx){const b=nx[0],d=nx[1],m=d.f-nm,canLate=over.some(o=>o.flex);
+return '<div class="nowc"><span class="nk">Следующее через '+durTxt(m)+'</span><b>'+esc(b.t)+' · '+hm(d.f)+'</b>'+(over.length?'<p>Не отмечено: '+over.map(o=>'«'+esc(o.t)+'»').join(', ')+'. Ещё делаешь — сдвинь план; сделал — отметь.</p>':'')+'<div class="nrow">'+(canLate?'<button type="button" class="sec2" data-a="late">Опаздываю +30</button>':'')+((b.type==='quest'&&!b.notime)||b.type==='own'?'<button type="button" class="big sm" data-a="start" data-id="'+b.id+'">▶ Начать раньше</button>':'')+'</div>'+mvd+'</div>';}
+const sl=bl.find(b=>b.type==='sleep');
+if(sl&&!S.sleep[date])return '<div class="nowc"><span class="nk">Отбой до '+hm(tm(sl.from))+'</span><b>Пора закругляться</b><p>Нажми, когда ложишься: вовремя — +5 света.</p><div class="nrow"><button type="button" class="big sm" data-a="sleep">Ложусь</button></div></div>';
+return '<div class="nowc"><span class="nk">День закрыт</span><b>Отдыхай, картограф</b></div>';
+}
+function ringHTML(date){
+const l=dayLight(date),p=Math.max(1,dayPot(date)),f=Math.min(1,l/p),C=2*Math.PI*26,c=chOf(date);
+const qs=c?c.plan.filter(b=>b.type==='quest'):[],dn=qs.filter(q=>S.done[q.id]).length,sk=streak(),rg=regime();
+return '<div class="ringc"><div class="rg"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="RG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#63f0c9"/><stop offset="1" stop-color="#ffcf66"/></linearGradient></defs><circle cx="32" cy="32" r="26" fill="none" stroke="#1c4550" stroke-width="7"/><circle class="pc" cx="32" cy="32" r="26" fill="none" stroke="url(#RG)" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-f)).toFixed(1)+'" transform="rotate(-90 32 32)"/></svg><b>'+Math.round(f*100)+'%</b></div><div class="rt"><span class="nk">Свет дня</span><b>'+l+' <small>из '+p+'</small></b><div class="pills">'+(qs.length?'<span>квесты '+dn+'/'+qs.length+'</span>':'')+'<span>🌙 режим '+rg+'</span><span>🔥 '+sk+' '+pl(sk,['день','дня','дней'])+'</span></div></div></div>';
+}
+function rowHTML(b,date,st,nm,r){
+const d=disp(b,date),done=isDone(b,date);
+const tc=b.any?'<time class="lab">'+esc(b.lab||'')+'</time>':'<time>'+hm(d.f)+(d.e>d.f?'<small>'+hm(d.e)+'</small>':'')+'</time>';
+const cur=st==='today'&&!b.any&&d.e>d.f&&nm>=d.f&&nm<d.e;
+const over=st==='today'&&!b.any&&d.e>d.f&&nm>=d.e;
+let cls='tr t-'+b.type+(done?' done':'')+(r===b.id?' run':cur&&!done?' cur':'')+(st==='future'?' lock':'');
+if(!done&&(b.type==='quest'||b.type==='own')&&(over||st==='past'))cls+=' over';
+const prog=cur&&!done?'<span class="pbar"><i style="width:'+Math.max(2,Math.round((nm-d.f)/(d.e-d.f)*100))+'%"></i></span>':'';
+let inner='';
+const tbg=id=>r===id?'<span class="bg run">⏳ <span class="tmr" data-tid="'+id+'">'+fmtEl(elMs(id))+'</span></span>':(!isDone(b,date)&&elMs(id)?'<span class="bg">пауза · '+fmtEl(elMs(id))+'</span>':'');
+if(b.type==='quest'){
+const bg=[tbg(b.id)];
+if(done&&S.fact[b.id])bg.push('<span class="bg">факт '+durTxt(S.fact[b.id])+'</span>');
+if(S.punct[b.id])bg.push('<span class="bg gold">⏱ вовремя</span>');
+if(d.mv)bg.push('<span class="bg">сдвинут +'+d.mv+'</span>');
+const ov=overlap(b,date);if(ov&&!done)bg.push('<span class="bg warn">⚠ залезает на «'+esc(ov.t)+'» на '+ov.m+' мин</span>');
+if(cur&&!done&&r!==b.id)bg.push('<span class="bg gold">сейчас · ещё '+durTxt(d.e-nm)+'</span>');
+const bgs=bg.filter(Boolean);
+inner='<button type="button" class="bd" data-q="'+b.id+'"><span class="ic">'+icon(b.art)+'</span><span class="tx"><span class="k">'+KIND[b.kind]+' · '+b.dur+'</span><b>'+esc(b.t)+'</b><span class="tk">'+esc(b.task)+'</span>'+(bgs.length?'<span class="bgs">'+bgs.join('')+'</span>':'')+'</span>'+(done?okIcon:'<span class="rw">+'+b.xp+'</span>')+prog+'</button>';
+}else if(b.type==='own'){
+const u=b.u,aw=S.awards[u.id],bg=[tbg(u.id)];
+if(done&&S.fact[u.id])bg.push('<span class="bg">факт '+durTxt(S.fact[u.id])+'</span>');
+bg.push(aw?'<span class="bg gold">Гильдия: +'+aw.l+'</span>':'<span class="bg lil">⚖ ждёт оценки Гильдии</span>');
+inner='<button type="button" class="bd own" data-u="'+u.id+'"><span class="ic">'+icon('quill')+'</span><span class="tx"><span class="k">Своя задача · '+durTxt(u.e-u.f)+'</span><b>'+esc(u.t)+'</b><span class="bgs">'+bg.filter(Boolean).join('')+'</span></span>'+(done?okIcon:'<span></span>')+prog+'</button>';
+}else if(b.type==='event'||b.type==='meal'){
+inner='<div class="bd ev"><b>'+esc(b.t)+'</b>'+(b.sub?'<span class="tk">'+esc(b.sub)+'</span>':'')+'</div>';
+}else if(b.type==='dl'){
+inner='<div class="bd flat dlr"><span class="tx"><span class="k">Дедлайн '+esc(b.dl||'')+'</span><b>'+esc(b.t)+'</b>'+(b.sub?'<span class="tk">'+esc(b.sub)+'</span>':'')+'</span><button type="button" class="tg'+(done?' on':'')+'" data-a="dl" data-id="'+b.id+'"'+(st==='future'?' disabled':'')+'>'+(done?'✓ Сдано':'Сдано?')+'</button></div>';
+}else if(b.type==='diary'){
+inner='<button type="button" class="bd" data-a="godiary"><span class="ic">'+icon('quill')+'</span><span class="tx"><span class="k">Дневник · +10</span><b>'+esc(b.t||'Вечерняя запись')+'</b>'+(b.sub?'<span class="tk">'+esc(b.sub)+'</span>':'')+'</span>'+(done?okIcon:'<span class="rw">+10</span>')+'</button>';
+}else if(b.type==='ep'){
+const open=!!S.diary[date];
+inner='<div class="bd epr'+(open&&!done?' open':'')+'"><span class="ic">'+icon('film')+'</span><span class="tx"><span class="k">Награда дня</span><b>Серия Фрирен</b><span class="tk">'+(done?'смотрел · всего серий: '+epCount():open?'открыта — приятного просмотра':'откроется после вечерней записи')+'</span></span>'+(done?okIcon:open&&st==='today'?'<button type="button" class="tg lil" data-a="ep">Смотрю</button>':'<span class="lk">🔒</span>')+'</div>';
+}else if(b.type==='wake'||b.type==='sleep'){
+const W=b.type==='wake',ts=W?S.wake[date]:S.sleep[date],ok=W?wakeOk(date):sleepOk(date);
+inner='<div class="bd anc"><span class="ic">'+icon(W?'sun':'moon')+'</span><span class="tx"><span class="k">'+(W?'Подъём · цель '+hm(tm(b.from)):'Отбой · до '+hm(tm(b.from)))+'</span><b>'+(W?'Утро картографа':'Сон')+'</b>'+(ts?'<span class="tk">'+(W?'Встал в ':'Лёг в ')+hm(minOf(ts,date))+(ok?' · вовремя +5':' · позже цели')+' · <button type="button" class="lnk" data-a="aedit" data-k="'+b.type+'">изменить</button></span>':'')+'</span>'+(ts?okIcon:st==='today'&&(W||nm>=tm(b.from)-300)?'<button type="button" class="ab" data-a="'+(W?'wake':'sleep')+'">'+(W?'Встал':'Ложусь')+'</button>':'<span class="lk">'+(st==='today'?'вечером':'')+'</span>')+'</div>';
+}
+return '<li class="'+cls+'">'+tc+'<span class="nd"></span>'+inner+'</li>';
+}
+function tlHTML(date){
+const t=today(),st=date>t?'future':date<t?'past':'today',nm=nowMin(),bl=dayBlocks(date),r=runId();
+const hasCur=st==='today'&&bl.some(b=>(b.type==='quest'||b.type==='own')&&!b.any&&!isDone(b,date)&&(()=>{const d=disp(b,date);return nm>=d.f&&nm<d.e;})());
+let h='<ol class="tl2">',line=st!=='today'||hasCur;
+for(const b of bl){
+const d=disp(b,date);
+if(!line&&!b.any&&d.f!=null&&d.f>nm){h+='<li class="nowl" aria-hidden="true"><span>сейчас '+hm(nm)+'</span></li>';line=true;}
+h+=rowHTML(b,date,st,nm,r);
+}
+if(!line)h+='<li class="nowl" aria-hidden="true"><span>сейчас '+hm(nm)+'</span></li>';
+return h+'</ol>';
+}
+function chhHTML(date,num,title){
+const L=dayList(),i=L.indexOf(date),t=today();
+return '<div class="chh"><button type="button" class="navb" data-a="prev" aria-label="Предыдущий день"'+(i<=0?' disabled':'')+'>‹</button><div><span class="lab">'+esc(num)+' · '+dlong(date)+(date===t?' · сегодня':'')+'</span><h1>'+esc(title)+'</h1></div><button type="button" class="navb" data-a="next" aria-label="Следующий день"'+(i>=L.length-1?' disabled':'')+'>›</button></div>';
+}
+function honestHTML(date){
+if(date!==today())return '';
+const pc=chOf(add(date,-1));
+if(!pc||pc.shift||mainDone(pc)||S.honest[pc.date])return '';
+return '<div class="sec card hon"><span class="k">Вчерашний туман</span><p>«'+esc(pc.title)+'»: главное осталось недоделанным. Одна честная строка, без оправданий: что помешало?</p><input type="text" id="honIn" maxlength="200" placeholder="Например: залип в телефон после пар" style="margin-top:10px"><div class="row"><button type="button" class="sec2" data-a="honest" data-d="'+pc.date+'">Записать</button></div></div>';
+}
+function pfSum(d){let plan=0,fact=0,n=0;for(const b of dayBlocks(d)){if(!((b.type==='quest'&&!b.notime)||b.type==='own'))continue;const x=disp(b,d);if(x.f!=null&&x.e>x.f)plan+=x.e-x.f;if(S.fact[b.id]){fact+=S.fact[b.id];n++;}}return {plan,fact,n};}
+function diaryHTML(t){
+const e=S.diary[t],ed=!e||ui.dEdit;
+let h='<div class="sec card diary" id="diaryCard"><span class="k">Вечерняя запись · '+dshort(t)+(e?'':' · +10')+'</span>';
+if(!ed){h+='<p><b>Что сделал:</b> '+esc(e.did)+'</p>'+(String(e.block||'').trim()?'<p><b>Что помешало:</b> '+esc(e.block)+'</p>':'')+'<p><b>Самочувствие:</b> '+(e.mood?e.mood+' из 5':'не указано')+'</p>'+diaryStatus(t)+'<div class="row"><button type="button" class="sec2" data-a="dedit">Изменить запись</button></div>';}
+else{
+const dd=ui.dr.dd??(e?e.did:''),db=ui.dr.db??(e?e.block||'':''),md=ui.mood??(e?e.mood:0),pf=pfSum(t);
+h+='<p>Пара строк о дне. Их прочитает Claude, чтобы точнее подбирать квесты и свет.</p>';
+if(pf.plan)h+='<p class="pfs">План на день: '+durTxt(pf.plan)+'. Факт отмечен у '+pf.n+' '+pl(pf.n,['дела','дел','дел'])+(pf.n?': '+durTxt(pf.fact):'')+'. Не отмечено — открой квест и выбери, сколько он занял: план и факт уйдут в дневник сами.</p>';
+h+='<label class="fld" for="dDid">Что сделал сегодня</label><textarea id="dDid" rows="3" maxlength="2000" placeholder="Например: запустил FastQC, подготовил урок, сварил суп">'+esc(dd)+'</textarea><label class="fld" for="dBlock">Что помешало</label><textarea id="dBlock" rows="2" maxlength="1000" style="min-height:66px" placeholder="Если ничего — оставь пустым">'+esc(db)+'</textarea><span class="fld">Самочувствие</span><div class="chips">'+[1,2,3,4,5].map(n=>'<button type="button" class="chip" data-mood="'+n+'" aria-pressed="'+(md===n)+'">'+n+'</button>').join('')+'</div><span class="moodl">1 — совсем без сил, 5 — отлично</span><div class="acts"><button type="button" class="big" data-a="diary">Записать в дневник</button></div>';}
+h+='</div>';
+if(e){const ch=S.chest[t];h+='<div class="sec card chestc">'+(ch?'<span class="k">Сундук дня · открыт</span><p class="lore">'+esc(LORE[ch.k%LORE.length])+'</p><p class="dst ok">+'+ch.l+' света · свиток '+(ch.k%LORE.length+1)+' из '+LORE.length+'</p>':'<span class="k">Сундук дня</span><div class="chrow">'+icon('chest')+'<p>Запись сделана — сундук ждёт. Внутри свет и свиток из архива Гильдии.</p></div><div class="acts"><button type="button" class="big" data-a="chest">Открыть сундук</button></div>')+'</div>';}
+return h;
 }
 function todayView(){
-const t=today(),c=CH[ui.ci],st=chState(c,t),i=ui.ci;
+const t=today(),L=dayList();
+if(!ui.day||!L.includes(ui.day))ui.day=t;
+const date=ui.day,c=chOf(date);
 let h='';
-if(t>LAST&&i===CH.length-1)h+='<div class="card meta" style="margin-bottom:14px"><span class="k">Пробные дни позади</span><p>Это были пролог и три главы. Скажи Claude, что понравилось и что нет, и он напишет продолжение.</p></div>';
 const LT=S.letters[t];
-if(LT&&i===chIndexFor(t))h+='<div class="card letter" style="margin-bottom:14px"><span class="k">'+esc(LT.title)+' · '+dshort(t)+'</span><p>'+esc(LT.text).replace(/\n/g,'<br>')+'</p>'+(LT.bonus?(S.bonus[t]?'<p class="dst ok">Получено: +'+LT.bonus+' света</p>':'<div class="acts"><button type="button" class="big" data-a="letter">Забрать +'+LT.bonus+' света</button></div>'):'')+'</div>';
-h+='<div class="hero"><div class="scene">'+scene(c)+'</div><div class="buddy">'+buddySVG(chDone(c))+'</div></div><div class="bubble">'+esc(sayLine(c,t))+'</div>';
-h+='<div class="chh"><button type="button" class="navb" data-a="prev" aria-label="Предыдущая глава"'+(i<=0?' disabled':'')+'>‹</button><div><span class="lab">'+c.num+' · '+dlong(c.date)+(st==='today'?' · сегодня':'')+'</span><h1>'+c.title+'</h1></div><button type="button" class="navb" data-a="next" aria-label="Следующая глава"'+(i>=CH.length-1?' disabled':'')+'>›</button></div>';
-h+='<p class="story">'+sp(c.intro)+'</p><p class="say"><b>'+esc(S.spirit)+':</b> '+sp(c.say)+'</p>';
-if(S.timer&&QBY[S.timer.q])h+='<button type="button" class="tban" data-a="openfocus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 9v4l3 2M9 2h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Погружение: '+QBY[S.timer.q].t+'<span id="tbanT">'+fmtLeft()+'</span></button>';
-if(st==='today'&&i>0){const pc=CH[i-1];if(!pc.shift&&!mainDone(pc)&&!S.honest[pc.date])h+='<div class="sec card hon"><span class="k">Вчерашний туман</span><p>«'+pc.title+'» осталась недоделанной. Одна честная строка, без оправданий: что помешало?</p><input type="text" id="honIn" maxlength="200" placeholder="Например: залип в телефон после пар" style="margin-top:10px"><div class="row"><button type="button" class="sec2" data-a="honest" data-d="'+pc.date+'">Записать</button></div></div>';}
-const qs=c.quests,next=st!=='future'?qs.find(q=>!S.done[q.id]):null,dn=qs.filter(q=>S.done[q.id]).length;
-h+='<div class="sec"><div class="sech"><h2>Квесты</h2><span>'+dn+' из '+qs.length+'</span></div>'+qs.map(q=>qCard(q,st,next===q)).join('')+'</div>';
-const r=c.riddle,ans=S.riddles[c.id];
-h+='<div class="sec card rid"><span class="k">Загадка: '+esc(S.spirit)+' спрашивает · +10</span><p class="qq">'+esc(r.q)+'</p><div class="opts'+(r.o.some(o=>o.length>14)?' wide':'')+'">'+r.o.map((o,k)=>{let cl='';if(ans){if(k===r.a)cl=' right';else if(k===ans.pick)cl=' wrong';}return '<button type="button" class="opt'+cl+'" data-o="'+k+'"'+(ans||st==='future'?' disabled':'')+'>'+esc(o)+'</button>';}).join('')+'</div>'+(ans?'<p class="expl">'+(ans.ok?'<b style="color:var(--mana)">Верно!</b> ':'<b style="color:var(--coral)">Мимо.</b> ')+esc(r.e)+'</p>':st==='future'?'<p class="expl">Откроется '+WDTO[parse(c.date).getDay()]+'.</p>':'')+'</div>';
-h+='<div class="sec"><div class="sech"><h2>Расписание дня</h2></div><ul class="tl">'+c.events.map(e=>'<li class="'+(e[2]||'')+'"><time>'+e[0]+'</time><span>'+esc(e[1])+'</span></li>').join('')+'</ul></div>';
-if(mainDone(c)&&st!=='future')h+='<div class="sec card endc"><span class="k">Сцена дня'+(chDone(c)?' · глава пройдена':'')+'</span><p>'+sp(c.end)+'</p></div>';
-else h+='<div class="sec card endc wait"><span class="k">Сцена дня</span><p>Откроется, когда пройдёшь '+(c.quests.some(q=>q.kind==='main')?'главные квесты':'хотя бы один квест')+'.</p></div>';
-if(i===chIndexFor(t)){
-const e=S.diary[t],ed=!e||ui.dEdit;
-h+='<div class="sec card diary"><span class="k">Вечерняя запись · '+dshort(t)+(e?'':' · +10')+'</span>';
-if(!ed){h+='<p><b>Что сделал:</b> '+esc(e.did)+'</p>'+(String(e.block||'').trim()?'<p><b>Что помешало:</b> '+esc(e.block)+'</p>':'')+'<p><b>Самочувствие:</b> '+(e.mood?e.mood+' из 5':'не указано')+'</p>'+diaryStatus(t)+'<div class="row"><button type="button" class="sec2" data-a="dedit">Изменить запись</button></div>';}
-else{const dd=ui.dr.dd??(e?e.did:''),db=ui.dr.db??(e?e.block||'':''),md=ui.mood??(e?e.mood:0);
-h+='<p>Пара строк о дне. Их прочитает Claude, чтобы точнее подбирать квесты и свет.</p><label class="fld" for="dDid">Что сделал сегодня</label><textarea id="dDid" rows="3" maxlength="2000" placeholder="Например: сделал UMAP, послушал полчаса Исаева">'+esc(dd)+'</textarea><label class="fld" for="dBlock">Что помешало</label><textarea id="dBlock" rows="2" maxlength="1000" style="min-height:66px" placeholder="Если ничего — оставь пустым">'+esc(db)+'</textarea><span class="fld">Самочувствие</span><div class="chips">'+[1,2,3,4,5].map(n=>'<button type="button" class="chip" data-mood="'+n+'" aria-pressed="'+(md===n)+'">'+n+'</button>').join('')+'</div><span class="moodl">1 — совсем без сил, 5 — отлично</span><div class="acts"><button type="button" class="big" data-a="diary">Записать в дневник</button></div>';}
-h+='</div>';
+if(LT&&date===t)h+='<div class="card letter" style="margin-bottom:14px"><span class="k">'+esc(LT.title)+' · '+dshort(t)+'</span><p>'+esc(LT.text).replace(/\n/g,'<br>')+'</p>'+(LT.bonus?(S.bonus[t]?'<p class="dst ok">Получено: +'+LT.bonus+' света</p>':'<div class="acts"><button type="button" class="big" data-a="letter">Забрать +'+LT.bonus+' света</button></div>'):'')+'</div>';
+if(c){
+h+='<div class="hero"><div class="scene">'+scene(c,'h')+'</div><div class="buddy">'+buddySVG(chDone(c))+'</div></div><div class="bubble">'+esc(sayLine(date,c))+'</div>';
+h+=chhHTML(date,c.num,c.title);
+h+='<details class="plot"'+(ui.plotOpen?' open':'')+'><summary>Сюжет главы</summary><p class="story">'+sp(c.intro)+'</p><p class="say"><b>'+esc(S.spirit)+':</b> '+sp(c.say)+'</p></details>';
+}else{
+h+='<div class="hero"><div class="scene">'+scene(PH,'h')+'</div><div class="buddy">'+buddySVG(false)+'</div></div><div class="bubble">'+esc(date>LAST?'Эта глава ещё пишется. Расскажи Claude планы на день — и он её соберёт.':'Обычный день без главы.')+'</div>';
+h+=chhHTML(date,'Новая глава','Пишется…');
+h+='<div class="card meta" style="margin-top:12px"><span class="k">Пока глава пишется</span><p>Напиши Claude планы на этот день — он соберёт главу с расписанием и квестами. А пока можно добавить свои задачи, сделать вечернюю запись и открыть сундук.</p></div>';
 }
-h+='<p class="ver">Пробный путь: пролог и три главы</p>';
+h+=nowHTML(date);
+h+=ringHTML(date);
+h+=honestHTML(date);
+h+='<div class="sec"><div class="sech"><h2>Расписание</h2><span>'+(date===t?'сегодня':dshort(date))+'</span></div>'+tlHTML(date)+(date>=t?'<button type="button" class="addb" data-a="uadd">+ Своя задача</button>':'')+'</div>';
+if(c&&c.riddle){
+const r=c.riddle,ans=S.riddles[c.id],fut=date>t;
+h+='<div class="sec card rid"><span class="k">Загадка: '+esc(S.spirit)+' спрашивает · +10</span><p class="qq">'+esc(r.q)+'</p><div class="opts'+(r.o.some(o=>o.length>14)?' wide':'')+'">'+r.o.map((o,k)=>{let cl='';if(ans){if(k===r.a)cl=' right';else if(k===ans.pick)cl=' wrong';}return '<button type="button" class="opt'+cl+'" data-o="'+k+'"'+(ans||fut?' disabled':'')+'>'+esc(o)+'</button>';}).join('')+'</div>'+(ans?'<p class="expl">'+(ans.ok?'<b style="color:var(--mana)">Верно!</b> ':'<b style="color:var(--coral)">Мимо.</b> ')+esc(r.e)+'</p>':fut?'<p class="expl">Откроется '+WDTO[parse(date).getDay()]+'.</p>':'')+'</div>';
+}
+if(c){
+if(mainDone(c)&&date<=t)h+='<div class="sec card endc"><span class="k">Сцена дня'+(chDone(c)?' · глава пройдена':'')+'</span><p>'+sp(c.end)+'</p></div>';
+else h+='<div class="sec card endc wait"><span class="k">Сцена дня</span><p>Откроется, когда пройдёшь '+(c.plan.some(q=>q.type==='quest'&&q.kind==='main')?'главный квест':'хотя бы один квест')+'.</p></div>';
+}
+if(date===t)h+=diaryHTML(t);
+h+='<p class="ver">Путь мага 3 · главы пишутся по одной</p>';
 $('#v-today').innerHTML=h;
 }
+
+/* ---------- path and bag ---------- */
 function pathView(){
 const t=today(),mapDone=!!S.done['c1-map'];
 let h='<h1>Дорога</h1><p class="story">Твой путь к Башне Испытаний. Карта открывается, когда ты её составишь.</p>';
 h+='<div class="sec mapw">'+mapSVG()+'</div>';
-h+=mapDone?'<div class="legend">'+Object.keys(REG).map(k=>'<div><b>'+REG[k].n+'</b><span>'+REG[k].s+'</span></div>').join('')+'</div>':'<p class="fogn">Земли скрыты туманом. Квест «Составь карту» в главе 1 его разгонит.</p>';
-h+='<div class="sec"><div class="sech"><h2>Главы</h2><span>пробный путь</span></div><ol class="road">';
-CH.forEach((c,i)=>{const n=c.quests.filter(q=>S.done[q.id]).length,full=n===c.quests.length,st=chState(c,t);h+='<li><button type="button" class="node'+(full?' full':n?' part':'')+(st==='today'?' now':'')+'" data-ch="'+i+'"><span class="dot">'+(full?check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z" fill="currentColor"/></svg>')+'</span><span><b>'+c.num+': '+c.title+'</b><span>'+dlong(c.date)+(st==='today'?' · сегодня':'')+'</span></span><span class="pr">'+n+'/'+c.quests.length+'</span></button></li>';});
-h+='<li><div class="node off"><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span><b>Глава 4: Форпост</b><span>пишется — скажи Claude, если хочешь продолжение</span></span><span></span></div></li></ol></div>';
+h+=mapDone?'<div class="legend">'+Object.keys(REG).map(k=>'<div><b>'+REG[k].n+'</b><span>'+REG[k].s+'</span></div>').join('')+'</div>':'<p class="fogn">Земли скрыты туманом. Квест «Карта Пяти Врат» в главе 1 его разгонит.</p>';
+h+='<div class="sec"><div class="sech"><h2>Главы</h2><span>по одной в день</span></div><ol class="road">';
+CH.forEach(c=>{const qs=c.plan.filter(b=>b.type==='quest'),n=qs.filter(q=>S.done[q.id]).length,full=n===qs.length,st=c.date>t?'future':c.date===t?'today':'past';h+='<li><button type="button" class="node'+(full?' full':n?' part':'')+(st==='today'?' now':'')+'" data-day="'+c.date+'"><span class="dot">'+(full?check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z" fill="currentColor"/></svg>')+'</span><span><b>'+c.num+': '+c.title+'</b><span>'+dlong(c.date)+(st==='today'?' · сегодня':'')+'</span></span><span class="pr">'+n+'/'+qs.length+'</span></button></li>';});
+h+='<li><div class="node off"><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span><b>Следующая глава</b><span>пишется — расскажи Claude планы на день</span></span><span></span></div></li></ol></div>';
 h+='<div class="sec"><div class="sech"><h2>Дальше по дороге</h2></div><ul class="goals">'+GOALS.map(g=>{const n=diff(t,g[0]);return '<li><div><b>'+g[1]+'</b><span>'+dshort(g[0])+' · '+REG[g[2]].s+'</span></div><em>'+(n>0?n+' '+pl(n,['день','дня','дней']):n===0?'сегодня':'позади')+'</em></li>';}).join('')+'</ul></div>';
 $('#v-path').innerHTML=h;
 }
 function bagView(){
 const x=xpAll(),ri=rankOf(x);
-let h='<h1>Сумка</h1><div class="sec stats"><div class="stat"><b>'+x+'</b><span>света</span></div><div class="stat"><b>'+lvlOf(x)+'</b><span>уровень</span></div><div class="stat"><b>'+streak()+'</b><span>дней подряд</span></div></div>';
+let h='<h1>Сумка</h1><div class="sec stats"><div class="stat"><b>'+x+'</b><span>света</span></div><div class="stat"><b>'+lvlOf(x)+'</b><span>уровень</span></div><div class="stat"><b>'+streak()+'</b><span>дней подряд</span></div><div class="stat"><b>'+regime()+'</b><span>режим</span></div><div class="stat"><b>'+pushRecord()+'</b><span>рекорд отжиманий</span></div><div class="stat"><b>'+epCount()+'</b><span>серий Фрирен</span></div></div>';
 const keys=Object.keys(ART),own=keys.filter(owned).length;
 h+='<div class="sec"><div class="sech"><h2>Находки</h2><span>'+own+' из '+keys.length+'</span></div><div class="arts">'+keys.map(k=>{const o=owned(k);return '<button type="button" class="art'+(o?'':' off')+'" data-art="'+k+'">'+icon(k)+'<b>'+(o?ART[k].n:'???')+'</b></button>';}).join('')+'</div></div>';
-const spells=QS.filter(q=>S.done[q.id]&&String(S.spells[q.id]||'').trim());
-h+='<div class="sec"><div class="sech"><h2>Гримуар</h2><span>'+spells.length+' '+pl(spells.length,['заклинание','заклинания','заклинаний'])+'</span></div><div class="card">'+(spells.length?spells.map(q=>'<div class="spl"><small>'+q.ch.num+' · '+q.t+'</small><p>'+esc(S.spells[q.id])+'</p></div>').join(''):'<p class="empty">Пока пусто. После квеста запиши, что ты теперь умеешь, — это и есть заклинание.</p>')+'</div></div>';
+const spells=QS.filter(q=>S.done[q.id]&&String(S.spells[q.id]||'').trim()).map(q=>[q.ch.num+' · '+q.t,S.spells[q.id]]);
+for(const id in S.done)if(!QBY[id]&&LEG[id]&&String(S.spells[id]||'').trim())spells.push(['Пробный путь · '+LEG[id][0],S.spells[id]]);
+h+='<div class="sec"><div class="sech"><h2>Гримуар</h2><span>'+spells.length+' '+pl(spells.length,['заклинание','заклинания','заклинаний'])+'</span></div><div class="card">'+(spells.length?spells.map(s=>'<div class="spl"><small>'+esc(s[0])+'</small><p>'+esc(s[1])+'</p></div>').join(''):'<p class="empty">Пока пусто. После квеста запиши, что ты теперь умеешь, — это и есть заклинание.</p>')+'</div></div>';
+const ck=Object.keys(S.chest).sort();
+if(ck.length)h+='<div class="sec"><div class="sech"><h2>Свитки архива</h2><span>'+ck.length+' из '+LORE.length+'</span></div><div class="card">'+ck.map(d=>'<div class="spl"><small>'+dlong(d)+' · +'+S.chest[d].l+' света</small><p class="lore">'+esc(LORE[S.chest[d].k%LORE.length])+'</p></div>').join('')+'</div></div>';
+const aw=S.custom.filter(u=>S.awards[u.id]);
+if(aw.length)h+='<div class="sec"><div class="sech"><h2>Оценки Гильдии</h2><span>'+aw.length+'</span></div><div class="card">'+aw.map(u=>'<div class="spl"><small>'+dlong(u.date)+' · +'+S.awards[u.id].l+' света</small><p><b>'+esc(u.t)+'</b>'+(S.awards[u.id].why?' — '+esc(S.awards[u.id].why):'')+'</p></div>').join('')+'</div></div>';
 const dk=Object.keys(S.diary).sort().reverse();
 h+='<div class="sec"><div class="sech"><h2>Дневник</h2><span>'+dk.length+' '+pl(dk.length,['запись','записи','записей'])+'</span></div><div class="card">'+(dk.length?dk.map(d=>{const e=S.diary[d];return '<div class="spl"><small>'+dlong(d)+' · самочувствие '+(e.mood||'—')+' · '+(S.sync[d]&&S.sync[d]>=(e.t||0)?'в GitHub ✓':tok()?'не отправлено':'только в телефоне')+'</small><p>'+esc(String(e.did||'').slice(0,200))+'</p></div>';}).join(''):'<p class="empty">Пока пусто. Вечерняя запись — внизу вкладки «Сегодня».</p>')+'</div></div>';
 const lk=Object.keys(S.letters).sort().reverse();
 if(lk.length)h+='<div class="sec"><div class="sech"><h2>Письма Гильдии</h2><span>'+lk.length+'</span></div><div class="card">'+lk.map(d=>'<div class="spl"><small>'+dlong(d)+(S.bonus[d]?' · +'+S.bonus[d]+' света':'')+'</small><p>'+esc(S.letters[d].text).replace(/\n/g,'<br>')+'</p></div>').join('')+'</div></div>';
 h+='<div class="sec"><div class="sech"><h2>Ранги</h2></div><ol class="ranks">'+RANKS.map((r,k)=>'<li class="'+(x>=r[0]?'on':'')+(k===ri?' cur':'')+'"><span>'+r[1]+'</span><b>'+r[0]+' света</b></li>').join('')+'</ol></div>';
+h+='<div class="sec"><div class="sech"><h2>Порталы</h2></div><div class="card"><p style="margin-top:0;color:var(--soft)">Ссылки на твои чаты с Claude: кнопка в квесте откроет нужный чат одним нажатием. Открой чат на claude.ai в Chrome и скопируй адрес из строки браузера — он начинается с https://claude.ai/</p>'+['proj','eng','dm'].map(k=>'<label class="fld" for="lk-'+k+'">'+LINKS[k].n+'</label><input type="url" id="lk-'+k+'" data-lk="'+k+'" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://claude.ai/chat/…" value="'+esc(S.links[k]||'')+'">').join('')+'</div></div>';
 h+='<div class="sec"><div class="sech"><h2>Настройки</h2></div><div class="card"><label class="fld" for="heroIn" style="margin-top:0">Твоё имя</label><input type="text" id="heroIn" maxlength="24" value="'+esc(S.hero)+'"><label class="fld" for="nmIn">Имя спутника</label><input type="text" id="nmIn" maxlength="24" value="'+esc(S.spirit)+'"><label class="setr" style="margin-top:10px"><input type="checkbox" data-a="sound"'+(S.sound?' checked':'')+'><span>Звук наград</span></label><label class="setr"><input type="checkbox" data-a="vibe"'+(S.vibe?' checked':'')+'><span>Вибрация</span></label></div>';
 h+='<div class="card" style="margin-top:10px"><span class="k" style="color:var(--mute)">Дневник на GitHub</span><p style="color:var(--soft)">Записи уходят в закрытый репозиторий '+GH.owner+'/'+GH.repo+'. Токен хранится только в этом телефоне.</p><label class="fld" for="ghIn">Токен GitHub</label><input type="password" id="ghIn" autocomplete="off" spellcheck="false" placeholder="'+(tok()?'Токен сохранён':'github_pat_…')+'"><div class="row"><button type="button" class="sec2" data-a="ghsave">'+(tok()?'Проверить связь':'Сохранить и проверить')+'</button>'+(tok()?'<button type="button" class="sec2" data-a="ghforget">Убрать токен</button>':'')+'</div><p class="dst'+(/✓/.test(ui.ghSt)?' ok':/^Не вышло/.test(ui.ghSt)?' bad':'')+'">'+esc(ui.ghSt||(tok()?'Токен сохранён':'Токен ещё не добавлен'))+'</p></div>';
 h+='<div class="card" style="margin-top:10px"><span class="k" style="color:var(--mute)">Сохранение</span><p style="color:var(--soft)">Прогресс хранится в этом браузере. Копия пригодится для переноса или чтобы показать Claude.</p><div class="row"><button type="button" class="sec2" data-a="copy">Скопировать прогресс</button></div><label class="fld" for="impIn">Вставить копию</label><textarea id="impIn" placeholder="Сюда вставляется скопированный текст"></textarea><div class="row"><button type="button" class="sec2" data-a="imp">Восстановить</button><button type="button" class="sec2" data-a="reset" style="border-color:var(--coral);color:var(--coral)">'+(ui.resetArm?'Точно? Нажми ещё раз':'Начать заново')+'</button></div>'+(canSave?'':'<p style="color:var(--coral)">Браузер не даёт сохранять: прогресс пропадёт после закрытия.</p>')+'</div></div>';
 $('#v-bag').innerHTML=h;
 }
+function paintTop(x){const ri=rankOf(x),lv=lvlOf(x),a=lvlAt(lv),b=lvlAt(lv+1);$('#sig').innerHTML=sigil(ri,lv);$('#rank').textContent=RANKS[ri][1];$('#lvl').textContent='ур. '+lv+' · '+x+' света';$('#lbar').style.width=Math.max(0,Math.min(100,(x-a)/(b-a)*100)).toFixed(1)+'%';}
+function renderTop(){
+const x=xpAll();$('#streak').textContent=streak();
+if(ui.shownX==null||calm()||x===ui.shownX){ui.shownX=x;paintTop(x);return;}
+const from=ui.shownX,t0=performance.now();ui.shownX=x;cancelAnimationFrame(ui.raf);
+const step=now=>{const k=Math.min(1,(now-t0)/900),e=1-Math.pow(1-k,3);paintTop(Math.round(from+(x-from)*e));if(k<1)ui.raf=requestAnimationFrame(step);};
+ui.raf=requestAnimationFrame(step);
+}
 function render(){
 renderTop();
 $$('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===ui.tab)));
 $('#v-today').hidden=ui.tab!=='today';$('#v-path').hidden=ui.tab!=='path';$('#v-bag').hidden=ui.tab!=='bag';
-{const ae=document.activeElement,typing=v=>ae&&$(v).contains(ae)&&ae.matches('textarea,input[type=text],input[type=password]');if(ui.tab==='today'){if(!typing('#v-today'))todayView();}else if(ui.tab==='path')pathView();else if(!typing('#v-bag'))bagView();}
+const ae=document.activeElement,typing=v=>ae&&$(v).contains(ae)&&ae.matches('textarea,input');
+if(ui.tab==='today'){if(!typing('#v-today'))todayView();}else if(ui.tab==='path')pathView();else if(!typing('#v-bag'))bagView();
 if(ui.sheet)renderSheet();
 }
 
-/* ---------- quest sheet ---------- */
-function openSheet(id){ui.sheet=id;ui.sheetAnim=true;renderSheet();$('#sheet').hidden=false;}
+/* ---------- sheet ---------- */
+function openSheet(id){ui.sheet=id;ui.sheetAnim=true;ui.delArm=null;renderSheet(true);$('#sheet').hidden=false;}
 function closeSheet(){ui.sheet=null;$('#sheet').hidden=true;$('#sheet').innerHTML='';}
-function renderSheet(){
-const q=QBY[ui.sheet];if(!q){closeSheet();return;}
-const t=today(),st=chState(q.ch,t),d=S.done[q.id],ck=Array.isArray(S.checks[q.id])?S.checks[q.id]:[];
-let h='<div class="in'+(ui.sheetAnim?' anim':'')+'" role="dialog" aria-modal="true" aria-label="'+esc(q.t)+'"><div class="grab"></div><div class="shh"><span class="ic">'+qIcon(q)+'</span><div><span class="k">'+KIND[q.kind]+' · '+q.dur+' · '+q.ch.num+'</span><h3>'+q.t+'</h3></div><button type="button" class="x" data-a="close" aria-label="Закрыть">×</button></div>';
-h+='<p class="task">'+esc(q.task)+'</p><p class="flav">'+sp(q.fl)+'</p><p class="h4">Что сделать</p><ul class="steps">'+q.steps.map((s,k)=>'<li><button type="button" class="step" data-step="'+k+'" aria-pressed="'+(!!ck[k])+'"'+(st==='future'?' disabled':'')+'><span class="bx">'+check+'</span><span>'+esc(s)+'</span></button></li>').join('')+'</ul>';
-if(q.notes)h+='<label class="fld" for="ntIn">Запиши, что узнал</label><textarea id="ntIn" placeholder="Баллы, проценты, дедлайны…"'+(st==='future'?' disabled':'')+'>'+esc(S.notes[q.id]||'')+'</textarea>';
-h+='<div class="rewl">'+(q.art?icon(q.art)+'<div>'+ART[q.art].n+'</div>':icon('wind')+'<div>Опыт ветра</div>')+'<span style="margin-left:auto">+'+q.xp+'</span></div>';
-h+='<div class="acts">';
-if(st==='future')h+='<div class="lockn">Квест откроется '+WDTO[parse(q.ch.date).getDay()]+'</div>';
-else if(d){const dt=new Date(d);h+='<div class="donen">Пройдено · '+WDF[dt.getDay()]+', '+String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0')+(String(S.spells[q.id]||'').trim()?'<p>Заклинание: '+esc(S.spells[q.id])+'</p>':'')+'</div><button type="button" class="link" data-a="undo">Снять отметку</button>';}
-else{
-if(q.focus){const m=ui.dur[q.id]||60;h+='<div><p class="h4" style="margin-top:4px">Погружение: таймер, телефон экраном вниз</p><div class="chips"><button type="button" class="chip" data-dur="60" aria-pressed="'+(m===60)+'">60 минут</button><button type="button" class="chip" data-dur="90" aria-pressed="'+(m===90)+'">90 минут</button></div></div><button type="button" class="sec2" data-a="focus">'+(S.timer&&S.timer.q===q.id?'Открыть таймер':'Начать погружение')+'</button>';}
-h+='<button type="button" class="big" data-a="done">Готово <span style="font-size:15px;opacity:.75">+'+q.xp+'</span></button>';
+function portalsHTML(ps){
+if(!ps||!ps.length)return '';
+return '<div class="ports">'+ps.map(k=>{const L=LINKS[k];if(!L)return '';const u=L.user?S.links[k]:L.u;return u?'<a class="port" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(L.n)+' ↗</a>':'<button type="button" class="port add" data-a="link" data-k="'+k+'">+ '+esc(L.n)+': вставить ссылку</button>';}).join('')+'</div>';
 }
-h+='</div></div>';
-const el=$('#sheet');
-const a=document.activeElement;const keepNotes=a&&a.id==='ntIn';
-if(keepNotes)return;
-el.innerHTML=h;ui.sheetAnim=false;
+function timerBox(id,label){
+const r=runId()===id,ms=elMs(id);
+return '<div class="tbox">'+(r?'<span class="nk">Идёт · '+esc(label)+'</span><div class="big-t tmr" data-tid="'+id+'">'+fmtEl(ms)+'</div><button type="button" class="sec2" data-a="pause" data-id="'+id+'">Пауза</button>':ms?'<span class="nk">На паузе · '+fmtEl(ms)+'</span><button type="button" class="sec2 go" data-a="start" data-id="'+id+'">▶ Продолжить</button>':'<button type="button" class="sec2 go" data-a="start" data-id="'+id+'">▶ Начать — таймер посчитает время</button>')+'</div>';
+}
+function questSheet(q,date,st){
+const d=disp(q,date),done=S.done[q.id],ck=Array.isArray(S.checks[q.id])?S.checks[q.id]:[];
+let h='<div class="shh"><span class="ic">'+icon(q.art)+'</span><div><span class="k">'+KIND[q.kind]+' · '+(q.any?esc(q.lab):hm(d.f)+'–'+hm(d.e))+' · '+q.dur+'</span><h3>'+esc(q.t)+'</h3></div><button type="button" class="x" data-a="close" aria-label="Закрыть">×</button></div>';
+h+='<p class="task">'+esc(q.task)+'</p><p class="flav">'+sp(q.fl)+'</p>'+portalsHTML(q.portals);
+h+='<p class="h4">Что сделать</p><ul class="steps">'+q.steps.map((s,k)=>'<li><button type="button" class="step" data-step="'+k+'" aria-pressed="'+(!!ck[k])+'"'+(st==='future'?' disabled':'')+'><span class="bx">'+check+'</span><span>'+esc(s)+'</span></button></li>').join('')+'</ul>';
+if(q.notes)h+='<label class="fld" for="ntIn">Заметки</label><textarea id="ntIn" placeholder="'+esc(q.notes)+'"'+(st==='future'?' disabled':'')+'>'+esc(S.notes[q.id]||'')+'</textarea>';
+if(q.push){const rec=pushRecord();h+='<label class="fld" for="puIn">Сколько раз отжался?'+(rec?' <span>рекорд: '+rec+'</span>':'')+'</label><input type="number" id="puIn" inputmode="numeric" min="1" max="999" placeholder="число" value="'+(S.push[date]||'')+'"'+(done||st==='future'?' disabled':'')+'>';}
+h+='<div class="rewl">'+icon(q.art)+'<div>'+ART[q.art].n+'</div><span style="margin-left:auto">+'+q.xp+'</span></div><div class="acts">';
+if(st==='future')h+='<div class="lockn">Квест откроется '+WDTO[parse(date).getDay()]+'</div>';
+else if(done){h+='<div class="donen">Пройдено · '+hmTs(done)+(String(S.spells[q.id]||'').trim()?'<p>Заклинание: '+esc(S.spells[q.id])+'</p>':'')+'</div>'+(q.notime?'':factHTML(q.id)+'<button type="button" class="sec2" data-a="fsave" data-id="'+q.id+'">Сохранить время</button>')+'<button type="button" class="link" data-a="undo">Снять отметку</button>';}
+else{if(!q.notime)h+=timerBox(q.id,q.t);h+='<button type="button" class="big" data-a="done">Готово <span style="font-size:15px;opacity:.75">+'+q.xp+'</span></button>';}
+return h+'</div>';
+}
+function ownSheet(b,date,st){
+const u=b.u,aw=S.awards[u.id];
+let h='<div class="shh"><span class="ic">'+icon('quill')+'</span><div><span class="k">Своя задача · '+hm(u.f)+'–'+hm(u.e)+' · '+dshort(u.date)+'</span><h3>'+esc(u.t)+'</h3></div><button type="button" class="x" data-a="close" aria-label="Закрыть">×</button></div>';
+h+='<p class="flav">'+(aw?'Гильдия оценила: <b>+'+aw.l+' света</b>'+(aw.why?' — '+esc(aw.why):''):'Свет за свою задачу ставит Гильдия: Claude оценит её, когда будете планировать следующий день.')+'</p><div class="acts">';
+if(u.done){h+='<div class="donen">Сделано · '+hmTs(u.done)+'</div>'+factHTML(u.id)+'<button type="button" class="sec2" data-a="fsave" data-id="'+u.id+'">Сохранить время</button><button type="button" class="link" data-a="uundo" data-id="'+u.id+'">Снять отметку</button>';}
+else if(st!=='future'){h+=timerBox(u.id,u.t)+'<button type="button" class="big" data-a="done">Готово</button>';}
+else h+='<div class="lockn">Это задача на '+dshort(u.date)+'</div>';
+h+='<div class="row"><button type="button" class="sec2" data-a="uedit" data-id="'+u.id+'">Изменить</button><button type="button" class="sec2 del" data-a="udel" data-id="'+u.id+'">'+(ui.delArm===u.id?'Точно удалить?':'Удалить')+'</button></div>';
+return h+'</div>';
+}
+function renderSheet(force){
+const id=ui.sheet,b=blockAny(id);if(!b){closeSheet();return;}
+const a=document.activeElement;if(!force&&a&&$('#sheet').contains(a)&&a.matches('textarea,input'))return;
+const date=bDate(b),t=today(),st=date>t?'future':date<t?'past':'today';
+$('#sheet').innerHTML='<div class="in'+(ui.sheetAnim?' anim':'')+'" role="dialog" aria-modal="true" aria-label="'+esc(b.t)+'"><div class="grab"></div>'+(b.type==='own'?ownSheet(b,date,st):questSheet(b,date,st))+'</div>';
+ui.sheetAnim=false;
 }
 
 /* ---------- modals ---------- */
@@ -723,82 +1130,120 @@ el.innerHTML='<div class="in" role="dialog" aria-modal="true">'+m.html+'</div>';
 if(m.after)m.after(el);
 }
 function sparkle(el){
-if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+if(calm())return;
 const box=el.querySelector('.in');if(!box)return;
-for(let i=0;i<16;i++){const s=document.createElement('i');s.className='spark';const a=Math.PI*2*i/16+Math.random()*.3,r=70+Math.random()*60;s.style.setProperty('--dx',(Math.cos(a)*r).toFixed(0)+'px');s.style.setProperty('--dy',(Math.sin(a)*r).toFixed(0)+'px');s.style.background=i%3?'#ffcf66':'#63f0c9';box.appendChild(s);setTimeout(()=>s.remove(),1000);}
+for(let i=0;i<18;i++){const s=document.createElement('i');s.className='spark';const a=Math.PI*2*i/18+Math.random()*.3,r=70+Math.random()*70;s.style.setProperty('--dx',(Math.cos(a)*r).toFixed(0)+'px');s.style.setProperty('--dy',(Math.sin(a)*r).toFixed(0)+'px');s.style.background=i%3===0?'#63f0c9':i%3===1?'#ffcf66':'#c9adff';box.appendChild(s);setTimeout(()=>s.remove(),1000);}
 }
 function introHTML(){
 const k=ui.introStep;
 const T=[
 ['Путь мага','Северная Гильдия картографов. Здесь на карту наносят не горы и реки, а знания. В январе у Башни Испытаний откроются Пять Врат — твои пять экзаменов. Пройдёшь все — получишь знак мастера.'],
-['Как играть','Каждый день — новая глава с короткой сценой. В главе квесты: это твои настоящие дела — проект, Stepik, лекции. Сделал — жмёшь «Готово», получаешь свет и находку. Свет поднимает уровень и ранг.'],
+['Как играть','Каждый день — глава с расписанием по часам. Квесты — твои настоящие дела. Жми «Начать», когда приступаешь, и «Готово», когда закончил: получишь свет, находку и честный счёт времени.'],
 ['Твой спутник','Я буду светить тебе в пути и подсказывать, что дальше. Как меня назовёшь?']];
 let h='<div class="ibuddy">'+buddySVG(k===2,'ib')+'</div><h2>'+T[k][0]+'</h2><p>'+T[k][1]+'</p>';
 if(k===2)h+='<label class="fld" for="inName">Имя спутника</label><input type="text" id="inName" maxlength="24" value="'+esc(S.spirit)+'">';
 h+='<div class="dots">'+[0,1,2].map(i=>'<i class="'+(i===k?'on':'')+'"></i>').join('')+'</div><div class="acts"><button type="button" class="big" data-a="intro">'+(k<2?'Дальше':'Начать путь')+'</button></div>';
 return h;
 }
-function rewardHTML(q){
+function chOpenHTML(c){
+return '<span class="mk">'+c.num+' · '+dlong(c.date)+'</span><div class="mscene">'+scene(c,'m')+'</div><h2>'+esc(c.title)+'</h2><p class="fadein">'+sp(c.intro)+'</p><p class="say fadein d2" style="text-align:left"><b>'+esc(S.spirit)+':</b> '+sp(c.say)+'</p><div class="acts stick"><button type="button" class="big" data-a="chgo" data-id="'+c.id+'">'+esc(c.go||'В путь')+'</button></div>';
+}
+function rewardHTML(q,rec){
 const a=q.art;
-return '<span class="mk">Квест пройден</span><div class="mart">'+(a?icon(a):icon('wind'))+'</div><h2>'+(a?ART[a].n:q.t)+'</h2><p>'+(a?sp(ART[a].f):'Ещё немного слов ветра в копилку.')+'</p><div class="gain">+'+q.xp+' света</div><label class="fld" for="spIn">Что ты теперь умеешь? Это заклинание для гримуара <span>+5</span></label><textarea id="spIn" maxlength="200" rows="2" style="min-height:66px" placeholder="Например: '+esc(q.ex||'')+'"></textarea><div class="acts"><button type="button" class="big" data-a="claim">Забрать</button></div>';
+let h='<span class="mk">Квест пройден</span><div class="mart pop">'+icon(a)+'</div><h2>'+ART[a].n+'</h2><p>'+sp(ART[a].f)+'</p><div class="gain">+'+q.xp+' света</div>';
+if(S.punct[q.id])h+='<p class="pun">⏱ Начал вовремя: +3</p>';
+if(q.push&&S.push[q.ch.date])h+='<p class="pun">'+(rec?'Новый рекорд: '+S.push[q.ch.date]+'! +5':'Отжиманий: '+S.push[q.ch.date])+'</p>';
+h+='<label class="fld" for="spIn">'+esc(q.spellQ||'Что ты теперь умеешь? Это заклинание для гримуара')+' <span>+5</span></label><textarea id="spIn" maxlength="200" rows="2" style="min-height:66px" placeholder="Например: '+esc(q.ex||'')+'"></textarea>';
+if(!q.notime)h+=factHTML(q.id);
+return h+'<div class="acts stick"><button type="button" class="big" data-a="claim">Забрать</button></div>';
 }
-function levelHTML(rankUp,ri,lv){
-return '<span class="mk">'+(rankUp?'Новый ранг':'Новый уровень')+'</span><div class="mart"><svg viewBox="0 0 120 120" aria-hidden="true">'+sigil(ri,lv)+'</svg></div><h2>'+(rankUp?RANKS[ri][1]:'Уровень '+lv)+'</h2><p>'+(rankUp?esc(S.spirit)+' светит ярче. Гильдия заметила твой путь.':'Фонарь стал чуть ярче.')+'</p><div class="acts"><button type="button" class="big" data-a="mclose">Дальше</button></div>';
+function ownDoneHTML(u){return '<span class="mk">Задача закрыта</span><div class="mart pop">'+icon('quill')+'</div><h2>'+esc(u.t)+'</h2><p>Свет за свою задачу поставит Гильдия, когда Claude прочитает дневник.</p>'+factHTML(u.id)+'<div class="acts stick"><button type="button" class="big" data-a="claim">Готово</button></div>';}
+function awardHTML(u,a){return '<span class="mk">Гильдия оценила</span><div class="mart pop">'+icon('seal')+'</div><h2>'+esc(u.t)+'</h2>'+(a.why?'<p>'+esc(a.why)+'</p>':'')+'<div class="gain">'+(a.l?'+'+a.l+' света':'без света')+'</div><div class="acts"><button type="button" class="big" data-a="mclose">Принять</button></div>';}
+function levelHTML(rankUp,ri,lv){return '<span class="mk">'+(rankUp?'Новый ранг':'Новый уровень')+'</span><div class="mart pop"><svg viewBox="0 0 120 120" aria-hidden="true">'+sigil(ri,lv)+'</svg></div><h2>'+(rankUp?RANKS[ri][1]:'Уровень '+lv)+'</h2><p>'+(rankUp?esc(S.spirit)+' светит ярче. Гильдия заметила твой путь.':'Фонарь стал чуть ярче.')+'</p><div class="acts"><button type="button" class="big" data-a="mclose">Дальше</button></div>';}
+function chapterHTML(c){return '<span class="mk">'+c.num+(c.id==='p'?' пройден':' пройдена')+' · +20 света</span><div class="ibuddy">'+buddySVG(true,'cb')+'</div><h2>'+esc(c.title)+'</h2><p>'+sp(c.end)+'</p><div class="acts"><button type="button" class="big" data-a="mclose">Дальше</button></div>';}
+function artHTML(k){const o=owned(k);return '<div class="mart">'+icon(k)+'</div><h2>'+(o?ART[k].n:'Пока не найдено')+'</h2><p>'+(o?sp(ART[k].f):'Эта находка ждёт тебя в одном из квестов.')+'</p><div class="acts"><button type="button" class="big" data-a="mclose">Закрыть</button></div>';}
+function chestHTML(ch){return '<span class="mk">Сундук дня</span><div class="mart pop">'+icon('chest')+'</div><h2>Свиток '+(ch.k%LORE.length+1)+' из '+LORE.length+'</h2><p class="lore">'+esc(LORE[ch.k%LORE.length])+'</p><div class="gain">+'+ch.l+' света</div><div class="acts"><button type="button" class="big" data-a="mclose">Забрать</button></div>';}
+function ownFormHTML(u){
+const nm=nowMin(),f=u?u.f:Math.ceil(nm/15)*15,e=u?u.e:f+30;
+const dd=u?(u.date===today()?0:1):ui.uDay;
+return '<span class="mk">'+(u?'Изменить задачу':'Своя задача')+'</span><h2>'+(u?esc(u.t):'Что добавить?')+'</h2><label class="fld" for="uT">Название</label><input type="text" id="uT" maxlength="80" placeholder="Например: позвонить родителям" value="'+(u?esc(u.t):'')+'"><div class="two"><div><label class="fld" for="uF">С</label><input type="time" id="uF" value="'+hm(f)+'"></div><div><label class="fld" for="uE">До</label><input type="time" id="uE" value="'+hm(e)+'"></div></div>'+(u?'':'<span class="fld">День</span><div class="chips"><button type="button" class="chip" data-ud="0" aria-pressed="'+(dd===0)+'">Сегодня</button><button type="button" class="chip" data-ud="1" aria-pressed="'+(dd===1)+'">Завтра</button></div>')+'<p class="note">Свет за свою задачу ставит Гильдия: Claude оценит её, когда будете планировать следующий день.</p><div class="acts stick"><button type="button" class="big" data-a="usave">'+(u?'Сохранить':'Добавить')+'</button><button type="button" class="sec2" data-a="mclose">Отмена</button></div>';
 }
-function chapterHTML(c){
-return '<span class="mk">'+c.num+(c.id==='p'?' пройден':' пройдена')+' · +20 света</span><div class="ibuddy">'+buddySVG(true,'cb')+'</div><h2>'+c.title+'</h2><p>'+sp(c.end)+'</p><div class="acts"><button type="button" class="big" data-a="mclose">Дальше</button></div>';
-}
-function artHTML(k){
-const o=owned(k);
-return '<div class="mart">'+icon(k)+'</div><h2>'+(o?ART[k].n:'Пока не найдено')+'</h2><p>'+(o?sp(ART[k].f):k==='chest'?'Откроется в продолжении.':'Эта находка ждёт тебя в одном из квестов.')+'</p><div class="acts"><button type="button" class="big" data-a="mclose">Закрыть</button></div>';
-}
+function linkHTML(k){return '<span class="mk">Портал</span><h2>'+esc(LINKS[k].n)+'</h2><p class="note">Открой этот чат на claude.ai в Chrome и скопируй адрес из строки браузера. Он начинается с https://claude.ai/</p><label class="fld" for="lkIn">Ссылка</label><input type="url" id="lkIn" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://claude.ai/chat/…" value="'+esc(S.links[k]||'')+'"><div class="acts"><button type="button" class="big" data-a="lsave" data-k="'+k+'">Сохранить</button><button type="button" class="sec2" data-a="mclose">Отмена</button></div>';}
+function aEditHTML(type){const d=today(),ts=type==='wake'?S.wake[d]:S.sleep[d];return '<span class="mk">'+(type==='wake'?'Подъём':'Отбой')+'</span><h2>Во сколько?</h2><label class="fld" for="aIn">Время</label><input type="time" id="aIn" value="'+(ts?hm(minOf(ts,d)):'')+'"><div class="acts"><button type="button" class="big" data-a="asave" data-k="'+type+'">Сохранить</button><button type="button" class="sec2" data-a="mclose">Отмена</button></div>';}
 function gainCheck(before){
-const after=xpAll(),rb=rankOf(before),ra=rankOf(after),lb=lvlOf(before),la=lvlOf(after);
+const after=xpAll();if(after>before)flyGain(after-before);
+const rb=rankOf(before),ra=rankOf(after),lb=lvlOf(before),la=lvlOf(after);
 if(ra>rb){chime('up');buzz([30,60,30,60,60]);pushModal(levelHTML(true,ra,la),sparkle);}
 else if(la>lb){chime('up');pushModal(levelHTML(false,ra,la),sparkle);}
 }
+function chapterIntro(){const c=chOf(today());if(c&&S.intro&&!S.seenCh[c.id])pushModal(chOpenHTML(c),sparkle);}
+
+/* ---------- actions ---------- */
 function complete(id){
 const q=QBY[id];if(!q||S.done[id])return;
+if(q.ch.date>today()){toast('Квест откроется '+WDTO[parse(q.ch.date).getDay()]);return;}
+if(q.push){const v=Math.round(+(($('#puIn')||{}).value||0));if(v>0&&v<10000)S.push[q.ch.date]=v;}
+pauseQ(id);
 const before=xpAll(),was=chDone(q.ch);
 S.done[id]=Date.now();
-if(S.timer&&S.timer.q===id){S.timer=null;ui.rang=false;}
-save();closeSheet();closeFocus();chime();buzz([20,40,20]);
+const ms=elMs(id);if(ms>=60000&&S.fact[id]==null)S.fact[id]=Math.max(1,Math.round(ms/60000));
+let rec=false;
+if(q.push&&S.push[q.ch.date]){const d=q.ch.date,v=S.push[d],prev=Math.max(0,...Object.keys(S.push).filter(k=>k!==d).map(k=>+S.push[k]||0));if(v>prev){S.pushRec[d]=true;rec=true;}else delete S.pushRec[d];}
+save();closeSheet();chime();buzz([20,40,20]);
 ui.flow={id,before,was};
 render();
-pushModal(rewardHTML(q),el=>{sparkle(el);});
+pushModal(rewardHTML(q,rec),sparkle);
+}
+function ownDone(id){
+const u=S.custom.find(z=>z.id===id);if(!u||u.done)return;
+if(u.date>today()){toast('Это задача на '+dshort(u.date));return;}
+pauseQ(id);u.done=Date.now();
+const ms=elMs(id);if(ms>=60000&&S.fact[id]==null)S.fact[id]=Math.max(1,Math.round(ms/60000));
+save();closeSheet();chime();buzz([20,40,20]);
+ui.flow={id,own:1,before:xpAll(),was:true};
+render();
+pushModal(ownDoneHTML(u),sparkle);
 }
 function claim(){
 const f=ui.flow;if(!f){nextModal();return;}
 const v=(($('#spIn')||{}).value||'').trim();
-if(v)S.spells[f.id]=v.slice(0,200);
+if(v&&!f.own)S.spells[f.id]=v.slice(0,200);
+readFact(f.id);
 save();ui.flow=null;nextModal();render();
+if(f.own)return;
 gainCheck(f.before);
-const c=QBY[f.id].ch;
-if(!f.was&&chDone(c))pushModal(chapterHTML(c),sparkle);
+const q=QBY[f.id];if(q&&!f.was&&chDone(q.ch))pushModal(chapterHTML(q.ch),sparkle);
 }
-
-/* ---------- focus timer ---------- */
-function fmtLeft(){
-const T=S.timer;if(!T)return '';
-const left=Math.max(0,T.start+T.mins*60000-Date.now()),m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
-return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+function lateShift(){
+const date=today(),c=chOf(date);if(!c)return;const nm=nowMin();
+const fx=c.plan.filter(b=>!b.flex&&!b.any&&b.from&&b.type!=='sleep'&&b.type!=='wake').map(b=>disp(b,date).f).filter(f=>f>nm).sort((a,b)=>a-b);
+const lim=fx.length?fx[0]:Infinity,mv=S.moves[date]||(S.moves[date]={});let n=0;
+for(const b of c.plan){if(!b.flex||b.any||isDone(b,date))continue;const d=disp(b,date);if(d.e>nm-30&&d.f<lim){mv[b.id]=(mv[b.id]||0)+30;n++;}}
+if(!n&&!Object.keys(mv).length)delete S.moves[date];
+save();render();buzz(20);
+toast(n?'Сдвинул '+n+' '+pl(n,['дело','дела','дел'])+' на 30 минут. Пары и уроки остались на месте':'Сдвигать нечего: дальше фиксированные дела');
 }
-function focusHTML(){
-const T=S.timer,q=QBY[T.q];
-return '<div class="wrapf"><div class="ibuddy" style="width:58px;height:76px">'+buddySVG(true,'fb')+'</div><p class="fk">Погружение · '+q.t+'</p><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" stroke="#1c4550" stroke-width="8" fill="none"/><circle id="fr" cx="60" cy="60" r="52" stroke="#ffcf66" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div class="ftm" id="ftm">'+fmtLeft()+'</div></div><p class="fh" id="fh">Положи телефон экраном вниз. '+esc(S.spirit)+' посторожит время.</p><div class="acts"><button type="button" class="big" data-a="fdone">Готово, отметить квест</button><button type="button" class="sec2" data-a="fmin">Свернуть</button><button type="button" class="sec2" data-a="fstop">Отменить погружение</button></div></div>';
+function openChest(){
+const t=today();if(!S.diary[t]||S.chest[t])return;
+const before=xpAll();let h=7;for(const ch of t)h=(h*31+ch.charCodeAt(0))%9973;
+S.chest[t]={l:5+(h%11),k:Object.keys(S.chest).length,t:Date.now()};save();
+chime('up');buzz([30,50,30,50,80]);render();
+pushModal(chestHTML(S.chest[t]),el=>{sparkle(el);setTimeout(()=>sparkle(el),260);});
+gainCheck(before);
 }
-function openFocus(){if(!S.timer)return;const el=$('#focus');el.innerHTML=focusHTML();el.hidden=false;tick();}
-function closeFocus(){const el=$('#focus');el.hidden=true;el.innerHTML='';}
-function tick(){
-const T=S.timer;
-if(!T){clearInterval(ui.tick);ui.tick=0;return;}
-const total=T.mins*60000,left=Math.max(0,T.start+total-Date.now());
-const fr=$('#fr');if(fr)fr.setAttribute('stroke-dashoffset',(326.7*(1-left/total)).toFixed(1));
-const ft=$('#ftm');if(ft)ft.textContent=fmtLeft();
-const tb=$('#tbanT');if(tb)tb.textContent=fmtLeft();
-if(left<=0){const fh=$('#fh');if(fh)fh.textContent='Время вышло! Отметь квест и забери награду.';if(!ui.rang){ui.rang=true;chime('up');buzz([200,100,200]);}}
+function readTime(v){const m=/^(\d{1,2}):(\d{2})$/.exec(String(v||''));if(!m)return null;let x=+m[1]*60+ +m[2];if(+m[1]<DAY0)x+=1440;return x;}
+function saveOwn(){
+const t=(($('#uT')||{}).value||'').trim(),f=readTime(($('#uF')||{}).value),e=readTime(($('#uE')||{}).value);
+if(!t){toast('Напиши, что за задача');const i=$('#uT');if(i)i.focus();return;}
+if(f==null||e==null){toast('Укажи время начала и конца');return;}
+if(e<=f){toast('Конец должен быть позже начала');return;}
+if(ui.uEdit){const u=S.custom.find(z=>z.id===ui.uEdit);if(u){u.t=t.slice(0,80);u.f=f;u.e=e;}save();nextModal();render();toast('Задача обновлена');ui.uEdit=null;return;}
+const date=ui.uDay?add(today(),1):today();
+const u={id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),date,t:t.slice(0,80),f,e,done:0,c:Date.now()};
+S.custom.push(u);save();nextModal();
+if(ui.uDay)ui.day=date;
+render();buzz(20);toast(ui.uDay?'Добавлено на завтра · ждёт оценки Гильдии':'Добавлено · ждёт оценки Гильдии');
 }
-function startTick(){if(!ui.tick&&S.timer)ui.tick=setInterval(tick,1000);}
 
 /* ---------- events ---------- */
 function go(t){ui.tab=['today','path','bag'].includes(t)?t:'today';if(location.hash!=='#'+ui.tab){try{history.replaceState(null,'','#'+ui.tab);}catch(e){}}window.scrollTo(0,0);render();}
@@ -806,68 +1251,96 @@ document.addEventListener('click',e=>{
 const T=e.target;
 const tb=T.closest('[data-t]');if(tb){go(tb.dataset.t);return;}
 const qb=T.closest('[data-q]');if(qb){openSheet(qb.dataset.q);return;}
-const ch=T.closest('[data-ch]');if(ch){ui.ci=+ch.dataset.ch;go('today');return;}
+const ub=T.closest('[data-u]');if(ub&&!T.closest('[data-a]')){openSheet(ub.dataset.u);return;}
+const dy=T.closest('[data-day]');if(dy){ui.day=dy.dataset.day;go('today');return;}
 const ab=T.closest('[data-art]');if(ab){pushModal(artHTML(ab.dataset.art));return;}
 const ob=T.closest('[data-o]');if(ob&&!ob.disabled){
-const c=CH[ui.ci],k=+ob.dataset.o;if(S.riddles[c.id]||chState(c,today())==='future')return;
+const c=chOf(ui.day||today()),k=+ob.dataset.o;if(!c||S.riddles[c.id]||c.date>today())return;
 const before=xpAll(),ok=k===c.riddle.a;S.riddles[c.id]={pick:k,ok,t:Date.now()};save();
 if(ok){chime();buzz(25);toast('Верно! +10 света');}else{buzz([60]);toast('Мимо. Объяснение под вопросом');}
 render();gainCheck(before);return;}
-const sb=T.closest('[data-step]');if(sb&&!sb.disabled){const id=ui.sheet,k=+sb.dataset.step;const arr=Array.isArray(S.checks[id])?S.checks[id].slice():[];arr[k]=!arr[k];S.checks[id]=arr;save();buzz(10);renderSheet();return;}
-const db=T.closest('[data-dur]');if(db){ui.dur[ui.sheet]=+db.dataset.dur;renderSheet();return;}
-const mb=T.closest('[data-mood]');if(mb){ui.mood=+mb.dataset.mood;render();return;}
+const sb=T.closest('[data-step]');if(sb&&!sb.disabled){const id=ui.sheet,k=+sb.dataset.step;const arr=Array.isArray(S.checks[id])?S.checks[id].slice():[];arr[k]=!arr[k];S.checks[id]=arr;save();buzz(10);sb.setAttribute('aria-pressed',String(!!arr[k]));return;}
+const fm=T.closest('[data-fm]');if(fm){const box=fm.parentElement;box.querySelectorAll('[data-fm]').forEach(x=>x.setAttribute('aria-pressed',String(x===fm)));const i=$('#fIn');if(i)i.value=fm.dataset.fm;buzz(10);return;}
+const ud=T.closest('[data-ud]');if(ud){ui.uDay=+ud.dataset.ud;ud.parentElement.querySelectorAll('[data-ud]').forEach(x=>x.setAttribute('aria-pressed',String(x===ud)));return;}
+const mb=T.closest('[data-mood]');if(mb){ui.mood=+mb.dataset.mood;mb.parentElement.querySelectorAll('[data-mood]').forEach(x=>x.setAttribute('aria-pressed',String(x===mb)));return;}
 const a=T.closest('[data-a]');if(!a)return;
 if(a.matches('input'))return;
-const k=a.dataset.a;
-if(k==='prev'){if(ui.ci>0){ui.ci--;render();}}
-else if(k==='next'){if(ui.ci<CH.length-1){ui.ci++;render();}}
+const k=a.dataset.a,t=today();
+if(k==='prev'||k==='next'){const L=dayList(),i=L.indexOf(ui.day||t),j=i+(k==='prev'?-1:1);if(j>=0&&j<L.length){ui.day=L[j];window.scrollTo(0,0);render();}}
 else if(k==='close')closeSheet();
-else if(k==='done')complete(ui.sheet);
+else if(k==='done'){if(QBY[ui.sheet])complete(ui.sheet);else ownDone(ui.sheet);}
+else if(k==='fin'){const id=a.dataset.id;if(QBY[id]){const q=QBY[id];if(q.push||q.notes){openSheet(id);return;}complete(id);}else ownDone(id);}
 else if(k==='undo'){const id=ui.sheet;delete S.done[id];delete S.spells[id];save();render();toast('Отметка снята');}
-else if(k==='focus'){const id=ui.sheet;if(S.timer&&S.timer.q===id){closeSheet();openFocus();return;}if(S.timer&&S.timer.q!==id){toast('Сначала закончи текущее погружение');return;}S.timer={q:id,start:Date.now(),mins:ui.dur[id]||60};ui.rang=false;save();closeSheet();buzz(30);openFocus();startTick();render();}
-else if(k==='openfocus')openFocus();
-else if(k==='fmin'){closeFocus();render();}
-else if(k==='fstop'){S.timer=null;ui.rang=false;save();closeFocus();render();toast('Погружение отменено');}
-else if(k==='fdone'){const id=S.timer&&S.timer.q;closeFocus();if(id)complete(id);}
+else if(k==='uundo'){const u=S.custom.find(z=>z.id===a.dataset.id);if(u){u.done=0;save();render();toast('Отметка снята');}}
+else if(k==='start'){const id=a.dataset.id,b=blockAny(id);if(b&&b.notime){openSheet(id);return;}startQ(id);render();}
+else if(k==='open'){openSheet(a.dataset.id);}
+else if(k==='pause'){pauseQ(a.dataset.id);render();toast('Пауза. Продолжишь — время доплюсуется');}
+else if(k==='late')lateShift();
+else if(k==='unmove'){delete S.moves[t];save();render();toast('Вернул исходное время');}
+else if(k==='wake'){if(S.wake[t])return;const before=xpAll();S.wake[t]=Date.now();save();chime();buzz([20,40,20]);render();toast(wakeOk(t)?'Встал вовремя! +5 света':'Утро засчитано. Завтра цель та же');gainCheck(before);}
+else if(k==='sleep'){if(S.sleep[t])return;const before=xpAll();S.sleep[t]=Date.now();save();buzz(20);render();toast(sleepOk(t)?'Вовремя! +5 света. Спокойной ночи':'Спокойной ночи. Завтра чуть раньше');gainCheck(before);if(S.diary[t])pushDiary(t,true);}
+else if(k==='aedit'){pushModal(aEditHTML(a.dataset.k));}
+else if(k==='asave'){const v=(($('#aIn')||{}).value||''),m=/^(\d{1,2}):(\d{2})$/.exec(v);if(!m){toast('Выбери время');return;}let mins=+m[1]*60+ +m[2];if(a.dataset.k==='sleep'&&+m[1]<12)mins+=1440;const before=xpAll(),ts=parse(t).getTime()+mins*60000;if(a.dataset.k==='wake')S.wake[t]=ts;else S.sleep[t]=ts;save();nextModal();render();gainCheck(before);}
+else if(k==='dl'){const id=a.dataset.id;if(S.dl[id])delete S.dl[id];else S.dl[id]=Date.now();save();render();buzz(15);}
+else if(k==='godiary'){if(ui.day!==t){ui.day=t;render();}const el=$('#diaryCard');if(el){el.scrollIntoView({behavior:calm()?'auto':'smooth',block:'start'});const i=$('#dDid');if(i)setTimeout(()=>i.focus({preventScroll:true}),400);}}
+else if(k==='ep'){if(!S.diary[t]||S.ep[t])return;S.ep[t]=Date.now();save();chime();buzz([20,40,20]);render();toast('Приятного просмотра! Потом — «Ложусь»');}
+else if(k==='chest')openChest();
+else if(k==='uadd'){ui.uEdit=null;ui.uDay=(ui.day&&ui.day>t)?1:0;pushModal(ownFormHTML(null));}
+else if(k==='uedit'){const u=S.custom.find(z=>z.id===a.dataset.id);if(!u)return;ui.uEdit=u.id;closeSheet();pushModal(ownFormHTML(u));}
+else if(k==='usave')saveOwn();
+else if(k==='udel'){const id=a.dataset.id;if(ui.delArm!==id){ui.delArm=id;renderSheet(true);return;}S.custom=S.custom.filter(z=>z.id!==id);delete S.tm[id];delete S.fact[id];ui.delArm=null;save();closeSheet();render();toast('Задача удалена');}
+else if(k==='link'){pushModal(linkHTML(a.dataset.k));}
+else if(k==='lsave'){const v=(($('#lkIn')||{}).value||'').trim();if(v&&!/^https:\/\/\S+$/.test(v)){toast('Ссылка должна начинаться с https://');return;}if(v)S.links[a.dataset.k]=v.slice(0,500);else delete S.links[a.dataset.k];save();nextModal();render();toast(v?'Портал готов':'Ссылка убрана');}
+else if(k==='fsave'){readFact(a.dataset.id);save();render();toast('Время сохранено');}
 else if(k==='intro'){
 if(ui.introStep<2){ui.introStep++;$('#modal .in').innerHTML=introHTML();return;}
 const nm=(($('#inName')||{}).value||'').trim();if(nm)S.spirit=nm.slice(0,24);
 const before=xpAll();S.intro=true;save();nextModal();render();chime();buzz([20,40,20]);
-pushModal('<span class="mk">Первая находка</span><div class="mart">'+icon('lantern')+'</div><h2>'+ART.lantern.n+'</h2><p>'+sp(ART.lantern.f)+'</p><div class="gain">+5 света</div><div class="acts"><button type="button" class="big" data-a="mclose">В путь</button></div>',sparkle);
-gainCheck(before);}
+pushModal('<span class="mk">Первая находка</span><div class="mart pop">'+icon('lantern')+'</div><h2>'+ART.lantern.n+'</h2><p>'+sp(ART.lantern.f)+'</p><div class="gain">+5 света</div><div class="acts"><button type="button" class="big" data-a="mclose">В путь</button></div>',sparkle);
+gainCheck(before);chapterIntro();}
+else if(k==='chgo'){S.seenCh[a.dataset.id]=1;save();nextModal();}
 else if(k==='claim')claim();
-else if(k==='diary'){const t=today();const did=(($('#dDid')||{}).value||'').trim(),blk=(($('#dBlock')||{}).value||'').trim();if(!did){toast('Напиши хотя бы пару слов о дне');const i=$('#dDid');if(i)i.focus();return;}const before=xpAll(),first=!S.diary[t],prev=S.diary[t]||{};S.diary[t]={did:did.slice(0,2000),block:blk.slice(0,1000),mood:ui.mood??prev.mood??0,t:Date.now(),ch:(CH.find(c=>c.date===t)||{}).id||null};ui.dEdit=false;ui.mood=null;delete ui.dr.dd;delete ui.dr.db;save();a.blur();render();if(first){chime();buzz([20,40,20]);toast('Запись сохранена · +10 света');}else toast('Запись обновлена');gainCheck(before);pushDiary(t,true);}
+else if(k==='diary'){const did=(($('#dDid')||{}).value||'').trim(),blk=(($('#dBlock')||{}).value||'').trim();if(!did){toast('Напиши хотя бы пару слов о дне');const i=$('#dDid');if(i)i.focus();return;}const before=xpAll(),first=!S.diary[t],prev=S.diary[t]||{};S.diary[t]={did:did.slice(0,2000),block:blk.slice(0,1000),mood:ui.mood??prev.mood??0,t:Date.now(),ch:(chOf(t)||{}).id||null};ui.dEdit=false;ui.mood=null;delete ui.dr.dd;delete ui.dr.db;save();a.blur();render();if(first){chime();buzz([20,40,20]);toast('Запись сохранена · +10 света. Сундук и серия открыты!');}else toast('Запись обновлена');gainCheck(before);pushDiary(t,true);}
 else if(k==='dedit'){ui.dEdit=true;render();}
 else if(k==='dretry'){pushDiary(a.dataset.d);}
-else if(k==='letter'){const t=today(),L=S.letters[t];if(!L||S.bonus[t])return;const before=xpAll();S.bonus[t]=L.bonus;save();chime('up');buzz([20,40,20]);render();toast('+'+L.bonus+' света от Гильдии');gainCheck(before);if(S.diary[t])pushDiary(t,true);}
+else if(k==='letter'){const L=S.letters[t];if(!L||S.bonus[t])return;const before=xpAll();S.bonus[t]=L.bonus;save();chime('up');buzz([20,40,20]);render();toast('+'+L.bonus+' света от Гильдии');gainCheck(before);if(S.diary[t])pushDiary(t,true);}
 else if(k==='ghsave'){const v=(($('#ghIn')||{}).value||'').trim();if(v){try{localStorage.setItem(TKEY,v);}catch(err){toast('Браузер не даёт сохранить токен');return;}}ghTest();}
 else if(k==='ghforget'){try{localStorage.removeItem(TKEY);}catch(err){}ui.ghSt='Токен убран';render();}
 else if(k==='mclose'){nextModal();}
 else if(k==='honest'){const v=(($('#honIn')||{}).value||'').trim();if(!v){const i=$('#honIn');if(i)i.focus();return;}S.honest[a.dataset.d]=v.slice(0,200);save();render();toast('Спасибо за честность. Туман стал понятнее');}
 else if(k==='copy'){const txt=JSON.stringify(S),box=$('#impIn');const man=()=>{box.value=txt;box.focus();box.select();toast('Скопируй текст из поля');};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>toast('Прогресс скопирован'),man);else man();}
-else if(k==='imp'){let o=null;try{o=JSON.parse(($('#impIn')||{}).value||'');}catch(err){o=null;}if(!o||typeof o!=='object'||o.v!==2||typeof o.done!=='object'){toast('Это не похоже на копию прогресса');return;}localStorage.setItem(KEY,JSON.stringify(o));S=load();save();render();toast('Прогресс восстановлен');}
-else if(k==='reset'){if(!ui.resetArm){ui.resetArm=1;render();setTimeout(()=>{ui.resetArm=0;if(ui.tab==='bag')render();},4000);return;}ui.resetArm=0;S=def();save();ui.introStep=0;closeSheet();render();pushModal(introHTML());}
+else if(k==='imp'){let o=null;try{o=JSON.parse(($('#impIn')||{}).value||'');}catch(err){o=null;}if(!o||typeof o!=='object'||(o.v!==2&&o.v!==3)||typeof o.done!=='object'){toast('Это не похоже на копию прогресса');return;}localStorage.setItem(KEY,JSON.stringify(o));S=load();save();ui.shownX=null;render();toast('Прогресс восстановлен');}
+else if(k==='reset'){if(!ui.resetArm){ui.resetArm=1;render();setTimeout(()=>{ui.resetArm=0;if(ui.tab==='bag')render();},4000);return;}ui.resetArm=0;S=def();save();ui.introStep=0;ui.shownX=null;closeSheet();render();pushModal(introHTML());}
 });
 document.addEventListener('change',e=>{
 const el=e.target;
 if(el.matches('input[type=checkbox][data-a]')){const k=el.dataset.a;if(k==='sound'){S.sound=el.checked;save();if(S.sound)chime();}else if(k==='vibe'){S.vibe=el.checked;save();buzz(20);}}
 else if(el.id==='heroIn'){const v=el.value.trim();if(v){S.hero=v.slice(0,24);save();render();toast('Буду звать тебя '+S.hero);}}
 else if(el.id==='nmIn'){const v=el.value.trim();if(v){S.spirit=v.slice(0,24);save();render();toast('Теперь спутника зовут '+S.spirit);}}
-else if(el.id==='ntIn'){S.notes[ui.sheet]=el.value.slice(0,2000);save();}
+else if(el.id==='ntIn'&&ui.sheet){S.notes[ui.sheet]=el.value.slice(0,2000);save();}
+else if(el.dataset&&el.dataset.lk){const k=el.dataset.lk,v=el.value.trim();if(v&&!/^https:\/\/\S+$/.test(v)){toast('Ссылка должна начинаться с https://');return;}if(v)S.links[k]=v.slice(0,500);else delete S.links[k];save();toast(v?'Портал «'+LINKS[k].n+'» готов':'Ссылка убрана');}
 });
-document.addEventListener('input',e=>{const el=e.target;if(el.id==='ntIn'&&ui.sheet){S.notes[ui.sheet]=el.value.slice(0,2000);save();}else if(el.id==='dDid')ui.dr.dd=el.value;else if(el.id==='dBlock')ui.dr.db=el.value;});
+document.addEventListener('input',e=>{const el=e.target;if(el.id==='ntIn'&&ui.sheet){S.notes[ui.sheet]=el.value.slice(0,2000);save();}else if(el.id==='dDid')ui.dr.dd=el.value;else if(el.id==='dBlock')ui.dr.db=el.value;else if(el.id==='fIn'){const box=el.previousElementSibling;if(box)box.querySelectorAll('[data-fm]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.fm===String(el.value).trim())));}});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet();});
+document.addEventListener('toggle',e=>{const el=e.target;if(el&&el.matches&&el.matches('details.plot'))ui.plotOpen=el.open;},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#modal').hidden&&!ui.flow&&S.intro)nextModal();else if(ui.sheet)closeSheet();}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();render();fetchLetter();}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();fetchLetter();fetchAwards();}});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['today','path','bag'].includes(h)&&h!==ui.tab){ui.tab=h;render();}});
+let tickN=0;
+setInterval(()=>{
+$$('.tmr').forEach(el=>{const id=el.dataset.tid;if(id)el.textContent=fmtEl(elMs(id));});
+tickN++;
+if(ui.lastDay!==today()){ui.lastDay=today();ui.day=ui.lastDay;render();chapterIntro();return;}
+if(tickN%30===0&&ui.tab==='today'&&!ui.sheet&&$('#modal').hidden&&!document.hidden){const ae=document.activeElement;if(!(ae&&$('#v-today').contains(ae)&&ae.matches('textarea,input')))todayView();}
+},1000);
 
 /* ---------- start ---------- */
-ui.ci=chIndexFor(today());
+ui.day=today();ui.lastDay=ui.day;
 {const h=location.hash.slice(1);if(['today','path','bag'].includes(h))ui.tab=h;}
+save();
 render();
-if(!S.intro)pushModal(introHTML());
-fetchLetter();
-if(S.timer){if(!QBY[S.timer.q]){S.timer=null;save();}else startTick();}
+if(!S.intro)pushModal(introHTML());else chapterIntro();
+fetchLetter();fetchAwards();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 }
 </script>
