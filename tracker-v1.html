@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Путь мага</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* VOICE everyday game: a mage's season journal you want to open every day
+   IDEA a quest journal: seven rune stones for the week, a sigil for rank, a road of bosses
+   PICTURE the rank sigil that gains rings with each rank, and the row of rune stones that light up on sync
+   COLOUR night teal ground, mint mana for sync, warm starlight for experience, coral for desync, moon blue for shifts
+   TYPE Unbounded for numbers and titles + Manrope for text
+   LAYOUT one 760px column; phone: sigil and meters, tabs, week runes, day panel, end of week */
+:root{color-scheme:dark;--bg:#0d2125;--s1:#14313a;--s2:#1b3e48;--line:#2b5662;--ink:#eef6f1;--mute:#a3c0b9;--mana:#5ff0c8;--star:#ffd66b;--bad:#ff6f5e;--moon:#93b3ec;--dark:#06231c}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{-webkit-appearance:none;appearance:none;cursor:pointer}
+[hidden]{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 80px max(16px,env(safe-area-inset-left,0px))}
+h2,h3,.disp{font-family:Unbounded,Manrope,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0}
+h2{font-size:clamp(22px,5.4vw,28px);text-wrap:balance}
+h3{font-size:18px}
+.hud{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center;padding:4px 0 10px}
+#sigil{width:96px;height:96px;display:block}
+.rank{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+#rankName{font-size:clamp(17px,4.6vw,24px)}
+.lvl{color:var(--star);font-weight:800;white-space:nowrap}
+.meter{margin-top:8px}
+.mlab{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.mlab span:last-child{color:var(--ink);font-weight:700;white-space:nowrap}
+.bar{height:10px;border-radius:6px;background:var(--s2);overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;width:0;border-radius:6px;transition:width .6s ease}
+.xp i{background:var(--star);box-shadow:0 0 10px color-mix(in srgb,var(--star) 55%,transparent)}
+.sy i{background:var(--mana);box-shadow:0 0 10px color-mix(in srgb,var(--mana) 55%,transparent)}
+.next{margin:0 0 12px;font-size:15px;color:var(--mute)}
+.next b{color:var(--ink)}
+.status{margin:0 0 12px;font-size:14px;color:var(--star)}
+.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px;margin:0 0 18px;background:var(--s1);border-radius:14px;box-shadow:0 0 0 6px var(--bg)}
+.tabs button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--mute);font-weight:800;font-size:14px}
+.tabs button[aria-selected=true]{background:var(--s2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--mana)}
+.wkhead{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px}
+.nav{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--ink);font-size:24px;line-height:1}
+.nav:disabled{opacity:.3;cursor:default}
+.wkt{text-align:center}
+.wkt p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.score{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:2px 12px;margin-top:12px;text-align:center}
+.score .disp{font-size:34px;color:var(--mana);white-space:nowrap}
+#wkGoal{font-size:14px;color:var(--mute)}
+.runes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:14px 0 12px}
+.rune{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-height:86px;padding:8px 0;border-radius:14px;border:1.5px solid var(--line);background:var(--s1);color:var(--ink)}
+.rune .wd{font-size:12px;color:var(--mute)}
+.rune .dn{font:700 18px/1 Unbounded,Manrope,sans-serif}
+.rune svg{width:20px;height:20px}
+.st-sync{background:color-mix(in srgb,var(--mana) 22%,var(--s1));border-color:var(--mana);box-shadow:0 0 14px color-mix(in srgb,var(--mana) 30%,transparent)}
+.st-sync svg{color:var(--mana)}
+.st-bad{border-color:color-mix(in srgb,var(--bad) 60%,var(--line))}
+.st-bad svg{color:var(--bad)}
+.st-silent{background:color-mix(in srgb,var(--bad) 20%,var(--s1));border-color:var(--bad)}
+.st-silent svg{color:var(--bad)}
+.st-rest{background:transparent;border-style:dashed}
+.st-rest svg{color:var(--moon)}
+.st-todo svg,.st-future svg{color:var(--mute)}
+.st-future{opacity:.7}
+.is-today .dn{color:var(--star)}
+.is-sel{outline:2px solid var(--ink);outline-offset:2px}
+.boss::before{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--star)}
+.panel{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}
+.dhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 12px;margin-bottom:6px}
+.tag{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.tag.b{color:var(--star);border-color:var(--star)}
+.hint{font-size:14px;color:var(--mute);margin:0 0 10px}
+.mem{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;white-space:nowrap}
+.chip::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.sp{font-size:15px}
+.sp.none{color:var(--mute);font-style:italic}
+.acts{display:flex;gap:2px}
+.ic{width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--mute);display:grid;place-items:center}
+.ic svg{width:18px;height:18px}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin-top:10px;border:0;border-radius:14px;background:var(--mana);color:var(--dark);font:800 17px/1 Manrope,system-ui,sans-serif}
+.big small{font-size:14px;font-weight:800;opacity:.75}
+.big:active{transform:translateY(1px)}
+.ghost{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:800}
+.ghost.on{border-color:var(--mana);background:color-mix(in srgb,var(--mana) 16%,transparent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.row .big{flex:1 1 180px;margin-top:0}
+.tog{display:flex;align-items:center;gap:12px;min-height:50px;border-top:1px solid var(--line);cursor:pointer}
+.tog:first-of-type{margin-top:12px}
+.tog input{width:22px;height:22px;margin:0;accent-color:var(--mana);flex:none}
+.xpb{margin-left:auto;color:var(--star);font-weight:800;font-size:14px;white-space:nowrap}
+.fl{display:flex;gap:8px;align-items:baseline;font-size:14px;color:var(--mute);margin:14px 0 6px}
+input[type=text],input[type=number],textarea{width:100%;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--mute) 70%,transparent)}
+textarea{resize:vertical;min-height:88px;line-height:1.45}
+:focus-visible{outline:2px solid var(--star);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:10px 0 0}
+.chips legend{font-size:14px;color:var(--mute);margin-bottom:8px;padding:0}
+.chips label{position:relative}
+.chips input{position:absolute;inset:0;opacity:0;margin:0}
+.chips span{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-weight:800;font-size:14px;cursor:pointer}
+.chips span::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.chips input:checked+span{background:var(--s2);border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.chips input:focus-visible+span{outline:2px solid var(--star);outline-offset:2px}
+.desync{border:1px solid var(--bad);border-radius:14px;padding:12px;margin:10px 0 4px;background:color-mix(in srgb,var(--bad) 10%,var(--s1))}
+.desync p{margin:0 0 8px}
+.desync b{color:var(--bad)}
+.honest{font-style:italic}
+.tt{display:block;margin:0 auto 12px}
+.sub{color:var(--mute);font-size:15px;margin:8px 0 0}
+.road{list-style:none;margin:18px 0 0;padding:0;position:relative}
+.road::before{content:"";position:absolute;left:15px;top:10px;bottom:10px;width:2px;background:var(--line)}
+.stn{position:relative;padding-left:44px;margin-bottom:12px}
+.node{position:absolute;left:6px;top:18px;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:var(--bg)}
+.stn.major .node{left:4px;width:24px;height:24px;border-color:var(--star)}
+.stn.here .node{border-color:var(--star);background:var(--star);box-shadow:0 0 0 5px color-mix(in srgb,var(--star) 25%,transparent)}
+.stn.won .node{border-color:var(--mana);background:var(--mana)}
+.stn.lost .node{border-color:var(--bad);background:var(--bad)}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stn.final .card{border-color:var(--star)}
+.stn.here .card{background:transparent;border-style:dashed}
+.ct{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:13px;color:var(--mute)}
+.cd{color:var(--star);font-weight:800;white-space:nowrap}
+.card h3{margin:6px 0}
+.rule{font-size:14px;color:var(--mute);margin:0 0 4px}
+.extra{font-size:14px;margin:8px 0 0}
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 12px}
+.big3 div{display:grid;gap:4px;align-content:start;padding:12px;border-radius:16px;background:var(--s1);border:1px solid var(--line)}
+.num{font:700 clamp(22px,6.4vw,34px)/1.05 Unbounded,Manrope,sans-serif;color:var(--mana);white-space:nowrap}
+.big3 span:last-child{font-size:13px;color:var(--mute);line-height:1.3}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:0 0 12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg{width:16px;height:16px}
+.fchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
+.fchips button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-weight:800;font-size:14px}
+.fchips button[aria-pressed=true]{background:var(--s2);color:var(--ink);border-color:var(--mana)}
+.hwg h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:16px;margin:20px 0 8px}
+.hwg h3 small{font:800 13px Manrope,system-ui,sans-serif;color:var(--mute);white-space:nowrap}
+.tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.task{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;gap:4px 8px;min-height:70px;padding:10px 12px;text-align:left;border-radius:14px;border:1px solid var(--line);background:var(--s1);color:var(--ink)}
+.task .n{font-size:13px;color:var(--mute);font-weight:700}
+.task .n b{font-family:Unbounded,Manrope,sans-serif;color:var(--ink)}
+.task .t{grid-column:1/-1;font-size:14px;line-height:1.3}
+.task svg{width:18px;height:18px}
+.s0 svg,.s0i{color:var(--mute)}
+.s1{border-color:color-mix(in srgb,var(--star) 55%,var(--line))}
+.s1 svg,.s1i{color:var(--star)}
+.s2{border-color:var(--mana);background:color-mix(in srgb,var(--mana) 14%,var(--s1))}
+.s2 svg,.s2i{color:var(--mana)}
+.s3{border-color:var(--star);background:color-mix(in srgb,var(--star) 15%,var(--s1))}
+.s3 svg,.s3i{color:var(--star)}
+.hw{margin-top:20px}
+.hw .fl{margin-top:0}
+.hw p{margin:8px 0 0}
+.spell{display:grid;gap:4px;padding:12px 0;border-top:1px solid var(--line)}
+.spell:first-child{border-top:0;padding-top:0}
+.spell .meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:13px;color:var(--mute)}
+.spell p{margin:0;font-size:16px}
+.empty{color:var(--mute);margin:0}
+.h3s{margin:24px 0 10px}
+.ranks{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.ranks li{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:12px;background:var(--s1);border:1px solid var(--line);color:var(--mute)}
+.ranks li.on{color:var(--ink);border-color:color-mix(in srgb,var(--star) 55%,var(--line))}
+.ranks li.cur{background:color-mix(in srgb,var(--star) 14%,var(--s1));border-color:var(--star)}
+.ranks b{white-space:nowrap;font-weight:800}
+.xpl{margin:0;padding-left:20px;color:var(--mute);font-size:15px}
+.xpl li{margin:4px 0}
+.xpl b{color:var(--star);white-space:nowrap}
+.foot{font-size:14px;color:var(--mute);margin:22px 0 0}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:12px;width:max-content;max-width:min(92vw,520px);padding:10px 12px 10px 16px;border-radius:14px;background:var(--s2);border:1px solid var(--star);box-shadow:0 8px 24px rgba(0,0,0,.35);font-weight:800}
+.toast[hidden]{display:none}
+.fx{position:fixed;z-index:30;pointer-events:none;font:700 18px Unbounded,Manrope,sans-serif;color:var(--star);white-space:nowrap;animation:rise .95s ease-out forwards}
+@keyframes rise{0%{opacity:0;transform:translate(-50%,0)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-52px)}}
+@media (prefers-reduced-motion:reduce){.fx{display:none}.bar i{transition:none}}
+@media (max-width:380px){.hud{grid-template-columns:80px minmax(0,1fr);gap:12px}#sigil{width:80px;height:80px}.rune{min-height:78px}.rune .dn{font-size:16px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<symbol id="g-sync" viewBox="0 0 24 24"><path d="M12 1.8l2.7 7.5 7.5 2.7-7.5 2.7-2.7 7.5-2.7-7.5L1.8 12l7.5-2.7z" fill="currentColor"/></symbol>
+<symbol id="g-bad" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="g-silent" viewBox="0 0 24 24"><path d="M12 4.5v9.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="19.2" r="1.9" fill="currentColor"/></symbol>
+<symbol id="g-rest" viewBox="0 0 24 24"><path d="M15 3.2a8.8 8.8 0 1 0 5.9 14.6A7.2 7.2 0 0 1 15 3.2z" fill="currentColor"/></symbol>
+<symbol id="g-todo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3" fill="none"/></symbol>
+<symbol id="g-s0" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+<symbol id="g-s1" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
+<symbol id="g-s2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor"/><path d="M7.6 12.4l3 3 5.8-6.4" stroke="#06231c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+<symbol id="g-s3" viewBox="0 0 24 24"><path d="M12 2.4l2.9 6.1 6.6.8-4.9 4.6 1.3 6.5L12 17.1l-5.9 3.3 1.3-6.5-4.9-4.6 6.6-.8z" fill="currentColor"/></symbol>
+<symbol id="g-edit" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z M13.5 7l3.5 3.5" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" fill="none"/></symbol>
+<symbol id="g-del" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
+</svg>
+<div class="wrap">
+<header class="hud" id="top">
+<svg id="sigil" viewBox="0 0 120 120" role="img" aria-label="Знак ранга"></svg>
+<div>
+<div class="rank"><span id="rankName" class="disp">Ученик</span><span id="lvl" class="lvl">ур. 1</span></div>
+<div class="meter"><div class="mlab"><span>Опыт</span><span id="xpTxt">0 / 50</span></div><div class="bar xp"><i id="xpBar"></i></div></div>
+<div class="meter"><div class="mlab"><span>Синхронизация</span><span id="syncTxt">—</span></div><div class="bar sy"><i id="syncBar"></i></div></div>
+</div>
+</header>
+<p id="next" class="next"></p>
+<p id="status" class="status" hidden></p>
+<nav class="tabs" role="tablist" aria-label="Разделы">
+<button type="button" role="tab" data-t="week">Неделя</button>
+<button type="button" role="tab" data-t="path">Путь</button>
+<button type="button" role="tab" data-t="bank">Задачи</button>
+<button type="button" role="tab" data-t="book">Гримуар</button>
+</nav>
+<main>
+<section id="v-week" class="view" aria-label="Неделя">
+<div class="wkhead">
+<button type="button" class="nav" id="prevW" aria-label="Предыдущая неделя">‹</button>
+<div class="wkt"><h2 id="wkTitle">Неделя 1</h2><p id="wkDates">30 ноября – 6 декабря</p></div>
+<button type="button" class="nav" id="nextW" aria-label="Следующая неделя">›</button>
+</div>
+<div class="score"><span id="wkScore" class="disp">0 / 5</span><span id="wkGoal"></span></div>
+<div id="runes" class="runes"></div>
+<button type="button" id="toToday" class="ghost tt" hidden>К сегодняшнему дню</button>
+<div id="day" class="panel"></div>
+<div id="wkEnd" class="panel"></div>
+</section>
+<section id="v-path" class="view" aria-label="Путь" hidden>
+<h2>Дорога к экзаменам</h2>
+<p class="sub">«Из ~N» — мой ориентир по числу воспоминаний, а не правило. Когда босс позади, отметь итог.</p>
+<ol id="road" class="road"></ol>
+</section>
+<section id="v-bank" class="view" aria-label="Задачи" hidden>
+<h2>Банк задач дискретки</h2>
+<p class="sub">Билет — случайная задача из твоих домашек. Тап по задаче меняет статус. Начни с рецептов: ДЗ 4–8.</p>
+<div class="big3"><div><span id="pPass" class="num">0%</span><span>шанс сдать</span></div><div><span id="pKeep" class="num">0%</span><span>удержать оценку</span></div><div><span id="pCnt" class="num">0</span><span>из 67 решаю сам</span></div></div>
+<div class="legend"><span><svg class="s0i"><use href="#g-s0"/></svg>не трогал</span><span><svg class="s1i"><use href="#g-s1"/></svg>разобрал с помощью</span><span><svg class="s2i"><use href="#g-s2"/></svg>решил сам</span><span><svg class="s3i"><use href="#g-s3"/></svg>решаю быстро</span></div>
+<div id="filt" class="fchips"></div>
+<div id="bank"></div>
+<div class="panel hw"><label class="fl" for="hwIn">Процент за домашки из ИСУ</label><input id="hwIn" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="например, 75"><p id="hwGrade" class="hint"></p></div>
+</section>
+<section id="v-book" class="view" aria-label="Гримуар" hidden>
+<h2>Гримуар</h2>
+<p id="bookSub" class="sub"></p>
+<div id="spells" class="panel" style="margin-top:14px"></div>
+<h3 class="h3s">Ранги</h3>
+<ol id="ranks" class="ranks"></ol>
+<h3 class="h3s">Откуда опыт</h3>
+<ul class="xpl">
+<li>Воспоминание, блок 60–90 минут: <b>10</b></li>
+<li>Заклинание к нему, что теперь умеешь: <b>4</b></li>
+<li>Английский 15 минут или заклинание дня на смене: <b>3</b></li>
+<li>Победа недели: <b>20</b>, полная синхронизация: ещё <b>10</b></li>
+<li>Точка обзора: <b>10</b>, бесполезное заклинание недели: <b>5</b></li>
+<li>Задача дискретки: разобрал <b>1</b>, решил сам <b>3</b>, решаю быстро <b>5</b></li>
+<li>Мини-босс: <b>20</b>, босс: <b>40</b></li>
+</ul>
+<h3 class="h3s">Правила</h3>
+<ul class="xpl">
+<li>Неделя — это уровень: счёт обнуляется в понедельник.</li>
+<li>День с воспоминанием — синхронизация. Победа недели: все свободные дни, кроме одного.</li>
+<li>Пропуск — рассинхрон. В тот же день одна честная строка, без оправданий.</li>
+<li>Смена — привал: без счёта и без вины.</li>
+<li>Воскресенье — точка обзора: пара фраз на английском, потом выбираем следующую неделю.</li>
+</ul>
+<div id="backup" class="panel" style="margin-top:22px" hidden>
+<h3>Сохранение</h3>
+<p class="hint" style="margin-top:6px">Весь прогресс одним текстом. Храни копию в заметках или вставь её в чат Claude для точки обзора.</p>
+<div class="row"><button type="button" class="ghost" data-a="copy">Скопировать прогресс</button></div>
+<label class="fl" for="impIn">Вставить копию, чтобы восстановить прогресс</label>
+<textarea id="impIn" rows="3" placeholder="Сюда вставляется скопированный текст"></textarea>
+<div class="row"><button type="button" class="ghost" data-a="imp">Восстановить из копии</button></div>
+</div>
+<p id="foot" class="foot">Отмечать можно и в чате: напиши Claude, что сделал, и он запишет сюда. Прогресс хранится в базе этой страницы и виден только тебе, пока ты ей не поделишься.</p>
+</section>
+</main>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const SEASON0='2026-11-30',LASTMON='2027-01-25',SEASON_END='2027-01-26';
+const TABS=['week','path','bank','book'];
+const SUBJ={proj:['Проект','#5ff0c8'],py:['Python','#ffd66b'],dm:['Дискретка','#7cc4ff'],stat:['Статистика','#cfa8ff'],ml:['ML','#ffab85'],mephi:['МИФИ','#c3ec6a']};
+const BOSSES=[
+{id:'mephi',d:'2026-12-13',name:'МИФИ: домашка 3',mini:1,subj:'mephi',target:3,rule:'Домашка 3 курса МИФИ, срок 13 декабря.'},
+{id:'proj',d:'2026-12-15',name:'Проект: разметка',mini:1,subj:'proj',target:8,rule:'Хотя бы два датасета размечены к 15-му, дальше объединение.'},
+{id:'dm',d:'2027-01-12',name:'Дискретка',subj:'dm',target:12,rule:'Устно: билет — задача из твоих домашек, решить сразу. Вторая попытка даёт максимум 3E, два провала — пересдача весной.'},
+{id:'ml',d:'2027-01-13',name:'Введение в ML',subj:'ml',target:4,rule:'Правила пока неизвестны: узнать на «Карте».'},
+{id:'py',d:'2027-01-15',name:'Python',subj:'py',target:8,rule:'Живой кодинг с камерой: около 20 минут, до двух задач. На экзамене нужно от 50%, иначе незачёт. Stepik даёт 40% оценки.'},
+{id:'def',d:'2027-01-19',name:'Защита проекта',subj:'proj',target:14,rule:'Что показать на защите, уточнить на пятничном созвоне.'},
+{id:'stat',d:'2027-01-26',name:'Статистика',subj:'stat',target:6,rule:'Экзамен 40 баллов. Ещё до 30 за посещение и до 30 за квизы, по 5 за лекцию.'}
+];
+const TASKS=[
+['1-1','Чётность ab и a+b','p'],['1-2','n<sup>2</sup>−n+41 всегда простое?','t'],['1-3','10 студентов и 35 задач','p'],['1-4','n+1 чисел и остатки по n','p'],['1-5','Гири 1…n в три равные группы','t'],['1-6','Доска 2<sup>n</sup>×2<sup>n</sup> уголками','p'],
+['2-1','Сумма геометрической прогрессии','p'],['2-2','Сумма квадратов по индукции','p'],['2-3','Делятся на 6 и на 10','r'],['2-4','На 3 или 10, но не на 15','r'],['2-5','Есть цифра, кратная 4','r'],['2-6','Законы де Моргана','p'],['2-7','Упростить выражение с множествами','r'],['2-8','Диаграмма Венна A∪B∪C','r'],['2-9','Свойства отношений R1–R3','r'],['2-10','X∖Y и Z: контрпример','t'],
+['3-1','x<sup>2</sup>·sin x: значения и свойства','t'],['3-2','√(3x<sup>2</sup>+1): значения и свойства','t'],['3-3','x<sup>3</sup>−1: значения и свойства','t'],['3-4','4-угольники или 8-угольники','r'],['3-5','Функция на двоичных строках','t'],['3-6','Композиция инъекций','p'],['3-7','Композиция сюръекций','p'],['3-8','f∘g биекция, а f и g?','t'],['3-9','Мощность множества строк','t'],['3-10','Мощность отрезка [a, b]','t'],
+['4-1','Карточки: что перевернуть','t'],['4-2','Таблица истинности f(a,b,c)','r'],['4-3','Тождественно 1 или 0','r'],['4-4','Упростить через ∧, ∨, ¬','r'],['4-5','Формула по таблице истинности','r'],['4-6','Расставить кванторы','r'],
+['5-1','35<sub>x</sub> + 53<sub>x</sub> = 110<sub>x</sub>','r'],['5-2','Число с пропущенными цифрами','r'],['5-3','Ген OXA в байтах','r'],['5-4','Сервер для Fastq в гигабайтах','r'],['5-5','Счёт в разных системах','r'],['5-6','Наименьшее P: 1xx и 25<sub>k</sub>','t'],['5-7','abcabc в 126 раз больше','t'],['5-8','Энтропия кубика','r'],['5-9','Энтропия текста на Python','r'],
+['6-1','Произведение матриц','r'],['6-2','Многочлен от матрицы F(A)','r'],['6-3','Все B 2×2, где B<sup>2</sup> = 0','t'],['6-4','A<sup>T</sup>, A·A<sup>T</sup>, A<sup>T</sup>·A','r'],['6-5','Определитель 3×3','r'],['6-6','x из определителя','r'],
+['7-1','Метод Гаусса','r'],['7-2','Собственные числа и векторы','r'],['7-3','Числа 0–999 с цифрой 7','r'],['7-4','Числа из цифр 8 и 9','r'],['7-5','Четырёхзначные больше 2100 без повторов','r'],
+['8-1','Конверты и марки','r'],['8-2','Президент, вице, секретарь, казначей','r'],['8-3','9 монет по двум карманам','r'],['8-4','Массивы из 0, 1 и 2','r'],['8-5','Слова племени Дюжина','r'],['8-6','Сумма C(n,k) = 2<sup>n</sup>','p'],['8-7','Пути в таблице n×m','r'],['8-8','5 ладей на доске 8×8','r'],['8-9','Пачки M&amp;M’s','r'],['8-10','Пути 9×9 в обход центра','r'],
+['9-1','Упорядочить по скорости роста','r'],['9-2','Три алгоритма: кто когда лучше','r'],['9-3','Сумма 2<sup>i</sup> = O(2<sup>n</sup>) по определению','p'],['9-4','log(n!) = Θ(n log n)','p'],['9-5','Мастер-теорема','r']
+];
+const HWT={1:'Доказательства',2:'Индукция, подсчёт, множества',3:'Функции и мощность',4:'Логика',5:'Системы счисления и информация',6:'Матрицы',7:'Гаусс, собственные числа, подсчёт',8:'Комбинаторика',9:'Асимптотика'};
+const KIND={r:'рецепт',t:'смекалка',p:'доказать'};
+const ST=['не трогал','разобрал с помощью','решил сам','решаю быстро'];
+const RANKS=[[0,'Ученик'],[60,'Маг 5-го класса'],[180,'Маг 4-го класса'],[360,'Маг 3-го класса'],[600,'Маг 2-го класса'],[900,'Маг 1-го класса']];
+const WDF=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+const WD=['вс','пн','вт','ср','чт','пт','сб'];
+const WDS=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const S={days:{},weeks:{},dm:{},meta:{}};
+const ui={tab:'week',wk:SEASON0,sel:SEASON0,form:null,edH:null,dr:{},filt:'all',lastS:'proj',acted:false,undo:null};
+let store=null,mode='pending',lastXP=null,toastT=0;
+
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const a=String(s).split('-').map(Number);return new Date(a[0],a[1]-1,a[2]);};
+const add=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d);};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const today=()=>iso(new Date());
+const monday=s=>{const d=parse(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d);};
+const clampW=m=>m<SEASON0?SEASON0:m>LASTMON?LASTMON:m;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o||{}));
+const pl=(n,f)=>{const a=Math.abs(n)%100,b=a%10;return f[a>10&&a<20?2:b===1?0:b>=2&&b<=4?1:2];};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const dlabel=s=>{const d=parse(s);return WD[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()];};
+const cd=n=>n>1?'через '+n+' '+pl(n,['день','дня','дней']):n===1?'завтра':n===0?'сегодня':'позади';
+const mems=d=>{const m=S.days[d]&&S.days[d].mem;return Array.isArray(m)?m.filter(e=>e&&typeof e==='object'):[];};
+const isShift=d=>{const v=S.days[d]&&S.days[d].shift;if(typeof v==='boolean')return v;const w=parse(d).getDay();return w===1||w===2;};
+const stOf=id=>{const s=Math.floor(+(S.dm[id]&&S.dm[id].s)||0);return s>=0&&s<=3?s:0;};
+const range=m=>{const a=parse(m),b=parse(add(m,6));return a.getMonth()===b.getMonth()?a.getDate()+'–'+b.getDate()+' '+MON[b.getMonth()]:a.getDate()+' '+MON[a.getMonth()]+' – '+b.getDate()+' '+MON[b.getMonth()];};
+
+function week(mon){
+const ds=[0,1,2,3,4,5,6].map(i=>add(mon,i));
+const free=ds.filter(d=>!isShift(d)).length;
+const done=ds.filter(d=>mems(d).length).length;
+const freeDone=ds.filter(d=>!isShift(d)&&mems(d).length).length;
+const need=Math.max(1,free-1);
+return {ds,free,done,freeDone,need,win:done>=need,full:free>0&&freeDone===free};
+}
+function dayState(d,t){
+if(mems(d).length)return 'sync';
+if(isShift(d))return 'rest';
+if(d<t)return S.days[d]&&String(S.days[d].honest||'').trim()?'bad':'silent';
+return d===t?'todo':'future';
+}
+function xpAll(){
+let x=0;
+for(const d in S.days){
+if(d<SEASON0)continue;
+const o=S.days[d]||{};
+for(const e of mems(d)){x+=10;if(String(e.sp||'').trim())x+=4;}
+if(o.eng===true)x+=3;
+if(o.sod===true)x+=3;
+}
+for(let m=SEASON0;m<=LASTMON;m=add(m,7)){
+const w=week(m);
+if(w.win)x+=20;
+if(w.full)x+=10;
+const k=S.weeks[m];
+if(k){if(String(k.view||'').trim().length>=20)x+=10;if(String(k.fun||'').trim())x+=5;}
+}
+for(const t of TASKS)x+=[0,1,3,5][stOf(t[0])];
+const b=S.meta.bosses||{};
+for(const B of BOSSES)if(b[B.id]==='won')x+=B.mini?20:40;
+return x;
+}
+function rankOf(x){let i=0;RANKS.forEach((r,k)=>{if(x>=r[0])i=k;});return i;}
+function syncPct(t){
+let el=0,ok=0;
+const end=t<SEASON_END?t:SEASON_END;
+for(let d=SEASON0;d<=end;d=add(d,1)){
+if(mems(d).length){ok++;el++;}
+else if(!isShift(d)&&d<t)el++;
+}
+return el?Math.round(ok/el*100):null;
+}
+function memCount(subj,to){
+let n=0;
+for(const d in S.days){if(d<SEASON0||d>to)continue;for(const e of mems(d))if(e.s===subj)n++;}
+return n;
+}
+function chance(){
+let k=0;
+for(const t of TASKS)if(stOf(t[0])>=2)k++;
+const c=k/TASKS.length;
+return {k,c,pass:1-(1-c)**2};
+}
+function sigil(ri,lv){
+const P=5+ri;let s='';
+for(let k=0;k<=ri;k++)s+='<circle cx="60" cy="60" r="'+(56-k*4)+'" fill="none" stroke="var(--star)" stroke-width="'+(k?1.2:2)+'" stroke-opacity="'+(k?0.55:1)+'"'+(k%2?' stroke-dasharray="2 4"':'')+'/>';
+const pts=[];
+for(let i=0;i<P*2;i++){const a=-Math.PI/2+i*Math.PI/P,r=i%2?14:32;pts.push((60+r*Math.cos(a)).toFixed(1)+','+(60+r*Math.sin(a)).toFixed(1));}
+s+='<polygon points="'+pts.join(' ')+'" fill="var(--star)" fill-opacity=".14" stroke="var(--star)" stroke-width="1.6" stroke-linejoin="round"/>';
+for(let i=0;i<P;i++){const a=-Math.PI/2+i*2*Math.PI/P;s+='<circle cx="'+(60+56*Math.cos(a)).toFixed(1)+'" cy="'+(60+56*Math.sin(a)).toFixed(1)+'" r="3" fill="var(--mana)"/>';}
+s+='<circle cx="60" cy="60" r="12.5" fill="var(--bg)" stroke="var(--star)" stroke-width="1.5"/><text x="60" y="64.6" text-anchor="middle" font-family="Unbounded,Manrope,sans-serif" font-weight="700" font-size="'+(lv>9?11:13)+'" fill="var(--star)">'+lv+'</text>';
+return s;
+}
+function setStatus(s){const el=$('#status');el.textContent=s;el.hidden=!s;}
+function toast(msg,undo){
+const el=$('#toast');
+el.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button type="button" class="ghost" data-a="undo">Вернуть</button>':'');
+el.hidden=false;
+clearTimeout(toastT);
+toastT=setTimeout(()=>{el.hidden=true;},undo?6000:2600);
+}
+function fx(r,txt){
+if(!r||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const s=document.createElement('span');
+s.className='fx';s.textContent=txt;
+s.style.left=(r.left+r.width/2)+'px';s.style.top=Math.max(8,r.top-8)+'px';
+document.body.appendChild(s);
+setTimeout(()=>s.remove(),1000);
+}
+function safeSet(el,html){
+const a=document.activeElement;
+if(a&&el.contains(a)&&a.matches('input[type=text],input[type=number],textarea'))return;
+el.innerHTML=html;
+}
+
+function hud(xp,t){
+const ri=rankOf(xp),lv=Math.floor(xp/50)+1;
+$('#sigil').innerHTML=sigil(ri,lv);
+$('#rankName').textContent=RANKS[ri][1];
+$('#lvl').textContent='ур. '+lv;
+$('#xpTxt').textContent=xp+' / '+lv*50;
+$('#xpBar').style.width=((xp%50)/50*100)+'%';
+const sp=syncPct(t);
+$('#syncTxt').textContent=sp==null?'—':sp+'%';
+$('#syncBar').style.width=(sp||0)+'%';
+const b=S.meta.bosses||{};
+const nb=BOSSES.find(B=>B.d>=t&&!b[B.id]);
+$('#next').innerHTML=nb?'Следующий босс: <b>'+nb.name+'</b> · '+cd(diff(t,nb.d)):'Сезон пройден. Время для «27 января».';
+}
+function goalText(w,t,mon){
+if(mon>t)return 'Неделя впереди';
+if(w.full)return 'Полная синхронизация: +30 опыта';
+if(w.win)return 'Неделя пройдена: +20 опыта. До полной синхронизации ещё '+(w.free-w.freeDone);
+if(w.ds[6]<t)return 'Неделя не пройдена: '+w.done+' из '+w.need;
+const left=w.ds.filter(d=>d>=t&&!isShift(d)&&!mems(d).length).length;
+const r=w.need-w.done;
+if(left<r)return 'Победа в этой неделе уже не успевает. Набери сколько сможешь';
+return 'Победа: '+w.need+' '+pl(w.need,['день','дня','дней'])+' с воспоминанием. Осталось '+r;
+}
+function rune(d,t){
+const st=dayState(d,t),dt=parse(d),boss=BOSSES.some(B=>B.d===d);
+const g={sync:'g-sync',bad:'g-bad',silent:'g-silent',rest:'g-rest',todo:'g-todo',future:'g-todo'}[st];
+const lab={sync:'синхронизация',bad:'рассинхрон',silent:'рассинхрон без честной строки',rest:'смена',todo:'ждёт воспоминания',future:'впереди'}[st];
+return '<button type="button" class="rune st-'+st+(d===t?' is-today':'')+(d===ui.sel?' is-sel':'')+(boss?' boss':'')+'" data-d="'+d+'" aria-pressed="'+(d===ui.sel)+'" aria-label="'+WDF[dt.getDay()]+' '+dt.getDate()+': '+lab+'"><span class="wd">'+WDS[(dt.getDay()+6)%7]+'</span><span class="dn">'+dt.getDate()+'</span><svg aria-hidden="true"><use href="#'+g+'"/></svg></button>';
+}
+function tog(key,on,label,xp){
+return '<label class="tog"><input type="checkbox" data-a="'+key+'"'+(on?' checked':'')+'><span>'+label+'</span>'+(xp?'<span class="xpb">+'+xp+'</span>':'')+'</label>';
+}
+function memRow(e,i){
+const s=SUBJ[e.s]||['Другое','#a3c0b9'],sp=String(e.sp||'').trim();
+return '<div class="mem"><span class="chip" style="--c:'+s[1]+'">'+s[0]+'</span><span class="sp'+(sp?'':' none')+'">'+(sp?esc(sp):'без заклинания')+'</span><span class="acts"><button type="button" class="ic" data-a="edit" data-i="'+i+'" aria-label="Изменить"><svg><use href="#g-edit"/></svg></button><button type="button" class="ic" data-a="del" data-i="'+i+'" aria-label="Удалить"><svg><use href="#g-del"/></svg></button></span></div>';
+}
+function memForm(){
+const f=ui.form;
+let h='<form id="memf" autocomplete="off"><fieldset class="chips"><legend>Предмет</legend>';
+for(const k in SUBJ)h+='<label style="--c:'+SUBJ[k][1]+'"><input type="radio" name="s" value="'+k+'"'+(f.s===k?' checked':'')+'><span>'+SUBJ[k][0]+'</span></label>';
+h+='</fieldset><label class="fl" for="spIn">Заклинание: что ты теперь умеешь <span class="xpb">+4</span></label><input id="spIn" type="text" maxlength="200" value="'+esc(f.sp)+'" placeholder="Например: строю UMAP и читаю кластеры">';
+h+='<div class="row"><button type="submit" class="big">'+(f.i!=null?'Сохранить':'Записать <small>+10</small>')+'</button><button type="button" class="ghost" data-a="cancel">Отмена</button></div></form>';
+return h;
+}
+function dayPanel(t){
+const d=ui.sel,o=S.days[d]||{},m=mems(d),sh=isShift(d),boss=BOSSES.find(B=>B.d===d),dt=parse(d);
+let h='<div class="dhead"><h3>'+cap(WDF[dt.getDay()])+', '+dt.getDate()+' '+MON[dt.getMonth()]+(d===t?' · сегодня':'')+'</h3><span class="tag'+(boss?' b':'')+'">'+(boss?'босс: '+boss.name:sh?'смена':'свободный день')+'</span></div>';
+if(d>t){
+h+='<p class="hint">'+(sh?'Смена: без счёта и без вины.':'Этот день впереди. Если на нём смена, отметь ниже.')+'</p>';
+return h+tog('shift',sh,'Это день смены',0);
+}
+h+='<p class="hint">'+(sh?'Смена: без счёта и без вины. Если будут силы, сделай заклинание дня или бонусное воспоминание.':'Воспоминание — блок 60–90 минут, один предмет, телефон в другой комнате.')+'</p>';
+if(!sh&&!m.length&&d<t){
+const hon=String(o.honest||'').trim();
+if(hon&&ui.edH!==d)h+='<div class="desync"><p><b>Рассинхрон.</b> Твоя честная строка: <span class="honest">'+esc(hon)+'</span></p><button type="button" class="ghost" data-a="editH">Изменить</button></div>';
+else{
+const v=ui.dr['h:'+d]??hon;
+h+='<div class="desync"><p><b>Рассинхрон.</b> Одна честная строка, без оправданий.</p><input id="hIn" type="text" maxlength="200" value="'+esc(v)+'" placeholder="Что на самом деле помешало"><div class="row"><button type="button" class="ghost" data-a="honest">Записать</button></div></div>';
+}
+}
+if(m.length)h+='<div>'+m.map(memRow).join('')+'</div>';
+if(ui.form&&ui.form.d===d)h+=memForm();
+else h+='<button type="button" class="big" data-a="add">'+(m.length?'+ Ещё воспоминание':sh?'+ Бонусное воспоминание':'+ Воспоминание')+' <small>+10</small></button>';
+if(sh)h+=tog('sod',o.sod===true,'Заклинание дня в чате с Claude, 2 минуты',3);
+h+=tog('eng',o.eng===true,'Английский, 15 минут',3);
+h+=tog('shift',sh,'Это день смены',0);
+return h;
+}
+function weekEnd(mon){
+const w=S.weeks[mon]||{};
+const v=ui.dr['v:'+mon]??String(w.view||''),f=ui.dr['f:'+mon]??String(w.fun||'');
+return '<h3>Конец недели</h3><label class="fl" for="vIn">Точка обзора: 3–5 предложений на английском о неделе <span class="xpb">+10</span></label><textarea id="vIn" rows="3" maxlength="1500" placeholder="This week I…">'+esc(v)+'</textarea><label class="fl" for="fIn">Бесполезное заклинание недели: что-то просто ради интереса <span class="xpb">+5</span></label><input id="fIn" type="text" maxlength="200" value="'+esc(f)+'" placeholder="Например: почему кошки мурчат"><div class="row"><button type="button" class="ghost" data-a="week">Сохранить</button></div>';
+}
+function weekView(t){
+const mon=ui.wk,w=week(mon);
+if(!w.ds.includes(ui.sel))ui.sel=w.ds.includes(t)?t:(w.ds.find(d=>!isShift(d))||mon);
+$('#wkTitle').textContent='Неделя '+(diff(SEASON0,mon)/7+1);
+$('#wkDates').textContent=range(mon);
+$('#prevW').disabled=mon<=SEASON0;
+$('#nextW').disabled=mon>=LASTMON;
+$('#toToday').hidden=clampW(monday(t))===mon;
+$('#wkScore').textContent=w.done+' / '+w.free;
+$('#wkGoal').textContent=goalText(w,t,mon);
+$('#runes').innerHTML=w.ds.map(d=>rune(d,t)).join('');
+safeSet($('#day'),dayPanel(t));
+safeSet($('#wkEnd'),weekEnd(mon));
+}
+function hereLi(t){
+const n=diff(t,SEASON_END);
+return '<li class="stn here"><span class="node"></span><div class="card"><div class="ct"><span>'+dlabel(t)+'</span><span class="cd">ты здесь</span></div><p class="rule" style="margin-top:6px">'+(n>0?'До финального босса '+n+' '+pl(n,['день','дня','дней'])+'.':n===0?'Сегодня финальный босс.':'Сезон позади.')+'</p></div></li>';
+}
+function bossLi(B,t){
+const n=diff(t,B.d),res=(S.meta.bosses||{})[B.id],inv=memCount(B.subj,B.d),pct=Math.min(100,Math.round(inv/B.target*100));
+const kind=B.mini?'мини-босс':B.id==='stat'?'финальный босс':'босс';
+let h='<li class="stn'+(B.mini?'':' major')+(B.id==='stat'?' final':'')+(res==='won'?' won':res==='lost'?' lost':'')+'"><span class="node"></span><div class="card"><div class="ct"><span>'+dlabel(B.d)+' · '+kind+'</span><span class="cd">'+(res==='won'?'побеждён':res==='lost'?'реванш впереди':cd(n))+'</span></div><h3>'+B.name+'</h3><p class="rule">'+B.rule+'</p>';
+h+='<div class="meter"><div class="mlab"><span>Подготовка</span><span>'+inv+' из ~'+B.target+' воспоминаний</span></div><div class="bar sy"><i style="width:'+pct+'%"></i></div></div>';
+if(B.id==='dm')h+='<p class="extra">Шанс сдать по банку задач: <b>'+Math.round(chance().pass*100)+'%</b></p>';
+if(n<=0)h+='<div class="row"><button type="button" class="ghost'+(res==='won'?' on':'')+'" data-b="'+B.id+'" data-r="won">Победил <span class="xpb">+'+(B.mini?20:40)+'</span></button><button type="button" class="ghost'+(res==='lost'?' on':'')+'" data-b="'+B.id+'" data-r="lost">Не вышло</button></div>';
+return h+'</div></li>';
+}
+function pathView(t){
+let h='',here=false;
+for(const B of BOSSES){if(!here&&B.d>=t){h+=hereLi(t);here=true;}h+=bossLi(B,t);}
+if(!here)h+=hereLi(t);
+$('#road').innerHTML=h;
+}
+function bankView(){
+const ch=chance();
+$('#pPass').textContent=Math.round(ch.pass*100)+'%';
+$('#pKeep').textContent=Math.round(ch.c*100)+'%';
+$('#pCnt').textContent=ch.k;
+const cnt={all:TASKS.length,r:0,t:0,p:0};
+TASKS.forEach(x=>cnt[x[2]]++);
+$('#filt').innerHTML=[['all','Все'],['r','Рецепты'],['t','Смекалка'],['p','Доказать']].map(f=>'<button type="button" data-f="'+f[0]+'" aria-pressed="'+(ui.filt===f[0])+'">'+f[1]+' '+cnt[f[0]]+'</button>').join('');
+const by={};
+TASKS.forEach(x=>{const k=x[0].split('-')[0];(by[k]=by[k]||[]).push(x);});
+let h='';
+for(const hw in by){
+const list=by[hw].filter(x=>ui.filt==='all'||x[2]===ui.filt);
+if(!list.length)continue;
+const ok=by[hw].filter(x=>stOf(x[0])>=2).length;
+h+='<div class="hwg"><h3>ДЗ '+hw+' · '+HWT[hw]+'<small>'+ok+' / '+by[hw].length+'</small></h3><div class="tasks">';
+h+=list.map(x=>{const s=stOf(x[0]),n=x[0].replace('-','.');return '<button type="button" class="task s'+s+'" data-k="'+x[0]+'" aria-label="Задача '+n+': '+ST[s]+'"><span class="n"><b>'+n+'</b> · '+KIND[x[2]]+'</span><svg aria-hidden="true"><use href="#g-s'+s+'"/></svg><span class="t">'+x[1]+'</span></button>';}).join('');
+h+='</div></div>';
+}
+$('#bank').innerHTML=h;
+const hw=$('#hwIn'),p=S.meta.hw;
+if(document.activeElement!==hw)hw.value=typeof p==='number'?p:'';
+let g='Впиши процент, когда посмотришь ИСУ.';
+if(typeof p==='number')g=p>=90?'Оценка, которую ты защищаешь на экзамене: 5A':p>=80?'Оценка, которую ты защищаешь на экзамене: 4B':p>=70?'Оценка, которую ты защищаешь на экзамене: 4C':p>=60?'Оценка, которую ты защищаешь на экзамене: 3D':p>50?'Оценка, которую ты защищаешь на экзамене: 3E':'Ниже 50%: по правилам это незачёт.';
+$('#hwGrade').textContent=g;
+}
+function bookView(xp){
+const sp=[];
+for(const d of Object.keys(S.days).sort().reverse()){if(d<SEASON0)continue;mems(d).slice().reverse().forEach(e=>{const s=String(e.sp||'').trim();if(s)sp.push({d,s,k:e.s});});}
+const fun=Object.keys(S.weeks).sort().reverse().map(m=>({m,f:String((S.weeks[m]||{}).fun||'').trim()})).filter(x=>x.f);
+$('#bookSub').textContent=sp.length+' '+pl(sp.length,['заклинание','заклинания','заклинаний'])+(fun.length?' и '+fun.length+' '+pl(fun.length,['бесполезное','бесполезных','бесполезных']):'');
+let h=sp.length?sp.map(x=>{const s=SUBJ[x.k]||['Другое','#a3c0b9'];return '<div class="spell"><div class="meta"><span>'+dlabel(x.d)+'</span><span class="chip" style="--c:'+s[1]+'">'+s[0]+'</span></div><p>'+esc(x.s)+'</p></div>';}).join(''):'<p class="empty">Книга пока пустая. Первое заклинание появится после первого воспоминания: запиши, что ты теперь умеешь.</p>';
+if(fun.length)h+=fun.map(x=>'<div class="spell"><div class="meta"><span>Бесполезное заклинание · неделя '+(diff(SEASON0,x.m)/7+1)+'</span></div><p>'+esc(x.f)+'</p></div>').join('');
+$('#spells').innerHTML=h;
+const ri=rankOf(xp);
+$('#ranks').innerHTML=RANKS.map((r,i)=>'<li class="'+(xp>=r[0]?'on':'')+(i===ri?' cur':'')+'"><span>'+r[1]+'</span><b>'+r[0]+' опыта</b></li>').join('');
+}
+function render(){
+try{
+const t=today(),xp=xpAll();
+hud(xp,t);
+$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===ui.tab)));
+for(const v of TABS)$('#v-'+v).hidden=v!==ui.tab;
+if(ui.tab==='week')weekView(t);
+else if(ui.tab==='path')pathView(t);
+else if(ui.tab==='bank')bankView();
+else bookView(xp);
+if(ui.acted&&lastXP!=null){
+const pr=rankOf(lastXP),nr=rankOf(xp),pl0=Math.floor(lastXP/50),nl=Math.floor(xp/50);
+if(nr>pr)toast('Новый ранг: '+RANKS[nr][1]);
+else if(nl>pl0)toast('Новый уровень: '+(nl+1));
+}
+ui.acted=false;lastXP=xp;
+}catch(err){setStatus('Ошибка отображения: '+err.message);console.error(err);}
+}
+
+const Q={},LK='bega-season1-v1';
+function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LK)||'{}');for(const k of ['days','weeks','dm','meta'])if(o&&o[k]&&typeof o[k]==='object')S[k]=o[k];}catch(e){}}
+function persistLocal(){try{localStorage.setItem(LK,JSON.stringify(S));}catch(e){}}
+function save(path,body){
+if(mode==='local'){persistLocal();return;}
+const q=Q[path]||(Q[path]={busy:false,next:undefined});
+q.next=body;
+if(mode==='db'&&!q.busy)flush(path);
+}
+async function flush(path){
+const q=Q[path];q.busy=true;
+while(q.next!==undefined&&store){
+const b=q.next;q.next=undefined;
+try{await store.doc(path).set(b);}
+catch(e){
+const c=e&&e.code;
+if(c==='unavailable'){await new Promise(r=>setTimeout(r,700+Math.random()*800));try{await store.doc(path).set(b);}catch(e2){toast('Не сохранилось: нет связи');}}
+else if(c==='quota_exceeded')toast('База переполнена: отметка не сохранилась');
+else if(c==='invalid_argument')toast('Нет прав на запись в эту страницу');
+else toast('Не сохранилось ('+(c||'ошибка')+')');
+}
+}
+q.busy=false;
+}
+function putDay(d,o){S.days[d]=o;save('days/'+d,o);}
+async function connect(){
+let db=null;
+try{db=window.claude&&window.claude.use?await window.claude.use('db'):null;}catch(e){db=null;}
+if(!db){mode='local';loadLocal();let okLS=false;try{localStorage.setItem('__t','1');localStorage.removeItem('__t');okLS=true;}catch(e){}persistLocal();setStatus(okLS?'Прогресс сохраняется в этом браузере.':'Здесь браузер не даёт сохранять: отметки пропадут после закрытия.');$('#backup').hidden=false;$('#foot').textContent='Прогресс хранится в этом браузере на телефоне. Раз в неделю копируй его кнопкой выше: это запасная копия, и её можно вставить в чат Claude.';render();return;}
+store=db;mode='db';setStatus('Загружаю прогресс…');
+const seen=new Set();
+const tm=setTimeout(()=>{if(seen.size<4)setStatus('База пока не отвечает. Отметки сохранятся, когда связь вернётся.');},10000);
+const ok=(k,snap)=>{if(snap&&snap.metadata&&snap.metadata.fromCache)return;seen.add(k);if(seen.size>=4){clearTimeout(tm);setStatus('');}};
+const bad=e=>{clearTimeout(tm);setStatus(e&&e.code==='revoked'?'Доступ к сохранению закрыт.':'Сохранение недоступно ('+((e&&e.code)||'ошибка')+').');};
+for(const k of ['days','weeks','dm'])db.collection(k).onSnapshot(s=>{const o={};for(const x of s.docs)if(x.exists)o[x.id]=x.data();S[k]=o;ok(k,s);render();},bad);
+db.doc('meta/main').onSnapshot(s=>{S.meta=s.exists?(s.data()||{}):{};ok('meta',s);render();},bad);
+for(const p in Q)if(Q[p].next!==undefined&&!Q[p].busy)flush(p);
+}
+function act(el,fn){
+const r=el&&el.getBoundingClientRect?el.getBoundingClientRect():null;
+const b=xpAll();ui.acted=true;fn();const a=xpAll();
+render();
+if(a>b)fx(r,'+'+(a-b)+' опыта');
+}
+function saveWeek(el,btn){
+const mon=ui.wk,w=S.weeks[mon]||{};
+const v=(($('#vIn')||{}).value||'').trim(),f=(($('#fIn')||{}).value||'').trim();
+if(v!==String(w.view||'')||f!==String(w.fun||''))act(el,()=>{const o=clone(w);o.view=v;o.fun=f;S.weeks[mon]=o;save('weeks/'+mon,o);});
+delete ui.dr['v:'+mon];delete ui.dr['f:'+mon];
+if(btn){render();toast('Сохранено');}
+}
+function go(t){
+if(!TABS.includes(t))t='week';
+ui.tab=t;
+if(location.hash!=='#'+t)location.hash=t;
+const top=$('#top').getBoundingClientRect().bottom+scrollY;
+render();
+if(scrollY>top)scrollTo(0,top);
+}
+
+document.addEventListener('click',e=>{
+const T=e.target;
+const tb=T.closest('[data-t]');if(tb){go(tb.dataset.t);return;}
+if(T.closest('#prevW')){ui.wk=clampW(add(ui.wk,-7));ui.form=null;ui.edH=null;render();return;}
+if(T.closest('#nextW')){ui.wk=clampW(add(ui.wk,7));ui.form=null;ui.edH=null;render();return;}
+if(T.closest('#toToday')){const t=today();ui.wk=clampW(monday(t));ui.sel=t;ui.form=null;render();return;}
+const rn=T.closest('[data-d]');if(rn){ui.sel=rn.dataset.d;ui.form=null;ui.edH=null;render();return;}
+const tk=T.closest('[data-k]');if(tk){const id=tk.dataset.k;act(tk,()=>{const s=(stOf(id)+1)%4;S.dm[id]={s};save('dm/'+id,{s});});return;}
+const bb=T.closest('[data-b]');if(bb){const id=bb.dataset.b,r=bb.dataset.r;act(bb,()=>{const m=clone(S.meta);m.bosses=m.bosses||{};if(m.bosses[id]===r)delete m.bosses[id];else m.bosses[id]=r;S.meta=m;save('meta/main',m);});return;}
+const fb=T.closest('[data-f]');if(fb){ui.filt=fb.dataset.f;render();return;}
+const a=T.closest('button[data-a]');if(!a)return;
+const k=a.dataset.a,d=ui.sel;
+if(k==='add'){ui.form={d,s:ui.lastS,sp:'',i:null};render();const i=$('#spIn');if(i)i.focus({preventScroll:true});}
+else if(k==='cancel'){ui.form=null;render();}
+else if(k==='edit'){const i=+a.dataset.i,m=mems(d)[i];if(!m)return;ui.form={d,s:SUBJ[m.s]?m.s:'proj',sp:String(m.sp||''),i};render();}
+else if(k==='del'){const i=+a.dataset.i,o=clone(S.days[d]);if(!Array.isArray(o.mem)||!o.mem[i])return;const x=o.mem.splice(i,1)[0];ui.undo={d,i,x};act(a,()=>putDay(d,o));toast('Воспоминание удалено',true);}
+else if(k==='undo'){const u=ui.undo;if(!u)return;const o=clone(S.days[u.d]);o.mem=Array.isArray(o.mem)?o.mem:[];o.mem.splice(Math.min(u.i,o.mem.length),0,u.x);ui.undo=null;$('#toast').hidden=true;act(null,()=>putDay(u.d,o));}
+else if(k==='honest'){const v=(($('#hIn')||{}).value||'').trim();if(!v){const i=$('#hIn');if(i)i.focus();return;}ui.edH=null;delete ui.dr['h:'+d];act(a,()=>{const o=clone(S.days[d]);o.honest=v;putDay(d,o);});}
+else if(k==='editH'){ui.edH=d;render();}
+else if(k==='week')saveWeek(a,true);
+else if(k==='copy'){
+const txt=JSON.stringify(S),box=$('#impIn');
+const manual=()=>{box.value=txt;box.focus();box.select();toast('Скопируй текст из поля');};
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>toast('Прогресс скопирован'),manual);else manual();
+}
+else if(k==='imp'){
+const box=$('#impIn');let o=null;
+try{o=JSON.parse(box.value||'');}catch(e){o=null;}
+if(!o||typeof o!=='object'||!o.days||typeof o.days!=='object'){toast('Это не похоже на копию прогресса');return;}
+for(const key of ['days','weeks','dm','meta'])S[key]=o[key]&&typeof o[key]==='object'&&!Array.isArray(o[key])?o[key]:{};
+persistLocal();box.value='';render();toast('Прогресс восстановлен');
+}
+});
+document.addEventListener('change',e=>{
+const el=e.target;
+if(el.matches('input[type=checkbox][data-a]')){const k=el.dataset.a,d=ui.sel,on=el.checked;act(el,()=>{const o=clone(S.days[d]);o[k]=on;putDay(d,o);});}
+else if(el.name==='s'&&ui.form){ui.form.s=el.value;}
+else if(el.id==='vIn'||el.id==='fIn'){saveWeek(el,false);}
+else if(el.id==='hwIn'){const v=el.value===''?null:Math.max(0,Math.min(100,Math.round(+el.value)));if(v!==null&&isNaN(v))return;const m=clone(S.meta);m.hw=v;S.meta=m;save('meta/main',m);render();}
+});
+document.addEventListener('input',e=>{
+const el=e.target;
+if(el.id==='spIn'&&ui.form)ui.form.sp=el.value;
+else if(el.id==='hIn')ui.dr['h:'+ui.sel]=el.value;
+else if(el.id==='vIn')ui.dr['v:'+ui.wk]=el.value;
+else if(el.id==='fIn')ui.dr['f:'+ui.wk]=el.value;
+});
+document.addEventListener('submit',e=>{
+if(e.target.id!=='memf')return;
+e.preventDefault();
+const f=ui.form;if(!f)return;
+const btn=e.target.querySelector('[type=submit]');
+act(btn,()=>{
+const o=clone(S.days[f.d]);
+o.mem=Array.isArray(o.mem)?o.mem:[];
+const sp=String(f.sp||'').trim().slice(0,200);
+if(f.i!=null&&o.mem[f.i])o.mem[f.i]=Object.assign({},o.mem[f.i],{s:f.s,sp});
+else o.mem.push({s:f.s,sp,t:Date.now()});
+ui.lastS=f.s;ui.form=null;
+putDay(f.d,o);
+});
+});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h)&&h!==ui.tab){ui.tab=h;render();}});
+
+function start(h){
+h=h&&typeof h==='object'?h:{};
+const t=today();
+ui.wk=clampW(typeof h.wk==='string'?h.wk:monday(t));
+ui.sel=typeof h.sel==='string'?h.sel:t;
+const hh=location.hash.slice(1);
+ui.tab=TABS.includes(hh)?hh:TABS.includes(h.tab)?h.tab:'week';
+render();
+connect();
+}
+try{const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({tab:ui.tab,wk:ui.wk,sel:ui.sel}));}catch(e){}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+}
+</script>
+</body>
+</html>
