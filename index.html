@@ -1005,6 +1005,7 @@ toast(pun?'Вовремя! +3 света за точность — засчит�
 }
 function pauseQ(id){const T=S.tm[id];if(!T||!T.run)return;T.acc=(T.acc||0)+Math.max(0,Date.now()-T.run);T.run=null;save();}
 function readFact(id){const i=$('#fIn');if(!i)return;const v=String(i.value).trim();if(v===''){delete S.fact[id];return;}const n=Math.round(+v);if(n>0&&n<=1440)S.fact[id]=n;}
+const askFact=q=>!q.notime||q.kind==='work';
 function factHTML(id){
 const v=S.fact[id];
 return '<span class="fld">Сколько заняло на самом деле?</span><div class="chips fct">'+FACTS.map(m=>'<button type="button" class="chip" data-fm="'+m+'" aria-pressed="'+(v===m)+'">'+(m<60?m+' мин':m===90?'1,5 ч':(m/60)+' ч')+'</button>').join('')+'</div><input type="number" id="fIn" inputmode="numeric" min="1" max="1440" placeholder="или своё число минут" value="'+(v!=null?v:'')+'">';
@@ -1241,7 +1242,7 @@ if(q.notes)h+='<label class="fld" for="ntIn">Заметки</label><textarea id=
 if(q.push){const rec=pushRecord();h+='<label class="fld" for="puIn">Сколько раз отжался?'+(rec?' <span>рекорд: '+rec+'</span>':'')+'</label><input type="number" id="puIn" inputmode="numeric" min="1" max="999" placeholder="число" value="'+(S.push[date]||'')+'"'+(done||st==='future'?' disabled':'')+'>';}
 h+='<div class="rewl">'+icon(q.art)+'<div>'+ART[q.art].n+'</div><span style="margin-left:auto">+'+q.xp+'</span></div><div class="acts">';
 if(st==='future')h+='<div class="lockn">Квест откроется '+WDTO[parse(date).getDay()]+'</div>';
-else if(done){h+='<div class="donen">Пройдено · '+hmTs(done)+(String(S.spells[q.id]||'').trim()?'<p>Заклинание: '+esc(S.spells[q.id])+'</p>':'')+'</div>'+(q.notime?'':factHTML(q.id)+'<button type="button" class="sec2" data-a="fsave" data-id="'+q.id+'">Сохранить время</button>')+'<button type="button" class="link" data-a="undo">Снять отметку</button>';}
+else if(done){h+='<div class="donen">Пройдено · '+hmTs(done)+(String(S.spells[q.id]||'').trim()?'<p>Заклинание: '+esc(S.spells[q.id])+'</p>':'')+'</div>'+(askFact(q)?factHTML(q.id)+'<button type="button" class="sec2" data-a="fsave" data-id="'+q.id+'">Сохранить время</button>':'')+'<button type="button" class="link" data-a="undo">Снять отметку</button>';}
 else{if(!q.notime)h+=timerBox(q.id,q.t);h+='<button type="button" class="big" data-a="done">Готово <span style="font-size:15px;opacity:.75">+'+q.xp+'</span></button>';}
 return h+'</div>';
 }
@@ -1297,7 +1298,7 @@ if(S.punct[q.id])h+='<p class="pun">⏱ Начал вовремя: +3</p>';
 if(q.push&&S.push[q.ch.date])h+='<p class="pun">'+(rec?'Новый рекорд: '+S.push[q.ch.date]+'! +5':'Отжиманий: '+S.push[q.ch.date])+'</p>';
 if(cid)h+=newCardHTML(cid,true);
 h+='<label class="fld" for="spIn">'+esc(q.spellQ||'Что ты теперь умеешь? Это заклинание для гримуара')+' <span>+5</span></label><textarea id="spIn" maxlength="200" rows="2" style="min-height:66px" placeholder="Например: '+esc(q.ex||'')+'"></textarea>';
-if(!q.notime)h+=factHTML(q.id);
+if(askFact(q))h+=factHTML(q.id);
 return h+'<div class="acts stick"><button type="button" class="big" data-a="claim">Забрать</button></div>';
 }
 function ownDoneHTML(u){return '<span class="mk">Задача закрыта</span><div class="mart pop">'+icon('quill')+'</div><h2>'+esc(u.t)+'</h2><p>Свет за свою задачу поставит Гильдия, когда Claude прочитает дневник.</p>'+factHTML(u.id)+'<div class="acts stick"><button type="button" class="big" data-a="claim">Готово</button></div>';}
