@@ -1182,6 +1182,7 @@ if(dl)return '<div class="nowc cur"><span class="nk">Сейчас · дедла�
 const dy=bl.find(b=>b.type==='diary');
 if(dy&&!S.diary[date]&&!dy.any&&nm>=disp(dy,date).f)return '<div class="nowc"><span class="nk">Вечер</span><b>Время вечерней записи</b><p>15 минут: что сделал и что мешало. После неё откроются сундук дня и серия.</p><div class="nrow"><button type="button" class="big sm" data-a="godiary">Записать</button></div></div>';
 const ep=bl.find(b=>b.type==='ep');
+if(dy&&S.diary[date]&&!S.chest[date]&&nm>=disp(dy,date).f)return '<div class="nowc"><span class="nk">Награда дня</span><b>Сундук дня ждёт</b><p>Запись сделана. Внутри свет, свиток архива и редкая карточка.</p><div class="nrow"><button type="button" class="big sm" data-a="chest">Открыть сундук</button></div></div>';
 if(ep&&S.diary[date]&&!S.ep[date]&&nm>=disp(dy||ep,date).f)return '<div class="nowc"><span class="nk">Награда дня</span><b>Серия Фрирен открыта</b><p>Приятного просмотра. Потом — «Ложусь».</p><div class="nrow"><button type="button" class="big sm" data-a="ep">Смотрю</button></div></div>';
 const c=chOf(date);
 if(c&&c.shift&&nm<1440){const pk=bl.find(b=>b.type==='quest'&&b.any&&!S.done[b.id]);return '<div class="nowc"><span class="nk">Смена · без счёта и без вины</span><b>'+(pk?'Если будет перерыв':'Дома в 00:00')+'</b><p>'+(pk?'10 минут на «'+esc(pk.t)+'». Не получится — выберешь утром.':'Дома — короткая запись, серия и сон до 01:30.')+'</p>'+(pk?'<div class="nrow"><button type="button" class="big sm" data-a="open" data-id="'+pk.id+'">Открыть квест</button></div>':'')+'</div>';}
