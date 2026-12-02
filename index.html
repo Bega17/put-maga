@@ -327,6 +327,23 @@ input::placeholder,textarea::placeholder{color:#7f9e97}
 .dst.ok{color:var(--mana)}
 .dst.bad{color:var(--coral)}
 .moodl{display:block;margin-top:6px;font-size:13px;color:var(--mute)}
+.logr{display:flex;align-items:center;gap:10px;margin-top:10px}
+.logb{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-width:0;min-height:54px;padding:8px 14px;border-radius:14px;border:1.5px dashed color-mix(in srgb,var(--mana) 45%,var(--line));background:var(--s1);color:var(--ink);font-weight:900;font-size:16px;text-align:left}
+.logb small{font-weight:700;font-size:13px;color:var(--mute);line-height:1.3}
+.logs{flex:none;font-size:12.5px;font-weight:800;color:var(--mute);text-align:right;line-height:1.3}
+.logs.bad{color:var(--coral)}
+.logl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px;text-align:left}
+.logl li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:8px;align-items:start;font-size:15px;line-height:1.4}
+.logl time{font:700 13px Unbounded,Nunito,sans-serif;color:var(--gold);padding-top:3px}
+.logl span{color:var(--soft);overflow-wrap:anywhere}
+.logl .lnk{margin-top:0;min-width:32px;min-height:32px;text-decoration:none;font-size:16px}
+.askb{margin-top:14px;padding:12px;border-radius:14px;background:rgba(99,240,201,.07);border:1.5px solid color-mix(in srgb,var(--mana) 40%,var(--line))}
+.askb .h4{margin:0;color:var(--mana)}
+.askb>p{margin:4px 0 0;font-size:14px;line-height:1.4;color:var(--soft)}
+.askb .row{margin-top:10px}
+.askd{margin-top:8px}
+.askd summary{font-size:14px;font-weight:800;color:var(--mute);cursor:pointer}
+.askt{margin-top:8px;padding:10px;border-radius:10px;background:var(--s2);font-size:14px;line-height:1.45;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;user-select:text;-webkit-user-select:text}
 .orc{background:linear-gradient(160deg,color-mix(in srgb,var(--lilac) 14%,var(--s1)),var(--s1));border-color:color-mix(in srgb,var(--lilac) 55%,var(--line))}
 .orc .k{color:var(--lilac)}
 .orc .pred{margin-top:10px!important;padding:12px 14px;border-radius:14px;background:rgba(201,173,255,.12);font-style:italic;color:var(--ink)}
@@ -411,7 +428,7 @@ const MON=['января','февраля','марта','апреля','мая',
 const WDF=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
 const WDTO=['в воскресенье','в понедельник','во вторник','в среду','в четверг','в пятницу','в субботу'];
 const RANKS=[[0,'Ученик фонаря'],[300,'Следопыт'],[1000,'Картограф'],[2500,'Мастер карт'],[4500,'Хранитель Пути'],[7500,'Маг Башни']];
-const KIND={map:'Квест карты',main:'Главный квест',side:'Побочный квест',eng:'Каждый день',life:'Быт',cls:'Пара',work:'Работа'};
+const KIND={map:'Квест карты',main:'Главный квест',side:'Побочный квест',eng:'Каждый день',life:'Быт',cls:'Пара',work:'Работа',lore:'Курс',magic:'Базовая магия'};
 const GH={owner:'Bega17',repo:'put-maga-diary'};
 const TKEY='puty-gh-token';
 const LINKS={
@@ -421,7 +438,9 @@ geo:{n:'GEO',u:'https://www.ncbi.nlm.nih.gov/geo/'},
 isaev:{n:'Курс Исаева',u:'https://isaev.cc/fbb.msu.2024/'},
 proj:{n:'Чат проекта',user:1},
 eng:{n:'Чат English',user:1},
-dm:{n:'Чат дискретки',user:1}
+dm:{n:'Чат дискретки',user:1},
+course:{n:'Чат курса ФББ',user:1},
+py:{n:'Чат Python',user:1}
 };
 const FACTS=[15,30,45,60,90,120];
 
@@ -438,7 +457,15 @@ feather:{n:'Перо оракула',f:'С ним ответы на входно
 scope:{n:'Окуляр Обсерватории',f:'Сквозь него случайность выглядит как распределение.'},
 bell:{n:'Колокольчик урока',f:'Звенит, когда знание переходит из одной головы в другую.'},
 pot:{n:'Котелок очага',f:'Суп на два дня — это два утра без лишних решений.'},
-horn:{n:'Рог Севера',f:'Слова, грамматика и голос — три струны одного рога.'}
+horn:{n:'Рог Севера',f:'Слова, грамматика и голос — три струны одного рога.'},
+lens:{n:'Лупа пробирщика',f:'В неё видно то, чего не разглядеть в одном флаконе: кто из двухсот не похож на остальных.'},
+scroll:{n:'Свиток Академии',f:'Читать не подряд, а там, где горит.'},
+seal:{n:'Печать пробы',f:'Её ставят не на хорошую пробу, а на понятую.'},
+abacus:{n:'Счётная машина',f:'Не читает каждую букву, а спрашивает, с чем рид совместим. Поэтому успевает.'},
+rune:{n:'Рунный камень',f:'Руна твоя, когда чертишь её без образца перед глазами.'},
+fang:{n:'Клык Змеиной башни',f:'Python не кусает тех, кто пишет код своими руками.'},
+envelope:{n:'Письмо в столицу',f:'Одно сообщение держит дверь открытой.'},
+quill:{n:'Перо донесения',f:'Пять строк, по которым Совет судит о всей работе.'}
 };
 const REG={
 tavern:{n:'Таверна',s:'смены и быт'},
@@ -537,7 +564,75 @@ steps:['Открой чат English. Если его ещё нет — созд�
 {id:'c1-sleep',type:'sleep',from:'25:30'}
 ],
 riddle:{q:'Загадка колодца. Как обычно выглядит хороший образец балка на графике плотности log(TPM+1)?',o:['Один высокий пик у нуля','Два чётких пика: у нуля и у хорошо экспрессирующихся генов','Ровная полка без пиков','Много мелких пиков'],a:1,e:'Так разбирали на созвоне группы: у хорошего образца видны два облака — низкоэкспрессированные гены у нуля и второй пик хорошо экспрессирующихся. Облака смешались или пик у нуля слишком высокий — образец под подозрением.'},
-end:'Лампы над колодцем зажглись одна за другой. Кристаллы поднимаются к свету медленно, но завтра ты прочтёшь их трещины. {s}: «Хороший день. Запиши его — и серия твоя»'}
+end:'Лампы над колодцем зажглись одна за другой. Кристаллы поднимаются к свету медленно, но завтра ты прочтёшь их трещины. {s}: «Хороший день. Запиши его — и серия твоя»'},
+{id:'c2',date:'2026-12-03',num:'Глава 2',title:'Пробирная палата',land:'assay',go:'Войти в палату',
+pal:{s1:'#1d4a66',s2:'#a9e6d2',far:'#44808a',mid:'#2a5a63',near:'#183d45',tw:'#27565f',path:'#fff1c9',glow:'#ffe9ad',orb:[300,62,17,'#ffe9a8']},
+intro:'Ночью колодец отдал своё. Вёдра поднялись полными, и на столах Пробирной палаты выстроились двести двадцать шесть флаконов. {s} летает над ними и чихает от пыли: «По закону Гильдии ни одна проба не ложится на карту без печати. А печать ставит тот, кто понимает, на что смотрит». Старый пробирщик оставил тебе лупу, счётную машину и свиток с пометкой на полях: «Читать не подряд, а там, где горит».',
+say:'Сегодня работаем в два хода: запустил расчёт — и, пока он идёт, читаешь про него свиток. Вернулся — уже понимаешь, на что смотришь. А к вечеру у Совета должно лежать твоё донесение в пять строк.',
+plan:[
+{id:'c2-wake',type:'wake',from:'09:30'},
+{id:'c2-push',type:'quest',from:'09:50',to:'10:00',flex:1,kind:'life',t:'Разминка стража',task:'Отжимания. Если мышцы ещё гудят — хватит одного лёгкого подхода и растяжки',dur:'10 мин',xp:10,art:'band',reg:'tower',push:1,
+fl:'Второе утро подряд. Страж не ставит рекорды каждый день: он просто выходит на пост.',
+steps:['Отожмись, сколько получается с хорошей техникой','Впиши число в поле ниже: вчера оно не записалось, и рекорд не сохранился'],ex:'разминаюсь второй день подряд',say:'Сначала тело — потом магия.'},
+{id:'c2-meal',type:'quest',from:'10:00',to:'10:45',flex:1,kind:'life',t:'Завтрак странника',task:'Приготовить и поесть дома, без магазина',dur:'45 мин',xp:10,art:'pot',reg:'tavern',
+fl:'Сегодня без дороги: котелок рядом, и к одиннадцати ты сыт и за столом.',
+steps:['Приготовь завтрак из того, что есть дома','Поешь спокойно, без спешки','К 10:55 открой ноутбук и чат проекта'],ex:'завтракаю дома и сажусь за работу в 11:00',say:'Сытый картограф рисует ровнее.'},
+{id:'c2-hr',type:'quest',any:1,lab:'за завтраком',kind:'side',t:'Письмо в столицу',task:'Отправить готовое сообщение из соседнего чата',dur:'5 мин',xp:10,art:'envelope',reg:'tavern',notes:'Что ответили и когда',
+fl:'Гонец ждёт у ворот. Письмо уже написано — осталось отдать.',
+steps:['Открой чат, где мы составили сообщение','Скопируй текст и отправь','Когда придёт ответ, запиши его в заметки'],ex:'держу дверь открытой одним сообщением',say:'Одно письмо — и дверь остаётся открытой.'},
+{id:'c2-p1',type:'quest',from:'11:00',to:'11:40',flex:1,kind:'main',t:'Пробы на стол',task:'FastQC на все скачанные файлы — в очередь кластера',dur:'40 мин',xp:30,art:'lens',reg:'cit',sets:['qc','bulk'],portals:['proj'],askTo:'proj',notes:'Сколько файлов скачано, номер задачи FastQC, где лежат результаты',
+fl:'Двести двадцать шесть флаконов под одной лупой не рассмотреть. Поэтому лупу держит кластер, а ты говоришь ему, куда смотреть.',
+steps:['Проверь скачивание: сколько файлов из 226 на месте и сошлись ли контрольные суммы','Поставь FastQC на все скачанные файлы задачей в очередь, не на входном узле','Следом поставь MultiQC — он соберёт все отчёты в один','Запиши в заметки номер задачи и папку с результатами'],ex:'ставлю FastQC на сотни файлов одной задачей в очереди',say:'Лупа у кластера, палец на кнопке — у тебя. Запусти и иди читать свиток.',
+ask:"Квест «Пробы на стол» из игры. Окно 11:00–11:40.\nЦель: поставить FastQC на все скачанные файлы GSE230524 в очередь кластера и следом MultiQC.\nИдём по одному шагу, после каждого жди мой вывод:\n1. Проверяем скачивание: сколько файлов из 226 на месте, сошлись ли md5, закончилась ли задача.\n2. FastQC задачей в очереди, не на входном узле; результаты в отдельную папку.\n3. MultiQC по папке с результатами — отдельной задачей, которая стартует после FastQC.\nПравила: команды целиком; после каждой одна строка, что она сделала и зачем; что видно в выводе, сначала говорю я.\nВ 11:40 я ухожу читать слайды, расчёт идёт без меня.\nВ конце: одна строка для заметок квеста (номер задачи, папка с результатами)."},
+{id:'c2-c1',type:'quest',from:'11:40',to:'12:25',flex:1,kind:'lore',t:'Свиток пробирщика',task:'Курс ФББ: 12 слайдов, которые объясняют отчёт FastQC',dur:'45 мин',xp:25,art:'scroll',reg:'cit',sets:['qc','bulk'],portals:['course','isaev'],askTo:'course',
+fl:'Свиток длинный, но читать его подряд незачем. Старый пробирщик оставил закладки там, где написано про сегодняшнюю работу.',
+steps:['Открой в проекте новый чат — это будет чат курса','Вставь запрос и прикрепи файлы лекций 1 и 2','Лекция 1, слайды 14, 16–17, 20–22, 25–26: откуда берутся риды','Лекция 2, слайды 4, 6–8: что видно на графиках FastQC','Перескажи своими словами и запиши заклинание'],ex:'объясняю, почему у RNA-seq неровное начало рида',say:'Читай не подряд, а там, где горит. Сегодня горит про качество ридов.',
+ask:"Курс ФББ, занятие 1 — квест «Свиток пробирщика» из игры. У меня 45 минут, пока на кластере считается FastQC.\nСначала прочитай в проекте claude/fbb-course.md: там карта курса и план выжимки. Прикрепляю лекции 1 и 2.\nПодряд лекции я не прохожу. Сегодня нужны 12 слайдов, которые объясняют отчёт FastQC по моему балку:\n— лекция 1: слайды 14, 16–17, 20–22, 25–26;\n— лекция 2: слайды 4, 6–8.\nФормат:\n1. Три вопроса до чтения — я пробую угадать.\n2. Идём блоками по 3–4 слайда: коротко по-русски, термины по-английски.\n3. После каждого блока я пересказываю своими словами, ты поправляешь.\n4. В конце пять вопросов без подсказок и строка «Заклинание: …».\nГотовый ответ сразу не давай: сначала пробую я."},
+{id:'c2-p2',type:'quest',from:'12:25',to:'13:00',flex:1,kind:'main',t:'Чтение печатей',task:'MultiQC: открыть отчёт и найти три наблюдения',dur:'35 мин',xp:30,art:'seal',reg:'cit',sets:['qc','bulk'],portals:['proj'],askTo:'proj',notes:'Три наблюдения из отчёта и образцы, которые выбиваются',spellQ:'Что ты увидел в отчёте? Одной фразой',
+fl:'Печать ставят не на хорошую пробу, а на понятую. Плохая проба с понятной причиной ценнее хорошей без объяснения.',
+steps:['Убедись, что FastQC досчитался, и собери MultiQC','Скачай отчёт на ноутбук и открой в браузере','Пройди по разделам и сначала сам скажи, что видишь','Запиши три наблюдения и образцы, которые выглядят не как все','Ни один образец пока не выбрасывай'],ex:'вижу в MultiQC три группы образцов по длине рида',say:'Смотри не на красные крестики, а на тех, кто не похож на остальных.',
+ask:"Квест «Чтение печатей» из игры. Окно 12:25–13:00. FastQC должен был досчитаться.\n1. Проверяем, что задача закончилась, и собираем MultiQC, если он ещё не собран.\n2. Скачиваю отчёт на ноутбук одной командой и открываю в браузере.\n3. Идём по разделам, сначала говорю я: качество по позициям, состав оснований в начале рида, GC-состав, дубликаты, адаптеры, длины ридов (у нас 50, 101 и 121).\n4. Мне нужны три наблюдения моими словами и список образцов, которые выглядят не как все. Ни один образец пока не выбрасываем.\nЕсли раздел объясняется слайдом лекции 2 (слайды 6–8), назови слайд.\nВ конце: три наблюдения одной строкой для заметок и «Заклинание: …»."},
+{id:'c2-lunch',type:'meal',from:'13:00',to:'13:40',flex:1,t:'Обед',sub:'без экрана — глаза тоже отдыхают'},
+{id:'c2-p3',type:'quest',from:'13:40',to:'14:30',flex:1,kind:'main',t:'Счётная машина',task:'Kallisto: индекс и подсчёт по всем образцам — в очередь',dur:'50 мин',xp:30,art:'abacus',reg:'cit',sets:['qc','bulk'],portals:['proj'],askTo:'proj',notes:'Номер задачи Kallisto, где лежат результаты',
+fl:'Счётная машина не читает каждую букву. Она спрашивает одно: с какими транскриптами этот рид вообще совместим? Поэтому считает быстро.',
+steps:['Возьми или собери индекс транскриптома человека','Пока индекс собирается — слайды 11 и 35–38 лекции 2: как Kallisto считает и что такое TPM','Поставь подсчёт по всем образцам в очередь','Проверь на одном образце, что вывод разумный, и оставь считаться'],ex:'объясняю, чем псевдовыравнивание отличается от выравнивания',say:'Запустил — и отходи. Машина считает, а тебя ждут руны.',
+ask:"Квест «Счётная машина» из игры. Окно 13:40–14:30. Запускаем Kallisto.\n1. Индекс транскриптома человека: взять готовый или собрать. Нужны и рибосомные, и митохондриальные гены, чтобы потом посчитать их долю.\n2. Пока индекс собирается, разбираем слайды 11 и 35–38 лекции 2: как Kallisto считает без выравнивания и что такое TPM. Сначала спроси, что я уже понял из утренних слайдов.\n3. Подсчёт по всем образцам задачами в очереди. Риды single-end, значит нужны средняя длина фрагмента и её разброс: объясни, какие числа ставим и почему.\n4. Проверяем на одном образце, что вывод разумный, и оставляем считаться.\nВ конце: строка для заметок (номер задачи, папка с результатами) и «Заклинание: …»."},
+{id:'c2-rune',type:'quest',from:'14:30',to:'15:50',flex:1,kind:'magic',t:'Три руны: разбор',task:'Дискретка: таблицы истинности — ДЗ 4, задачи 2, 3 и 5',dur:'1 ч 20 мин',xp:30,art:'rune',reg:'rune',sets:['logic','runes'],portals:['dm'],askTo:'dm',notes:'Какие задачи разобрал и что было трудно',
+fl:'У Башни Испытаний страж вытянет одну руну из шестидесяти семи. Сегодня ты учишься читать первые три.',
+steps:['Открой в проекте новый чат — это будет чат дискретки. Вставь запрос и прикрепи файл ДЗ 4','Сначала идея типа на похожем примере','Свою задачу решаешь сам, чат только подсказывает','После каждой задачи — ход решения в двух предложениях','Вечером эти же три задачи решишь по памяти на бумаге'],ex:'строю таблицу истинности для трёх переменных',say:'Три руны сегодня — и стражу Башни на три вопроса меньше.',
+ask:"Дискретка, занятие 1 — квест «Три руны» из игры. У меня 80 минут.\nПрочитай в проекте claude/chat-briefs.md, раздел Discrete math, и claude/season-1-exams.md. Прикрепляю файл ДЗ 4.\nЭкзамен 12 января: в билете одна задача из моих домашек, решать сразу при преподавателе.\nСегодня один тип — таблицы истинности: ДЗ 4, задачи 2, 3 и 5.\nНа каждую задачу:\n1. Ты объясняешь идею типа на похожем примере, не на моей задаче.\n2. Мою задачу решаю я. Ты даёшь только подсказки.\n3. Я пересказываю ход решения в двух предложениях.\nГотовое решение моей задачи не пиши: вечером я решу эти три задачи по памяти на бумаге и пришлю фото.\nВеди список задач со статусами: не трогал / разобрал / решил по памяти / решил через день."},
+{id:'c2-rest1',type:'event',from:'15:50',to:'16:00',flex:1,t:'Передышка',sub:'вода, окно, открой материал для урока'},
+{id:'c2-prep',type:'quest',from:'16:00',to:'17:30',kind:'work',t:'Подготовка к уроку',task:'Изучить готовый материал к уроку в 19:00 — прямо на паре Python',dur:'1,5 ч',xp:30,art:'chalk',reg:'tavern',
+fl:'Пара идёт фоном, а в руках у тебя конкретное дело. Когда дело в руках, время не утекает.',
+steps:['Зайди на пару по Python и оставь её фоном','Открой материал для урока и нажми «Начать»','Пройди материал сам: что объясняешь, в каком порядке, какие задания даёшь','В конце отметь, сколько заняло на самом деле'],ex:'готовлю урок, пока идёт пара',say:'Мел в руке — и пара проходит не зря.'},
+{id:'c2-py',type:'quest',from:'16:00',to:'17:40',kind:'cls',notime:1,t:'Змеиная башня',task:'Пара по Python: присутствие и два коротких дела',dur:'1 ч 40 мин',xp:10,art:'fang',reg:'snake',portals:['myitmo'],
+fl:'Экзамен в Змеиной башне — живой код при свидетелях. Те, кто сдавал раньше, оставили список задач. Попроси его.',
+steps:['Будь на паре','Напиши в чат пары: "Could you please share the list of sample exam tasks from previous years?"','Сделай скриншот своих баллов в my.itmo и пришли дирижёру — так закроется «Карта Пяти Врат»'],ex:'знаю, где взять список экзаменационных задач',say:'Змеи шипят на своём языке. Попроси у них список задач.'},
+{id:'c2-bite',type:'quest',from:'17:40',to:'18:00',flex:1,opt:1,kind:'magic',t:'Змеиный укус',task:'Python: одна задача руками, без ИИ и автодополнения',dur:'20 мин',xp:15,art:'fang',reg:'snake',portals:['py'],askTo:'py',
+fl:'На экзамене не будет ни подсказок, ни автодополнения. Двадцать минут голыми руками — лучшая прививка. Нет сил — пропусти: квест по желанию.',
+steps:['Открой в проекте новый чат — это будет чат Python. Вставь запрос','Реши одну задачу сам, без ИИ и автодополнения','Пришли код и разбери ошибки'],ex:'пишу цикл по списку без подсказок',say:'Один укус — и яд экзамена уже не так страшен.',
+ask:"Python, разминка на 20 минут — квест «Змеиный укус» из игры.\nПрочитай в проекте claude/chat-briefs.md, раздел Python.\nЭкзамен 15 января: короткие задачи вживую, с включённой камерой.\nДай одну задачу уровня первых лекций: списки, циклы или строки. Решение пишу я сам, без ИИ и автодополнения, и присылаю код.\nПроверяй так: сначала намёк, в какой строке ошибка, потом разбор.\nВ конце: строка «Заклинание: …» и одной фразой — какой у меня сейчас уровень."},
+{id:'c2-rest2',type:'event',from:'18:00',to:'19:00',flex:1,t:'Отдых и сборы',sub:'душ, перекус, порядок в комнате'},
+{id:'c2-lesson',type:'quest',from:'19:00',to:'20:30',kind:'work',notime:1,t:'Урок с ученицей',task:'Занятие 19:00–20:30',dur:'1,5 ч',xp:15,art:'bell',reg:'tavern',
+fl:'Сегодня наставник — ты.',steps:['Проведи урок по плану','Отметь, что задать на дом','После урока отметь, сколько он шёл на самом деле'],ex:'объясняю тему так, что её понимают',say:'Колокольчик звенит — сегодня наставник ты.'},
+{id:'c2-dinner',type:'meal',from:'20:30',to:'21:10',flex:1,t:'Ужин',sub:'еда готова со вчера'},
+{id:'c2-report',type:'quest',from:'21:10',to:'21:30',flex:1,kind:'main',t:'Донесение Совету',task:'Проверить Kallisto и написать пять предложений к созвону в пятницу',dur:'20 мин',xp:20,art:'quill',reg:'cit',sets:['qc','bulk'],portals:['proj'],askTo:'proj',notes:'Мои пять предложений для созвона',
+fl:'Совет не читает журналы палаты. Он слушает пять строк — и по ним судит о всей работе.',
+steps:['Проверь на кластере, досчитал ли Kallisto и нет ли ошибок','Напиши пять предложений: датасет; что скачано; три наблюдения из MultiQC; где сейчас Kallisto; что дальше','Сохрани скрипты и таблицу ранов в ветку датасета','Положи пять предложений в заметки — завтра прочитаешь их на созвоне'],ex:'рассказываю о QC балка в пяти предложениях',say:'Пять строк сегодня — и завтра на созвоне ты говоришь спокойно.',
+ask:"Квест «Донесение Совету» из игры, 20 минут. Завтра в 10:30 созвон группы.\n1. Проверяем на кластере: закончил ли Kallisto, сколько образцов посчитано, есть ли ошибки в логах.\n2. Пять предложений для созвона. Сначала пишу я: какой датасет и сколько образцов; что скачано; три наблюдения из MultiQC; где сейчас Kallisto; что делаю дальше. Ты поправляешь, но не пишешь за меня.\n3. Скрипты и таблицу ранов сохраняем в ветку датасета, без FASTQ.\nВ конце: мои пять предложений одним блоком — я положу их в заметки квеста."},
+{id:'c2-rune2',type:'quest',from:'21:30',to:'22:00',flex:1,kind:'magic',t:'Три руны: по памяти',task:'Те же три задачи — на бумаге, без подсказок',dur:'30 мин',xp:15,art:'rune',reg:'rune',sets:['logic','runes'],portals:['dm'],askTo:'dm',
+fl:'Руна твоя только тогда, когда ты чертишь её сам, без образца перед глазами.',
+steps:['Закрой чат и реши три дневные задачи на бумаге','Сфотографируй решения и отправь в чат дискретки','Исправь своей рукой то, на что укажет чат'],ex:'решаю дневные задачи по памяти',say:'Без образца, своей рукой. Так руны и запоминаются.',
+ask:"Вечерний круг — квест «Три руны: по памяти». Присылаю фото: три дневные задачи, решённые на бумаге без подсказок.\nПроверь ход решения. Если есть ошибка, покажи, в какой она строке, но не исправляй за меня: я исправлю сам.\nПотом обнови статусы задач и предложи три задачи на завтра."},
+{id:'c2-eng',type:'quest',from:'22:00',to:'22:35',flex:1,kind:'eng',t:'Голос Севера',task:'English, Level 1: повторение, новые слова и фразы, ответ голосом',dur:'35 мин',xp:25,art:'horn',reg:'tower',portals:['eng'],spellQ:'Тема и новые слова одной строкой',
+fl:'Когда двадцать минут сами растягиваются в пятьдесят, значит, рог звучит.',
+steps:['Открой чат English и напиши: go','Level 1: дуэль по вчерашним словам, новые слова, ответ голосом','Есть силы — Level 2: руна «Past Simple или Present Perfect»','Есть транскрипт лекции по статистике за среду — Level 3: заодно это подготовка к квизу в пятницу','В конце напиши чату, сколько минут ушло'],ex:'Past Simple или Present Perfect. Слова: to account for, to rule out…',say:'Северный ветер говорит по-английски. Слушай и отвечай.'},
+{id:'c2-diary',type:'diary',from:'22:35',to:'22:50',t:'Вечерняя запись',sub:'итог дня: что получилось и что помешало'},
+{id:'c2-ep',type:'ep',from:'22:50',to:'23:20',t:'Серия Фрирен'},
+{id:'c2-sleep',type:'sleep',from:'25:30'}
+],
+riddle:{q:'Загадка пробирщика. На графике GC-состава у одной пробы два горба, а у остальных — один. Что это скорее всего значит?',o:['Риды слишком короткие','В пробу попал чужой материал','Секвенатор читал слишком быстро','Так выглядит любая хорошая проба'],a:1,e:'У ридов одного организма GC-состав даёт один плавный горб. Второй горб — след чего-то чужого: бактерий, другого вида или огромной доли рибосомной РНК. Такую пробу не выбрасывают сразу, а проверяют в FastQ Screen.'},
+end:'Последний флакон встал на полку с печатью. В журнале палаты — пять строк твоей рукой, и завтра Совет услышит их первым. {s}: «Вчера ты опускал вёдра вслепую. Сегодня ты знаешь, что в них. Это и есть ремесло»'}
 ];
 const GOALS=[
 ['2026-12-04','Цитадель: QC балка к созвону','cit'],
@@ -555,7 +650,7 @@ CD.cards.forEach(c=>{CARD[c.id]=c;(SETC[c.s]=SETC[c.s]||[]).push(c);});
 CD.sets.forEach(x=>{SETN[x.id]=x;});
 const CTYPE={story:'История',tip:'Совет',fact:'А ты знал?',quote:'Цитата',future:'Взгляд вперёд'};
 const CICON={story:'scroll',tip:'bulb',fact:'spark',quote:'quill',future:'scope'};
-const QSETS={eng:['eng','voices'],cit:['bulk','sc','dna','future'],obs:['stattips','statfail','statvoices'],golem:['golem','future'],snake:['pytips','bugs'],rune:['runes'],tavern:['brain','voices'],tower:['brain','voices'],all:['stattips','brain']};
+const QSETS={eng:['eng','voices'],cit:['bulk','qc','sc','dna','future'],obs:['stattips','statfail','statvoices'],golem:['golem','future'],snake:['pytips','bugs'],rune:['runes','logic'],tavern:['brain','voices'],tower:['brain','voices'],all:['stattips','brain']};
 const BBY={},QBY={},QS=[];
 CH.forEach(c=>c.plan.forEach((b,i)=>{b.ch=c;b.ix=i;BBY[b.id]=b;if(b.type==='quest'){QS.push(b);QBY[b.id]=b;}}));
 const LAST=CH[CH.length-1].date;
@@ -580,7 +675,7 @@ const sp=t=>esc(t).replace(/\{s\}/g,'<b>'+esc(S.spirit)+'</b>');
 const hmTs=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
 
 /* ---------- state ---------- */
-function def(){return {v:3,hero:'Бега',spirit:'Искра',intro:false,done:{},checks:{},notes:{},spells:{},riddles:{},honest:{},diary:{},bonus:{},letters:{},sync:{},sound:false,vibe:true,tm:{},fact:{},punct:{},moves:{},wake:{},sleep:{},push:{},pushRec:{},custom:[],awards:{},seenAw:{},ep:{},chest:{},links:{},dl:{},seenCh:{},cards:{},cardFor:{},dayCard:{},chestCard:{},pred:{},setDone:{},seenCard:{}};}
+function def(){return {v:3,hero:'Бега',spirit:'Искра',intro:false,done:{},checks:{},notes:{},spells:{},riddles:{},honest:{},diary:{},bonus:{},letters:{},sync:{},sound:false,vibe:true,tm:{},fact:{},punct:{},moves:{},wake:{},sleep:{},push:{},pushRec:{},custom:[],awards:{},seenAw:{},ep:{},chest:{},links:{},dl:{},seenCh:{},cards:{},cardFor:{},dayCard:{},chestCard:{},pred:{},setDone:{},seenCard:{},log:{}};}
 function load(){
 const d=def();let o=null;
 try{o=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){o=null;}
@@ -595,7 +690,7 @@ return d;
 let S=load();
 let canSave=true;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));canSave=true;}catch(e){canSave=false;}}
-const ui={clangRu:false,tab:'today',day:null,lastDay:null,sheet:null,sheetAnim:false,flow:null,mq:[],introStep:0,resetArm:0,dr:{},mood:null,dEdit:false,syncing:null,syncErr:{},ghSt:'',shownX:null,raf:0,uDay:0,uEdit:null,delArm:null,aEdit:null};
+const ui={logArm:null,lastMd:{},clangRu:false,tab:'today',day:null,lastDay:null,sheet:null,sheetAnim:false,flow:null,mq:[],introStep:0,resetArm:0,dr:{},mood:null,dEdit:false,syncing:null,syncErr:{},ghSt:'',shownX:null,raf:0,uDay:0,uEdit:null,delArm:null,aEdit:null};
 
 /* ---------- days and blocks ---------- */
 const chOf=date=>CH.find(c=>c.date===date)||null;
@@ -630,7 +725,7 @@ if(!nf)return null;const m=Math.round(disp(b,date).e-disp(nf,date).f);return m>0
 }
 
 /* ---------- light ---------- */
-function chDone(c){const qs=c.plan.filter(b=>b.type==='quest');return qs.length>0&&qs.every(q=>S.done[q.id]);}
+function chDone(c){const qs=c.plan.filter(b=>b.type==='quest'&&!b.opt);return qs.length>0&&qs.every(q=>S.done[q.id]);}
 function mainDone(c){const qs=c.plan.filter(b=>b.type==='quest'),m=qs.filter(q=>q.kind==='main');return m.length?m.every(q=>S.done[q.id]):qs.some(q=>S.done[q.id]);}
 const chestL=d=>{const c=S.chest[d];return c&&c.l>0&&c.l<=30?c.l:0;};
 const awardL=u=>{const a=S.awards[u.id];return u.done&&a?a.l:0;};
@@ -712,13 +807,14 @@ function pickCard(sets,mode,seed){
 const all=CD.sets.map(x=>x.id);let sid=null;
 if(mode==='rare'){sid=bestSet(all,true);if(sid)return freeIn(sid,true)[0];}
 if(mode==='day'){const near=all.filter(k=>openIn(k)>=3&&freeIn(k,false).length);if(near.length)sid=bestSet(near,false);else{const cand=all.filter(k=>freeIn(k,false).length);if(cand.length)sid=cand[Math.abs(seed||0)%cand.length];}}
+if(!sid&&mode==='prio'&&sets)sid=sets.find(k=>freeIn(k,false).length)||null;
 if(!sid&&sets&&sets.length)sid=bestSet(sets,false);
 if(!sid)sid=bestSet(all,false);
 if(sid)return freeIn(sid,false)[0];
 return CD.cards.find(c=>!S.cards[c.id])||null;
 }
 function giveCard(sets,mode,by,seed){const c=pickCard(sets,mode,seed);if(!c)return null;S.cards[c.id]={t:Date.now(),by};return c.id;}
-const questSets=q=>q.kind==='eng'?QSETS.eng:(QSETS[q.reg]||null);
+const questSets=q=>q.sets||(q.kind==='eng'?QSETS.eng:(QSETS[q.reg]||null));
 function newSets(){const out=[];for(const st of CD.sets)if(!S.setDone[st.id]&&setFull(st.id)){S.setDone[st.id]=Date.now();out.push(st);}return out;}
 function paceLine(){
 const t=today(),x=xpAll(),ri=rankOf(x);
@@ -752,7 +848,7 @@ function retroHTML(ids){return '<span class="mk">Новое в игре · Чи�
 function retroCards(){
 if(!CD.cards.length)return;
 const got=[];
-for(const q of QS)if(S.done[q.id]&&!S.cardFor[q.id]){const cid=giveCard(questSets(q),'quest','retro:'+q.id);if(cid){S.cardFor[q.id]=cid;got.push(cid);}}
+for(const q of QS)if(S.done[q.id]&&!S.cardFor[q.id]){const cid=giveCard(questSets(q),q.sets?'prio':'quest','retro:'+q.id);if(cid){S.cardFor[q.id]=cid;got.push(cid);}}
 for(const d in S.chest)if(!S.chestCard[d]){const cid=giveCard(null,'rare','chest:'+d);if(cid){S.chestCard[d]=cid;got.push(cid);}}
 if(!got.length)return;
 newSets();save();
@@ -776,6 +872,33 @@ h+='<div class="sec card"><div class="seth"><b>Открыто '+n+' из '+N+'</
 for(const st of CD.sets){const cs=SETC[st.id]||[],k=cs.filter(c=>S.cards[c.id]).length,full=cs.length>0&&k===cs.length;
 h+='<div class="setc'+(full?' full':'')+'"><div class="seth"><b>'+esc(st.n)+'</b><span>'+(full?'✓ +25':k+'/'+cs.length)+'</span></div><p>'+esc(st.d)+'</p><div class="tiles">'+cs.map(c=>S.cards[c.id]?'<button type="button" class="tile'+(c.rare?' rare':'')+(S.seenCard[c.id]?'':' new')+'" data-card="'+c.id+'">'+icon(CICON[c.ty]||'scroll')+'<small>'+esc(c.t)+'</small></button>':'<div class="tile off'+(c.rare?' rare':'')+'">'+icon(CICON[c.ty]||'scroll')+'<small>'+(c.rare?'редкая':'???')+'</small></div>').join('')+'</div></div>';}
 $('#v-lib').innerHTML=h;
+}
+
+/* ---------- quick log ---------- */
+const logOf=d=>Array.isArray(S.log[d])?S.log[d]:[];
+function logRowHTML(date){
+if(date!==today())return '';
+const L=logOf(date),last=L[L.length-1],sy=S.sync[date],er=ui.syncErr[date];
+return '<div class="logr"><button type="button" class="logb" data-a="logopen">✍ Запись<small>'+(last?L.length+' за сегодня · последняя в '+hmTs(last.t):'строка в дневник, время ставится само')+'</small></button>'+(tok()?(er?'<span class="logs bad">⚠ не ушло<br>на GitHub</span>':sy?'<span class="logs">☁ Claude видит<br>на '+hmTs(sy)+'</span>':''):'')+'</div>';
+}
+function logHTML(){
+const t=today(),L=logOf(t);
+let h='<span class="mk">Запись в дневник</span><h2>Что сейчас происходит?</h2><p>Одна-две строки. Время поставлю сам, запись сразу уйдёт в дневник.</p><textarea id="lgIn" rows="3" maxlength="600" style="min-height:92px" placeholder="Например: сел за FastQC, жду очередь на кластере"></textarea><div class="acts stick"><button type="button" class="big" data-a="logsave">Записать</button><button type="button" class="sec2" data-a="mclose">Закрыть</button></div>';
+if(L.length)h+='<p class="h4" style="text-align:left">Сегодня</p><ul class="logl">'+L.map((z,i)=>[z,i]).reverse().map(a=>'<li><time>'+hmTs(a[0].t)+'</time><span>'+esc(a[0].x)+'</span><button type="button" class="lnk" data-a="logdel" data-i="'+a[1]+'" aria-label="Удалить запись">'+(ui.logArm===a[1]?'точно?':'×')+'</button></li>').join('')+'</ul>';
+return h;
+}
+function logSave(){
+const i=$('#lgIn'),v=((i||{}).value||'').trim();
+if(!v){toast('Напиши хотя бы пару слов');if(i)i.focus();return;}
+const t=today();if(!Array.isArray(S.log[t]))S.log[t]=[];
+const z={t:Date.now(),x:v.slice(0,600)};S.log[t].push(z);ui.logArm=null;save();
+nextModal();render();buzz(15);toast('Записано в '+hmTs(z.t));syncSoon(600);
+}
+function askCopy(id){
+const q=QBY[id];if(!q||!q.ask)return;
+const done=()=>{buzz(15);toast('Скопировано. Открой чат и вставь первым сообщением');};
+const man=()=>{try{const ta=document.createElement('textarea');ta.value=q.ask;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();if(ok){done();return;}}catch(e){}const d=$('#sheet .askd');if(d)d.open=true;toast('Не скопировалось. Выдели текст запроса и скопируй вручную');};
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(q.ask).then(done,man);else man();
 }
 
 /* ---------- diary on GitHub ---------- */
@@ -807,6 +930,8 @@ const w=anc(d,'wake'),sl=anc(d,'sleep');
 if(w)m+='Подъём: '+(S.wake[d]?hm(minOf(S.wake[d],d))+(wakeOk(d)?' (вовремя':' (позже цели')+', цель '+hm(tm(w.from))+')':'не отмечен (цель '+hm(tm(w.from))+')')+'\n';
 if(sl)m+='Отбой: '+(S.sleep[d]?hm(minOf(S.sleep[d],d))+(sleepOk(d)?' (вовремя':' (позже цели')+', цель '+hm(tm(sl.from))+')':'ещё не отмечен (цель '+hm(tm(sl.from))+')')+'\n';
 if(S.push[d])m+='Отжимания: '+S.push[d]+(S.pushRec[d]?' (рекорд)':'')+'\n';
+const lg=Array.isArray(S.log[d])?S.log[d]:[];
+if(lg.length)m+='\n## Записи за день\n'+lg.map(z=>'- '+hmTs(z.t)+' — '+String(z.x).replace(/\s*\n\s*/g,' ')).join('\n')+'\n';
 m+='\n## Что сделал\n'+(String(e.did||'').trim()||'—')+'\n\n## Что помешало\n'+(String(e.block||'').trim()||'—')+'\n\n## План и факт\n| Время | Дело | План | Факт | Статус |\n|---|---|---|---|---|\n';
 for(const b of dayBlocks(d)){
 if(b.type!=='quest'&&b.type!=='own'&&b.type!=='dl')continue;
@@ -834,17 +959,23 @@ m+='- Свет за день: '+dayLight(d)+' из '+dayPot(d)+'\n';
 m+='- Всего: '+x+' света, уровень '+lvlOf(x)+', ранг «'+RANKS[rankOf(x)][1]+'», серия '+streak()+', режим '+regime()+'\n';
 return m;
 }
-async function pushDiary(d,quiet){
-if(!tok()||!S.diary[d])return;
-ui.syncing=d;render();
+let pushQ=Promise.resolve();
+function pushDiary(d,quiet,auto){pushQ=pushQ.then(()=>pushDiary0(d,quiet,auto)).catch(()=>{});return pushQ;}
+async function pushDiary0(d,quiet,auto){
+if(!tok()||(!S.diary[d]&&!auto))return;
+ui.syncing=d;if(!auto)render();
 try{
-await ghPut('diary/'+d+'.md',diaryMD(d),'Дневник '+d);
+const md=diaryMD(d);
+if(ui.lastMd[d]!==md){await ghPut('diary/'+d+'.md',md,'Дневник '+d);ui.lastMd[d]=md;}
 await ghPut('state.json',JSON.stringify(S,null,1),'Прогресс '+d);
 S.sync[d]=Date.now();delete ui.syncErr[d];save();
 if(!quiet)toast('Запись ушла в дневник на GitHub');
 }catch(err){ui.syncErr[d]=err&&err.st?ghErr(err.st):'нет связи с GitHub';if(!quiet)toast('Не отправилось: '+ui.syncErr[d]);}
-ui.syncing=null;render();
+finally{ui.syncing=null;}
+render();
 }
+let syncT=0;
+function syncSoon(ms){if(!tok())return;clearTimeout(syncT);syncT=setTimeout(()=>{pushDiary(today(),true,true);},ms==null?4000:ms);}
 async function ghTest(){
 if(!tok()){ui.ghSt='Сначала вставь токен';render();return;}
 ui.ghSt='Проверяю…';render();
@@ -915,6 +1046,11 @@ let cr='';const C=[[-30,-34,7,'#bff7ff'],[24,-48,6,'#c9adff'],[-6,-62,5,'#bff7ff
 C.forEach((c,i)=>{cr+='<path d="M'+c[0]+' '+(c[1]-c[2]*1.6)+'l'+c[2]+' '+c[2]*1.6+'-'+c[2]+' '+c[2]*1.6+'-'+c[2]+'-'+c[2]*1.6+'z" fill="'+c[3]+'" opacity="'+(.75+(i%3)*.08)+'"/>';});
 return '<defs><radialGradient id="CG'+x+'"><stop offset="0" stop-color="#9ff3ff" stop-opacity=".9"/><stop offset="1" stop-color="#9ff3ff" stop-opacity="0"/></radialGradient></defs><g transform="translate(96 132)"><ellipse cx="0" cy="-14" rx="74" ry="56" fill="url(#CG'+x+')" opacity=".6"/>'+cr+'<path d="M-34 6V-42M34 6V-42" stroke="#5b4630" stroke-width="5" stroke-linecap="round"/><path d="M-48-38 0-62 48-38z" fill="#7a4f45"/><path d="M-48-38 0-62 48-38" fill="none" stroke="#5c3c36" stroke-width="3" stroke-linejoin="round"/><path d="M-30-26h60" stroke="#5b4630" stroke-width="4" stroke-linecap="round"/><path d="M0-26V-2" stroke="#e6d6ad" stroke-width="2"/><path d="M-8-4h16l-2 11h-12z" fill="#8a5a3a"/><path d="M-3-6 0-12 3-6 0-2z" fill="#bff7ff"/><rect x="-40" y="6" width="80" height="44" rx="4" fill="#5d6a72"/><path d="M-40 20h80M-40 35h80M-22 6v14M6 6v14M28 6v14M-32 20v15M-6 20v15M18 20v15M-16 35v15M12 35v15" stroke="#4a565d" stroke-width="2"/><ellipse cx="0" cy="6" rx="40" ry="10" fill="#3a474e"/><ellipse cx="0" cy="6" rx="32" ry="7" fill="#0c2a33"/><ellipse cx="0" cy="6" rx="24" ry="4.5" fill="#9ff3ff" opacity=".6"/></g>';
 }
+if(k==='assay'){
+let v='';const V=[[-54,'#9ff3ff'],[-40,'#c9adff'],[-26,'#63f0c9'],[-12,'#ffe2a6'],[12,'#9ff3ff'],[26,'#c9adff'],[40,'#63f0c9'],[54,'#ffe2a6']];
+V.forEach(p=>{v+='<g transform="translate('+p[0]+' 53)"><circle cx="0" cy="-3" r="9" fill="'+p[1]+'" opacity=".2"/><path d="M-2.2-13h4.4v5.5l3.6 7a2 2 0 0 1-1.8 2.9h-8a2 2 0 0 1-1.8-2.9l3.6-7z" fill="'+p[1]+'" opacity=".95"/><path d="M-3.2-13h6.4" stroke="#e8fdff" stroke-width="1.5" stroke-linecap="round"/></g>';});
+return '<g transform="translate(100 112)"><ellipse cx="0" cy="10" rx="84" ry="56" fill="url(#GL'+x+')" opacity=".4"/><path d="M-52-24 0-54 52-24z" fill="#7f8f99"/><path d="M-52-24 0-54 52-24" fill="none" stroke="#4a565d" stroke-width="3" stroke-linejoin="round"/><circle cx="0" cy="-36" r="5.5" fill="#ffcf66"/><rect x="-48" y="-24" width="96" height="7" fill="#5d6a72"/><rect x="-33" y="-17" width="66" height="50" fill="#1b2f36"/><rect x="-42" y="-17" width="10" height="50" fill="#9aa8b1"/><rect x="-16" y="-17" width="9" height="50" fill="#9aa8b1"/><rect x="7" y="-17" width="9" height="50" fill="#9aa8b1"/><rect x="32" y="-17" width="10" height="50" fill="#9aa8b1"/><rect x="-5" y="2" width="10" height="31" rx="5" fill="#ffd98a" opacity=".9"/><rect x="-54" y="33" width="108" height="7" rx="2" fill="#5d6a72"/><rect x="-66" y="54" width="132" height="6" rx="3" fill="#8a5a3a"/><path d="M-58 60v9M58 60v9" stroke="#7a4f2a" stroke-width="4" stroke-linecap="round"/>'+v+'</g>';
+}
 return '';
 }
 function scene(c,x){
@@ -955,6 +1091,11 @@ sun:'<circle cx="24" cy="26" r="9" fill="#ffcf66"/><g stroke="#ffcf66" stroke-wi
 scroll:'<path d="M12 8h22a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H14" fill="#f3e6c4" stroke="#c9ab6a" stroke-width="2"/><path d="M12 8a4 4 0 0 0-4 4v3h8v-3a4 4 0 0 0-4-4z" fill="#e6d3a3" stroke="#c9ab6a" stroke-width="2"/><path d="M14 40a4 4 0 0 1-4-4V15" fill="none" stroke="#c9ab6a" stroke-width="2"/><path d="M19 18h13M19 24h13M19 30h9" stroke="#b08a4a" stroke-width="2" stroke-linecap="round"/>',
 bulb:'<path d="M24 6a12 12 0 0 0-7 21.7c1.3 1 2 2.5 2 4.1V34h10v-2.2c0-1.6.7-3.1 2-4.1A12 12 0 0 0 24 6z" fill="#ffcf66" stroke="#c4922c" stroke-width="2"/><path d="M19 38h10M20 42h8" stroke="#8fa3b8" stroke-width="3" stroke-linecap="round"/><path d="M21 22l3 4 3-4" fill="none" stroke="#c4922c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
 spark:'<path d="M24 5l4 13 13 4-13 4-4 13-4-13-13-4 13-4z" fill="#63f0c9"/><circle cx="38" cy="10" r="2.5" fill="#ffcf66"/><circle cx="10" cy="38" r="2" fill="#c9adff"/>',
+lens:'<circle cx="20" cy="20" r="12.5" fill="#9ff3ff" fill-opacity=".3" stroke="#ffcf66" stroke-width="3.5"/><path d="M29.5 29.5l11 11" stroke="#c4922c" stroke-width="5.5" stroke-linecap="round"/><path d="M13 17.5q1.8-5.5 7.5-6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="24" cy="23" r="2" fill="#63f0c9"/>',
+abacus:'<rect x="6" y="8" width="36" height="32" rx="4" fill="#3d2b29" stroke="#c28650" stroke-width="2.6"/><path d="M9 17h30M9 24h30M9 31h30" stroke="#c9ab6a" stroke-width="1.6"/><circle cx="15" cy="17" r="3.2" fill="#ff7a62"/><circle cx="22" cy="17" r="3.2" fill="#ff7a62"/><circle cx="34" cy="17" r="3.2" fill="#ffcf66"/><circle cx="14" cy="24" r="3.2" fill="#63f0c9"/><circle cx="28" cy="24" r="3.2" fill="#63f0c9"/><circle cx="35" cy="24" r="3.2" fill="#63f0c9"/><circle cx="18" cy="31" r="3.2" fill="#c9adff"/><circle cx="25" cy="31" r="3.2" fill="#c9adff"/>',
+rune:'<path d="M14 43l-5-23 9-15h12l9 15-5 23z" fill="#5d6a72" stroke="#3a474e" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 12v24M24 18l7-5M24 26l7-5M24 26l-7 5" stroke="#63f0c9" stroke-width="2.8" stroke-linecap="round" fill="none"/>',
+fang:'<path d="M10 38c0-9 21-5 21-13S16 19 16 12c0-4 4-7 9-7" fill="none" stroke="#7fdc8f" stroke-width="5.5" stroke-linecap="round"/><ellipse cx="28" cy="6.5" rx="5.5" ry="4.2" fill="#7fdc8f"/><circle cx="29.5" cy="5.5" r="1.2" fill="#14353d"/><path d="M33 7.5l6 .5-5 2.5" fill="none" stroke="#ff7a62" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 42h26" stroke="#4fae62" stroke-width="3" stroke-linecap="round"/>',
+envelope:'<rect x="6" y="11" width="36" height="26" rx="3.5" fill="#f3e6c4" stroke="#c9ab6a" stroke-width="2"/><path d="M7.5 13.5L24 26.5 40.5 13.5" fill="none" stroke="#c9ab6a" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="29.5" r="5.5" fill="#d8434f"/><path d="M24 26.5l.9 2 2.2.2-1.7 1.4.5 2.1-1.9-1.1-1.9 1.1.5-2.1-1.7-1.4 2.2-.2z" fill="#ffd6d0"/>',
 wind:'<path d="M7 18h22a5 5 0 1 0-5-5" fill="none" stroke="#9fe8d6" stroke-width="3" stroke-linecap="round"/><path d="M7 26h30a5 5 0 1 1-5 5" fill="none" stroke="#c9adff" stroke-width="3" stroke-linecap="round"/><path d="M7 34h14" stroke="#9fe8d6" stroke-width="3" stroke-linecap="round"/>'
 };
 return '<svg viewBox="0 0 48 48" aria-hidden="true">'+(I[a]||I.wind)+'</svg>';
@@ -1055,7 +1196,7 @@ return '<div class="nowc"><span class="nk">День закрыт</span><b>Отд
 }
 function ringHTML(date){
 const l=dayLight(date),p=Math.max(1,dayPot(date)),f=Math.min(1,l/p),C=2*Math.PI*26,c=chOf(date);
-const qs=c?c.plan.filter(b=>b.type==='quest'):[],dn=qs.filter(q=>S.done[q.id]).length,sk=streak(),rg=regime();
+const qs=c?c.plan.filter(b=>b.type==='quest'&&!b.opt):[],dn=qs.filter(q=>S.done[q.id]).length,sk=streak(),rg=regime();
 return '<div class="ringc"><div class="rg"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="RG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#63f0c9"/><stop offset="1" stop-color="#ffcf66"/></linearGradient></defs><circle cx="32" cy="32" r="26" fill="none" stroke="#1c4550" stroke-width="7"/><circle class="pc" cx="32" cy="32" r="26" fill="none" stroke="url(#RG)" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-f)).toFixed(1)+'" transform="rotate(-90 32 32)"/></svg><b>'+Math.round(f*100)+'%</b></div><div class="rt"><span class="nk">Свет дня</span><b>'+l+' <small>из '+p+'</small></b><div class="pills">'+(qs.length?'<span>квесты '+dn+'/'+qs.length+'</span>':'')+'<span>🌙 режим '+rg+'</span><span>🔥 '+sk+' '+pl(sk,['день','дня','дней'])+'</span></div></div></div>';
 }
 function rowHTML(b,date,st,nm,r){
@@ -1076,7 +1217,7 @@ if(d.mv)bg.push('<span class="bg">сдвинут +'+d.mv+'</span>');
 const ov=overlap(b,date);if(ov&&!done)bg.push('<span class="bg warn">⚠ залезает на «'+esc(ov.t)+'» на '+ov.m+' мин</span>');
 if(cur&&!done&&r!==b.id)bg.push('<span class="bg gold">сейчас · ещё '+durTxt(d.e-nm)+'</span>');
 const bgs=bg.filter(Boolean);
-inner='<button type="button" class="bd" data-q="'+b.id+'"><span class="ic">'+icon(b.art)+'</span><span class="tx"><span class="k">'+KIND[b.kind]+' · '+b.dur+'</span><b>'+esc(b.t)+'</b><span class="tk">'+esc(b.task)+'</span>'+(bgs.length?'<span class="bgs">'+bgs.join('')+'</span>':'')+'</span>'+(done?okIcon:'<span class="rw">+'+b.xp+'</span>')+prog+'</button>';
+inner='<button type="button" class="bd" data-q="'+b.id+'"><span class="ic">'+icon(b.art)+'</span><span class="tx"><span class="k">'+KIND[b.kind]+(b.opt?' · по желанию':'')+' · '+b.dur+'</span><b>'+esc(b.t)+'</b><span class="tk">'+esc(b.task)+'</span>'+(bgs.length?'<span class="bgs">'+bgs.join('')+'</span>':'')+'</span>'+(done?okIcon:'<span class="rw">+'+b.xp+'</span>')+prog+'</button>';
 }else if(b.type==='own'){
 const u=b.u,aw=S.awards[u.id],bg=[tbg(u.id)];
 if(done&&S.fact[u.id])bg.push('<span class="bg">факт '+durTxt(S.fact[u.id])+'</span>');
@@ -1126,7 +1267,8 @@ let h='<div class="sec card diary" id="diaryCard"><span class="k">Вечерня
 if(!ed){h+='<p><b>Что сделал:</b> '+esc(e.did)+'</p>'+(String(e.block||'').trim()?'<p><b>Что помешало:</b> '+esc(e.block)+'</p>':'')+'<p><b>Самочувствие:</b> '+(e.mood?e.mood+' из 5':'не указано')+'</p>'+diaryStatus(t)+'<div class="row"><button type="button" class="sec2" data-a="dedit">Изменить запись</button></div>';}
 else{
 const dd=ui.dr.dd??(e?e.did:''),db=ui.dr.db??(e?e.block||'':''),md=ui.mood??(e?e.mood:0),pf=pfSum(t);
-h+='<p>Пара строк о дне. Их прочитает Claude, чтобы точнее подбирать квесты и свет.</p>';
+h+='<p>Итог дня в паре строк. Его прочитает Claude, чтобы точнее подбирать квесты и свет.</p>';
+{const L=logOf(t);if(L.length)h+='<details class="plot dlog"'+(ui.dlogOpen?' open':'')+' style="margin:10px 0 0"><summary>Записи за день · '+L.length+'</summary><ul class="logl">'+L.map(z=>'<li><time>'+hmTs(z.t)+'</time><span>'+esc(z.x)+'</span><i></i></li>').join('')+'</ul></details>';}
 if(pf.plan)h+='<p class="pfs">План на день: '+durTxt(pf.plan)+'. Факт отмечен у '+pf.n+' '+pl(pf.n,['дела','дел','дел'])+(pf.n?': '+durTxt(pf.fact):'')+'. Не отмечено — открой квест и выбери, сколько он занял: план и факт уйдут в дневник сами.</p>';
 h+='<label class="fld" for="dDid">Что сделал сегодня</label><textarea id="dDid" rows="3" maxlength="2000" placeholder="Например: запустил FastQC, подготовил урок, сварил суп">'+esc(dd)+'</textarea><label class="fld" for="dBlock">Что помешало</label><textarea id="dBlock" rows="2" maxlength="1000" style="min-height:66px" placeholder="Если ничего — оставь пустым">'+esc(db)+'</textarea><span class="fld">Самочувствие</span><div class="chips">'+[1,2,3,4,5].map(n=>'<button type="button" class="chip" data-mood="'+n+'" aria-pressed="'+(md===n)+'">'+n+'</button>').join('')+'</div><span class="moodl">1 — совсем без сил, 5 — отлично</span><div class="acts"><button type="button" class="big" data-a="diary">Записать в дневник</button></div>';}
 h+='</div>';
@@ -1153,6 +1295,7 @@ h+=chhHTML(date,'Новая глава','Пишется…');
 h+='<div class="card meta" style="margin-top:12px"><span class="k">Пока глава пишется</span><p>Напиши Claude планы на этот день — он соберёт главу с расписанием и квестами. А пока можно добавить свои задачи, сделать вечернюю запись и открыть сундук.</p></div>';
 }
 h+=nowHTML(date);
+h+=logRowHTML(date);
 h+=ringHTML(date);
 h+=oracleHTML(date);
 h+=honestHTML(date);
@@ -1166,7 +1309,7 @@ if(mainDone(c)&&date<=t)h+='<div class="sec card endc"><span class="k">Сцен�
 else h+='<div class="sec card endc wait"><span class="k">Сцена дня</span><p>Откроется, когда пройдёшь '+(c.plan.some(q=>q.type==='quest'&&q.kind==='main')?'главный квест':'хотя бы один квест')+'.</p></div>';
 }
 if(date===t)h+=diaryHTML(t);
-h+='<p class="ver">Путь мага 3 · главы пишутся по одной</p>';
+h+='<p class="ver">Путь мага 3 · главы пишутся по одной · сборка 3 декабря</p>';
 $('#v-today').innerHTML=h;
 }
 
@@ -1199,7 +1342,7 @@ h+='<div class="sec"><div class="sech"><h2>Дневник</h2><span>'+dk.length+
 const lk=Object.keys(S.letters).sort().reverse();
 if(lk.length)h+='<div class="sec"><div class="sech"><h2>Письма Гильдии</h2><span>'+lk.length+'</span></div><div class="card">'+lk.map(d=>'<div class="spl"><small>'+dlong(d)+(S.bonus[d]?' · +'+S.bonus[d]+' света':'')+'</small><p>'+esc(S.letters[d].text).replace(/\n/g,'<br>')+'</p></div>').join('')+'</div></div>';
 h+='<div class="sec"><div class="sech"><h2>Ранги</h2></div><ol class="ranks">'+RANKS.map((r,k)=>'<li class="'+(x>=r[0]?'on':'')+(k===ri?' cur':'')+'"><span>'+r[1]+'</span><b>'+r[0]+' света</b></li>').join('')+'</ol></div>';
-h+='<div class="sec"><div class="sech"><h2>Порталы</h2></div><div class="card"><p style="margin-top:0;color:var(--soft)">Ссылки на твои чаты с Claude: кнопка в квесте откроет нужный чат одним нажатием. Открой чат на claude.ai в Chrome и скопируй адрес из строки браузера — он начинается с https://claude.ai/</p>'+['proj','eng','dm'].map(k=>'<label class="fld" for="lk-'+k+'">'+LINKS[k].n+'</label><input type="url" id="lk-'+k+'" data-lk="'+k+'" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://claude.ai/chat/…" value="'+esc(S.links[k]||'')+'">').join('')+'</div></div>';
+h+='<div class="sec"><div class="sech"><h2>Порталы</h2></div><div class="card"><p style="margin-top:0;color:var(--soft)">Ссылки на твои чаты с Claude: кнопка в квесте откроет нужный чат одним нажатием. Открой чат на claude.ai в Chrome и скопируй адрес из строки браузера — он начинается с https://claude.ai/</p>'+['proj','course','dm','py','eng'].map(k=>'<label class="fld" for="lk-'+k+'">'+LINKS[k].n+'</label><input type="url" id="lk-'+k+'" data-lk="'+k+'" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://claude.ai/chat/…" value="'+esc(S.links[k]||'')+'">').join('')+'</div></div>';
 h+='<div class="sec"><div class="sech"><h2>Настройки</h2></div><div class="card"><label class="fld" for="heroIn" style="margin-top:0">Твоё имя</label><input type="text" id="heroIn" maxlength="24" value="'+esc(S.hero)+'"><label class="fld" for="nmIn">Имя спутника</label><input type="text" id="nmIn" maxlength="24" value="'+esc(S.spirit)+'"><label class="setr" style="margin-top:10px"><input type="checkbox" data-a="sound"'+(S.sound?' checked':'')+'><span>Звук наград</span></label><label class="setr"><input type="checkbox" data-a="vibe"'+(S.vibe?' checked':'')+'><span>Вибрация</span></label></div>';
 h+='<div class="card" style="margin-top:10px"><span class="k" style="color:var(--mute)">Дневник на GitHub</span><p style="color:var(--soft)">Записи уходят в закрытый репозиторий '+GH.owner+'/'+GH.repo+'. Токен хранится только в этом телефоне.</p><label class="fld" for="ghIn">Токен GitHub</label><input type="password" id="ghIn" autocomplete="off" spellcheck="false" placeholder="'+(tok()?'Токен сохранён':'github_pat_…')+'"><div class="row"><button type="button" class="sec2" data-a="ghsave">'+(tok()?'Проверить связь':'Сохранить и проверить')+'</button>'+(tok()?'<button type="button" class="sec2" data-a="ghforget">Убрать токен</button>':'')+'</div><p class="dst'+(/✓/.test(ui.ghSt)?' ok':/^Не вышло/.test(ui.ghSt)?' bad':'')+'">'+esc(ui.ghSt||(tok()?'Токен сохранён':'Токен ещё не добавлен'))+'</p></div>';
 h+='<div class="card" style="margin-top:10px"><span class="k" style="color:var(--mute)">Сохранение</span><p style="color:var(--soft)">Прогресс хранится в этом браузере. Копия пригодится для переноса или чтобы показать Claude.</p><div class="row"><button type="button" class="sec2" data-a="copy">Скопировать прогресс</button></div><label class="fld" for="impIn">Вставить копию</label><textarea id="impIn" placeholder="Сюда вставляется скопированный текст"></textarea><div class="row"><button type="button" class="sec2" data-a="imp">Восстановить</button><button type="button" class="sec2" data-a="reset" style="border-color:var(--coral);color:var(--coral)">'+(ui.resetArm?'Точно? Нажми ещё раз':'Начать заново')+'</button></div>'+(canSave?'':'<p style="color:var(--coral)">Браузер не даёт сохранять: прогресс пропадёт после закрытия.</p>')+'</div></div>';
@@ -1235,8 +1378,9 @@ return '<div class="tbox">'+(r?'<span class="nk">Идёт · '+esc(label)+'</spa
 }
 function questSheet(q,date,st){
 const d=disp(q,date),done=S.done[q.id],ck=Array.isArray(S.checks[q.id])?S.checks[q.id]:[];
-let h='<div class="shh"><span class="ic">'+icon(q.art)+'</span><div><span class="k">'+KIND[q.kind]+' · '+(q.any?esc(q.lab):hm(d.f)+'–'+hm(d.e))+' · '+q.dur+'</span><h3>'+esc(q.t)+'</h3></div><button type="button" class="x" data-a="close" aria-label="Закрыть">×</button></div>';
+let h='<div class="shh"><span class="ic">'+icon(q.art)+'</span><div><span class="k">'+KIND[q.kind]+(q.opt?' · по желанию':'')+' · '+(q.any?esc(q.lab):hm(d.f)+'–'+hm(d.e))+' · '+q.dur+'</span><h3>'+esc(q.t)+'</h3></div><button type="button" class="x" data-a="close" aria-label="Закрыть">×</button></div>';
 h+='<p class="task">'+esc(q.task)+'</p><p class="flav">'+sp(q.fl)+'</p>'+portalsHTML(q.portals);
+if(q.ask){const L=LINKS[q.askTo];h+='<div class="askb"><p class="h4">Запрос для чата</p><p>Готовое первое сообщение'+(L?' · '+esc(L.n.charAt(0).toLowerCase()+L.n.slice(1)):'')+'. Скопируй, открой чат и вставь.</p><div class="row"><button type="button" class="sec2 go" data-a="askcopy">Скопировать запрос</button></div><details class="askd"><summary>Показать текст</summary><div class="askt">'+esc(q.ask)+'</div></details></div>';}
 h+='<p class="h4">Что сделать</p><ul class="steps">'+q.steps.map((s,k)=>'<li><button type="button" class="step" data-step="'+k+'" aria-pressed="'+(!!ck[k])+'"'+(st==='future'?' disabled':'')+'><span class="bx">'+check+'</span><span>'+esc(s)+'</span></button></li>').join('')+'</ul>';
 if(q.notes)h+='<label class="fld" for="ntIn">Заметки</label><textarea id="ntIn" placeholder="'+esc(q.notes)+'"'+(st==='future'?' disabled':'')+'>'+esc(S.notes[q.id]||'')+'</textarea>';
 if(q.push){const rec=pushRecord();h+='<label class="fld" for="puIn">Сколько раз отжался?'+(rec?' <span>рекорд: '+rec+'</span>':'')+'</label><input type="number" id="puIn" inputmode="numeric" min="1" max="999" placeholder="число" value="'+(S.push[date]||'')+'"'+(done||st==='future'?' disabled':'')+'>';}
@@ -1330,7 +1474,7 @@ if(q.push){const v=Math.round(+(($('#puIn')||{}).value||0));if(v>0&&v<10000)S.pu
 pauseQ(id);
 const before=xpAll(),was=chDone(q.ch);
 S.done[id]=Date.now();
-let cid=null;if(!S.cardFor[id]){cid=giveCard(questSets(q),'quest','q:'+id);if(cid)S.cardFor[id]=cid;}
+let cid=null;if(!S.cardFor[id]){cid=giveCard(questSets(q),q.sets?'prio':'quest','q:'+id);if(cid)S.cardFor[id]=cid;}
 const ms=elMs(id);if(ms>=60000&&S.fact[id]==null)S.fact[id]=Math.max(1,Math.round(ms/60000));
 let rec=false;
 if(q.push&&S.push[q.ch.date]){const d=q.ch.date,v=S.push[d],prev=Math.max(0,...Object.keys(S.push).filter(k=>k!==d).map(k=>+S.push[k]||0));if(v>prev){S.pushRec[d]=true;rec=true;}else delete S.pushRec[d];}
@@ -1356,7 +1500,7 @@ if(v&&!f.own)S.spells[f.id]=v.slice(0,200);
 readFact(f.id);
 save();ui.flow=null;
 if(read&&f.card)ui.mq.unshift({html:cardHTML(f.card,true)});
-nextModal();render();
+nextModal();render();syncSoon();
 if(f.own)return;
 const ns=newSets();save();
 gainCheck(f.before);
@@ -1382,6 +1526,7 @@ chime('up');buzz([30,50,30,50,80]);render();
 pushModal(chestHTML(S.chest[t],cid),el=>{sparkle(el);setTimeout(()=>sparkle(el),260);});
 gainCheck(before);
 ns.forEach(st=>pushModal(setHTML(st),sparkle));
+syncSoon();
 }
 function readTime(v){const m=/^(\d{1,2}):(\d{2})$/.exec(String(v||''));if(!m)return null;let x=+m[1]*60+ +m[2];if(+m[1]<DAY0)x+=1440;return x;}
 function saveOwn(){
@@ -1394,7 +1539,7 @@ const date=ui.uDay?add(today(),1):today();
 const u={id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),date,t:t.slice(0,80),f,e,done:0,c:Date.now()};
 S.custom.push(u);save();nextModal();
 if(ui.uDay)ui.day=date;
-render();buzz(20);toast(ui.uDay?'Добавлено на завтра · ждёт оценки Гильдии':'Добавлено · ждёт оценки Гильдии');
+render();buzz(20);toast(ui.uDay?'Добавлено на завтра · ждёт оценки Гильдии':'Добавлено · ждёт оценки Гильдии');syncSoon();
 }
 
 /* ---------- events ---------- */
@@ -1411,7 +1556,7 @@ const ob=T.closest('[data-o]');if(ob&&!ob.disabled){
 const c=chOf(ui.day||today()),k=+ob.dataset.o;if(!c||S.riddles[c.id]||c.date>today())return;
 const before=xpAll(),ok=k===c.riddle.a;S.riddles[c.id]={pick:k,ok,t:Date.now()};save();
 if(ok){chime();buzz(25);toast('Верно! +10 света');}else{buzz([60]);toast('Мимо. Объяснение под вопросом');}
-render();gainCheck(before);return;}
+render();gainCheck(before);syncSoon();return;}
 const sb=T.closest('[data-step]');if(sb&&!sb.disabled){const id=ui.sheet,k=+sb.dataset.step;const arr=Array.isArray(S.checks[id])?S.checks[id].slice():[];arr[k]=!arr[k];S.checks[id]=arr;save();buzz(10);sb.setAttribute('aria-pressed',String(!!arr[k]));return;}
 const fm=T.closest('[data-fm]');if(fm){const box=fm.parentElement;box.querySelectorAll('[data-fm]').forEach(x=>x.setAttribute('aria-pressed',String(x===fm)));const i=$('#fIn');if(i)i.value=fm.dataset.fm;buzz(10);return;}
 const ud=T.closest('[data-ud]');if(ud){ui.uDay=+ud.dataset.ud;ud.parentElement.querySelectorAll('[data-ud]').forEach(x=>x.setAttribute('aria-pressed',String(x===ud)));return;}
@@ -1423,28 +1568,32 @@ if(k==='prev'||k==='next'){const L=dayList(),i=L.indexOf(ui.day||t),j=i+(k==='pr
 else if(k==='close')closeSheet();
 else if(k==='done'){if(QBY[ui.sheet])complete(ui.sheet);else ownDone(ui.sheet);}
 else if(k==='fin'){const id=a.dataset.id;if(QBY[id]){const q=QBY[id];if(q.push||q.notes){openSheet(id);return;}complete(id);}else ownDone(id);}
-else if(k==='undo'){const id=ui.sheet;delete S.done[id];delete S.spells[id];save();render();toast('Отметка снята');}
-else if(k==='uundo'){const u=S.custom.find(z=>z.id===a.dataset.id);if(u){u.done=0;save();render();toast('Отметка снята');}}
-else if(k==='start'){const id=a.dataset.id,b=blockAny(id);if(b&&b.notime){openSheet(id);return;}startQ(id);render();}
+else if(k==='undo'){const id=ui.sheet;delete S.done[id];delete S.spells[id];save();render();toast('Отметка снята');syncSoon();}
+else if(k==='uundo'){const u=S.custom.find(z=>z.id===a.dataset.id);if(u){u.done=0;save();render();toast('Отметка снята');syncSoon();}}
+else if(k==='start'){const id=a.dataset.id,b=blockAny(id);if(b&&b.notime){openSheet(id);return;}startQ(id);render();syncSoon(6000);}
 else if(k==='open'){openSheet(a.dataset.id);}
-else if(k==='pause'){pauseQ(a.dataset.id);render();toast('Пауза. Продолжишь — время доплюсуется');}
-else if(k==='late')lateShift();
-else if(k==='unmove'){delete S.moves[t];save();render();toast('Вернул исходное время');}
-else if(k==='wake'){if(S.wake[t])return;const before=xpAll();S.wake[t]=Date.now();save();chime();buzz([20,40,20]);render();toast(wakeOk(t)?'Встал вовремя! +5 света':'Утро засчитано. Завтра цель та же');gainCheck(before);}
-else if(k==='sleep'){if(S.sleep[t])return;const before=xpAll();S.sleep[t]=Date.now();save();buzz(20);render();toast(sleepOk(t)?'Вовремя! +5 света. Спокойной ночи':'Спокойной ночи. Завтра чуть раньше');gainCheck(before);if(S.diary[t])pushDiary(t,true);}
+else if(k==='pause'){pauseQ(a.dataset.id);render();toast('Пауза. Продолжишь — время доплюсуется');syncSoon(6000);}
+else if(k==='late'){lateShift();syncSoon();}
+else if(k==='unmove'){delete S.moves[t];save();render();toast('Вернул исходное время');syncSoon();}
+else if(k==='wake'){if(S.wake[t])return;const before=xpAll();S.wake[t]=Date.now();save();chime();buzz([20,40,20]);render();toast(wakeOk(t)?'Встал вовремя! +5 света':'Утро засчитано. Завтра цель та же');gainCheck(before);syncSoon();}
+else if(k==='sleep'){if(S.sleep[t])return;const before=xpAll();S.sleep[t]=Date.now();save();buzz(20);render();toast(sleepOk(t)?'Вовремя! +5 света. Спокойной ночи':'Спокойной ночи. Завтра чуть раньше');gainCheck(before);pushDiary(t,true,true);}
 else if(k==='aedit'){pushModal(aEditHTML(a.dataset.k));}
-else if(k==='asave'){const v=(($('#aIn')||{}).value||''),m=/^(\d{1,2}):(\d{2})$/.exec(v);if(!m){toast('Выбери время');return;}let mins=+m[1]*60+ +m[2];if(a.dataset.k==='sleep'&&+m[1]<12)mins+=1440;const before=xpAll(),ts=parse(t).getTime()+mins*60000;if(a.dataset.k==='wake')S.wake[t]=ts;else S.sleep[t]=ts;save();nextModal();render();gainCheck(before);}
-else if(k==='dl'){const id=a.dataset.id;if(S.dl[id])delete S.dl[id];else S.dl[id]=Date.now();save();render();buzz(15);}
+else if(k==='asave'){const v=(($('#aIn')||{}).value||''),m=/^(\d{1,2}):(\d{2})$/.exec(v);if(!m){toast('Выбери время');return;}let mins=+m[1]*60+ +m[2];if(a.dataset.k==='sleep'&&+m[1]<12)mins+=1440;const before=xpAll(),ts=parse(t).getTime()+mins*60000;if(a.dataset.k==='wake')S.wake[t]=ts;else S.sleep[t]=ts;save();nextModal();render();gainCheck(before);syncSoon();}
+else if(k==='dl'){const id=a.dataset.id;if(S.dl[id])delete S.dl[id];else S.dl[id]=Date.now();save();render();buzz(15);syncSoon();}
 else if(k==='godiary'){if(ui.day!==t){ui.day=t;render();}const el=$('#diaryCard');if(el){el.scrollIntoView({behavior:calm()?'auto':'smooth',block:'start'});const i=$('#dDid');if(i)setTimeout(()=>i.focus({preventScroll:true}),400);}}
-else if(k==='ep'){if(!S.diary[t]||S.ep[t])return;S.ep[t]=Date.now();save();chime();buzz([20,40,20]);render();toast('Приятного просмотра! Потом — «Ложусь»');}
+else if(k==='ep'){if(!S.diary[t]||S.ep[t])return;S.ep[t]=Date.now();save();chime();buzz([20,40,20]);render();toast('Приятного просмотра! Потом — «Ложусь»');syncSoon();}
 else if(k==='chest')openChest();
 else if(k==='uadd'){ui.uEdit=null;ui.uDay=(ui.day&&ui.day>t)?1:0;pushModal(ownFormHTML(null));}
 else if(k==='uedit'){const u=S.custom.find(z=>z.id===a.dataset.id);if(!u)return;ui.uEdit=u.id;closeSheet();pushModal(ownFormHTML(u));}
 else if(k==='usave')saveOwn();
-else if(k==='udel'){const id=a.dataset.id;if(ui.delArm!==id){ui.delArm=id;renderSheet(true);return;}S.custom=S.custom.filter(z=>z.id!==id);delete S.tm[id];delete S.fact[id];ui.delArm=null;save();closeSheet();render();toast('Задача удалена');}
+else if(k==='udel'){const id=a.dataset.id;if(ui.delArm!==id){ui.delArm=id;renderSheet(true);return;}S.custom=S.custom.filter(z=>z.id!==id);delete S.tm[id];delete S.fact[id];ui.delArm=null;save();closeSheet();render();toast('Задача удалена');syncSoon();}
 else if(k==='link'){pushModal(linkHTML(a.dataset.k));}
 else if(k==='lsave'){const v=(($('#lkIn')||{}).value||'').trim();if(v&&!/^https:\/\/\S+$/.test(v)){toast('Ссылка должна начинаться с https://');return;}if(v)S.links[a.dataset.k]=v.slice(0,500);else delete S.links[a.dataset.k];save();nextModal();render();toast(v?'Портал готов':'Ссылка убрана');}
-else if(k==='fsave'){readFact(a.dataset.id);save();render();toast('Время сохранено');}
+else if(k==='fsave'){readFact(a.dataset.id);save();render();toast('Время сохранено');syncSoon();}
+else if(k==='askcopy')askCopy(ui.sheet);
+else if(k==='logopen'){ui.logArm=null;pushModal(logHTML(),()=>{const i=$('#lgIn');if(i)setTimeout(()=>{try{i.focus();}catch(e){}},200);});}
+else if(k==='logsave')logSave();
+else if(k==='logdel'){const i=+a.dataset.i,t2=today(),L=logOf(t2);if(!(i>=0&&i<L.length))return;const keep=(($('#lgIn')||{}).value||'');if(ui.logArm!==i){ui.logArm=i;}else{L.splice(i,1);if(!L.length)delete S.log[t2];ui.logArm=null;save();render();syncSoon(1500);}const box=$('#modal .in');if(box){box.innerHTML=logHTML();const n=$('#lgIn');if(n)n.value=keep;}}
 else if(k==='intro'){
 if(ui.introStep<2){ui.introStep++;$('#modal .in').innerHTML=introHTML();return;}
 const nm=(($('#inName')||{}).value||'').trim();if(nm)S.spirit=nm.slice(0,24);
@@ -1463,7 +1612,7 @@ else if(k==='diary'){const did=(($('#dDid')||{}).value||'').trim(),blk=(($('#dBl
 else if(k==='dedit'){ui.dEdit=true;render();}
 else if(k==='dretry'){pushDiary(a.dataset.d);}
 else if(k==='letread'){const L=S.letters[t];if(L){L.read=1;save();render();}}
-else if(k==='letter'){const L=S.letters[t];if(!L||S.bonus[t])return;const before=xpAll();S.bonus[t]=L.bonus;save();chime('up');buzz([20,40,20]);render();toast('+'+L.bonus+' света от Гильдии');gainCheck(before);if(S.diary[t])pushDiary(t,true);}
+else if(k==='letter'){const L=S.letters[t];if(!L||S.bonus[t])return;const before=xpAll();S.bonus[t]=L.bonus;save();chime('up');buzz([20,40,20]);render();toast('+'+L.bonus+' света от Гильдии');gainCheck(before);syncSoon(1500);}
 else if(k==='ghsave'){const v=(($('#ghIn')||{}).value||'').trim();if(v){try{localStorage.setItem(TKEY,v);}catch(err){toast('Браузер не даёт сохранить токен');return;}}ghTest();}
 else if(k==='ghforget'){try{localStorage.removeItem(TKEY);}catch(err){}ui.ghSt='Токен убран';render();}
 else if(k==='mclose'){nextModal();}
@@ -1477,14 +1626,15 @@ const el=e.target;
 if(el.matches('input[type=checkbox][data-a]')){const k=el.dataset.a;if(k==='sound'){S.sound=el.checked;save();if(S.sound)chime();}else if(k==='vibe'){S.vibe=el.checked;save();buzz(20);}}
 else if(el.id==='heroIn'){const v=el.value.trim();if(v){S.hero=v.slice(0,24);save();render();toast('Буду звать тебя '+S.hero);}}
 else if(el.id==='nmIn'){const v=el.value.trim();if(v){S.spirit=v.slice(0,24);save();render();toast('Теперь спутника зовут '+S.spirit);}}
-else if(el.id==='ntIn'&&ui.sheet){S.notes[ui.sheet]=el.value.slice(0,2000);save();}
+else if(el.id==='ntIn'&&ui.sheet){S.notes[ui.sheet]=el.value.slice(0,2000);save();syncSoon(3000);}
 else if(el.dataset&&el.dataset.lk){const k=el.dataset.lk,v=el.value.trim();if(v&&!/^https:\/\/\S+$/.test(v)){toast('Ссылка должна начинаться с https://');return;}if(v)S.links[k]=v.slice(0,500);else delete S.links[k];save();toast(v?'Портал «'+LINKS[k].n+'» готов':'Ссылка убрана');}
 });
 document.addEventListener('input',e=>{const el=e.target;if(el.id==='ntIn'&&ui.sheet){S.notes[ui.sheet]=el.value.slice(0,2000);save();}else if(el.id==='dDid')ui.dr.dd=el.value;else if(el.id==='dBlock')ui.dr.db=el.value;else if(el.id==='fIn'){const box=el.previousElementSibling;if(box)box.querySelectorAll('[data-fm]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.fm===String(el.value).trim())));}});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet();});
-document.addEventListener('toggle',e=>{const el=e.target;if(!el||!el.matches)return;if(el.matches('details.ltr'))ui.letOpen=el.open;else if(el.matches('details.plot'))ui.plotOpen=el.open;},true);
+document.addEventListener('toggle',e=>{const el=e.target;if(!el||!el.matches)return;if(el.matches('details.ltr'))ui.letOpen=el.open;else if(el.matches('details.dlog'))ui.dlogOpen=el.open;else if(el.matches('details.plot'))ui.plotOpen=el.open;},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#modal').hidden&&!ui.flow&&S.intro)nextModal();else if(ui.sheet)closeSheet();}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();fetchLetter();fetchAwards();}});
+addEventListener('online',()=>{if(ui.syncErr[today()])syncSoon(1500);});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['today','path','lib','bag'].includes(h)&&h!==ui.tab){ui.tab=h;render();}});
 let tickN=0;
 setInterval(()=>{
