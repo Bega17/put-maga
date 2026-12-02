@@ -1138,7 +1138,10 @@ if(!ui.day||!L.includes(ui.day))ui.day=t;
 const date=ui.day,c=chOf(date);
 let h='';
 const LT=S.letters[t];
-if(LT&&date===t)h+='<div class="card letter" style="margin-bottom:14px"><span class="k">'+esc(LT.title)+' · '+dshort(t)+'</span><p>'+esc(LT.text).replace(/\n/g,'<br>')+'</p>'+(LT.bonus?(S.bonus[t]?'<p class="dst ok">Получено: +'+LT.bonus+' света</p>':'<div class="acts"><button type="button" class="big" data-a="letter">Забрать +'+LT.bonus+' света</button></div>'):'')+'</div>';
+if(LT&&date===t){
+if((LT.bonus&&S.bonus[t])||LT.read)h+='<details class="plot ltr"'+(ui.letOpen?' open':'')+' style="margin:0 0 14px"><summary>'+esc(LT.title)+(LT.bonus?' · получено +'+LT.bonus:' · прочитано')+'</summary><p class="story">'+esc(LT.text).replace(/\n/g,'<br>')+'</p></details>';
+else h+='<div class="card letter" style="margin-bottom:14px"><span class="k">'+esc(LT.title)+' · '+dshort(t)+'</span><p>'+esc(LT.text).replace(/\n/g,'<br>')+'</p><div class="acts">'+(LT.bonus?'<button type="button" class="big" data-a="letter">Забрать +'+LT.bonus+' света</button>':'<button type="button" class="sec2" data-a="letread">Прочитал</button>')+'</div></div>';
+}
 if(c){
 h+='<div class="hero"><div class="scene">'+scene(c,'h')+'</div><div class="buddy">'+buddySVG(chDone(c))+'</div></div><div class="bubble">'+esc(sayLine(date,c))+'</div>';
 h+=chhHTML(date,c.num,c.title);
@@ -1458,6 +1461,7 @@ else if(k==='daycard'){if(S.dayCard[t]&&CARD[S.dayCard[t]]){pushModal(cardHTML(S
 else if(k==='diary'){const did=(($('#dDid')||{}).value||'').trim(),blk=(($('#dBlock')||{}).value||'').trim();if(!did){toast('Напиши хотя бы пару слов о дне');const i=$('#dDid');if(i)i.focus();return;}const before=xpAll(),first=!S.diary[t],prev=S.diary[t]||{};S.diary[t]={did:did.slice(0,2000),block:blk.slice(0,1000),mood:ui.mood??prev.mood??0,t:Date.now(),ch:(chOf(t)||{}).id||null};ui.dEdit=false;ui.mood=null;delete ui.dr.dd;delete ui.dr.db;save();a.blur();render();if(first){chime();buzz([20,40,20]);toast('Запись сохранена · +10 света. Сундук и серия открыты!');}else toast('Запись обновлена');gainCheck(before);pushDiary(t,true);}
 else if(k==='dedit'){ui.dEdit=true;render();}
 else if(k==='dretry'){pushDiary(a.dataset.d);}
+else if(k==='letread'){const L=S.letters[t];if(L){L.read=1;save();render();}}
 else if(k==='letter'){const L=S.letters[t];if(!L||S.bonus[t])return;const before=xpAll();S.bonus[t]=L.bonus;save();chime('up');buzz([20,40,20]);render();toast('+'+L.bonus+' света от Гильдии');gainCheck(before);if(S.diary[t])pushDiary(t,true);}
 else if(k==='ghsave'){const v=(($('#ghIn')||{}).value||'').trim();if(v){try{localStorage.setItem(TKEY,v);}catch(err){toast('Браузер не даёт сохранить токен');return;}}ghTest();}
 else if(k==='ghforget'){try{localStorage.removeItem(TKEY);}catch(err){}ui.ghSt='Токен убран';render();}
@@ -1477,7 +1481,7 @@ else if(el.dataset&&el.dataset.lk){const k=el.dataset.lk,v=el.value.trim();if(v&
 });
 document.addEventListener('input',e=>{const el=e.target;if(el.id==='ntIn'&&ui.sheet){S.notes[ui.sheet]=el.value.slice(0,2000);save();}else if(el.id==='dDid')ui.dr.dd=el.value;else if(el.id==='dBlock')ui.dr.db=el.value;else if(el.id==='fIn'){const box=el.previousElementSibling;if(box)box.querySelectorAll('[data-fm]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.fm===String(el.value).trim())));}});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet();});
-document.addEventListener('toggle',e=>{const el=e.target;if(el&&el.matches&&el.matches('details.plot'))ui.plotOpen=el.open;},true);
+document.addEventListener('toggle',e=>{const el=e.target;if(!el||!el.matches)return;if(el.matches('details.ltr'))ui.letOpen=el.open;else if(el.matches('details.plot'))ui.plotOpen=el.open;},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#modal').hidden&&!ui.flow&&S.intro)nextModal();else if(ui.sheet)closeSheet();}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();fetchLetter();fetchAwards();}});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['today','path','lib','bag'].includes(h)&&h!==ui.tab){ui.tab=h;render();}});
