@@ -357,6 +357,7 @@ input::placeholder,textarea::placeholder{color:#7f9e97}
 .tdr.hot small{color:var(--coral)}
 .tdr em{font-style:normal;font-weight:900;color:var(--mute)}
 .tdm{margin-top:8px!important;font-size:13px;color:var(--mute)}
+a.sec2{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .orc{background:linear-gradient(160deg,color-mix(in srgb,var(--lilac) 14%,var(--s1)),var(--s1));border-color:color-mix(in srgb,var(--lilac) 55%,var(--line))}
 .orc .k{color:var(--lilac)}
 .orc .pred{margin-top:10px!important;padding:12px 14px;border-radius:14px;background:rgba(201,173,255,.12);font-style:italic;color:var(--ink)}
@@ -689,7 +690,7 @@ const sp=t=>esc(t).replace(/\{s\}/g,'<b>'+esc(S.spirit)+'</b>');
 const hmTs=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
 
 /* ---------- state ---------- */
-function def(){return {v:3,hero:'Бега',spirit:'Искра',intro:false,done:{},checks:{},notes:{},spells:{},riddles:{},honest:{},diary:{},bonus:{},letters:{},sync:{},sound:false,vibe:true,tm:{},fact:{},punct:{},moves:{},wake:{},sleep:{},push:{},pushRec:{},custom:[],awards:{},seenAw:{},ep:{},chest:{},links:{},dl:{},seenCh:{},cards:{},cardFor:{},dayCard:{},chestCard:{},pred:{},setDone:{},seenCard:{},log:{},mig:{},todoSrc:[],todoOwn:[],todoDone:{}};}
+function def(){return {v:3,hero:'Бега',spirit:'Искра',intro:false,done:{},checks:{},notes:{},spells:{},riddles:{},honest:{},diary:{},bonus:{},letters:{},sync:{},sound:false,vibe:true,tm:{},fact:{},punct:{},moves:{},wake:{},sleep:{},push:{},pushRec:{},custom:[],awards:{},seenAw:{},ep:{},chest:{},links:{},dl:{},seenCh:{},cards:{},cardFor:{},dayCard:{},chestCard:{},pred:{},setDone:{},seenCard:{},log:{},mig:{},todoSrc:[],todoOwn:[],todoDone:{},todoHide:{}};}
 function load(){
 const d=def();let o=null;
 try{o=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){o=null;}
@@ -892,7 +893,7 @@ $('#v-lib').innerHTML=h;
 
 /* ---------- pending tasks ---------- */
 const todoAll=()=>(Array.isArray(S.todoSrc)?S.todoSrc:[]).concat(Array.isArray(S.todoOwn)?S.todoOwn:[]);
-const todoOpen=()=>todoAll().filter(x=>!S.todoDone[x.id]).sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:0);
+const todoOpen=()=>todoAll().filter(x=>!S.todoDone[x.id]&&!(S.todoHide||{})[x.id]).sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:0);
 const todoBy=id=>todoAll().find(x=>x.id===id);
 function dueTxt(x){
 if(!x.due)return {t:'без срока',hot:false};
@@ -914,9 +915,9 @@ return h+'</div>';
 function todoHTML(id){
 const x=todoBy(id);if(!x)return '<p>Дело не найдено.</p><div class="acts"><button type="button" class="big" data-a="mclose">Закрыть</button></div>';
 const d=dueTxt(x),own=(S.todoOwn||[]).some(z=>z.id===id);
-return '<span class="mk">Висящее дело'+(own?'':' · от Гильдии')+'</span><h2>'+esc(x.t)+'</h2><p class="'+(d.hot?'dst bad':'dst')+'">'+esc(d.t)+'</p>'+(x.note?'<p style="text-align:left">'+esc(x.note).replace(/\n/g,'<br>')+'</p>':'')+'<div class="acts stick"><button type="button" class="big" data-a="tddone" data-id="'+esc(id)+'">Сделано · +5</button>'+(own?'<button type="button" class="sec2" data-a="tddel" data-id="'+esc(id)+'">'+(ui.tdArm===id?'Точно удалить?':'Удалить')+'</button>':'')+'<button type="button" class="sec2" data-a="mclose">Закрыть</button></div>';
+return '<span class="mk">Висящее дело'+(own?'':' · от Гильдии')+'</span><h2>'+esc(x.t)+'</h2><p class="'+(d.hot?'dst bad':'dst')+'">'+esc(d.t)+'</p>'+(x.note?'<p style="text-align:left">'+esc(x.note).replace(/\n/g,'<br>')+'</p>':'')+'<div class="acts stick">'+(x.tel?'<a class="sec2 go" href="tel:'+esc(x.tel)+'">Позвонить</a>':'')+'<button type="button" class="big" data-a="tddone" data-id="'+esc(id)+'">Сделано · +5</button><button type="button" class="sec2" data-a="tddel" data-id="'+esc(id)+'">'+(ui.tdArm===id?'Точно удалить?':'Удалить')+'</button><button type="button" class="sec2" data-a="mclose">Закрыть</button></div>';
 }
-function todoNewHTML(){return '<span class="mk">Висящее дело</span><h2>Что висит?</h2><input type="text" id="tdIn" maxlength="120" placeholder="Например: продлить полис"><label class="fld" for="tdDue">Срок (по желанию)</label><input type="date" id="tdDue"><div class="acts stick"><button type="button" class="big" data-a="tdadd">Добавить</button><button type="button" class="sec2" data-a="mclose">Отмена</button></div>';}
+function todoNewHTML(){return '<span class="mk">Висящее дело</span><h2>Что висит?</h2><input type="text" id="tdIn" maxlength="120" placeholder="Например: сдать справку в деканат"><label class="fld" for="tdDue">Срок (по желанию)</label><input type="date" id="tdDue"><div class="acts stick"><button type="button" class="big" data-a="tdadd">Добавить</button><button type="button" class="sec2" data-a="mclose">Отмена</button></div>';}
 let tdAt=0;
 async function fetchTodo(){
 if(!tok()||Date.now()-tdAt<60000)return;
@@ -924,7 +925,7 @@ tdAt=Date.now();
 try{
 const raw=await ghGet('todo.json');if(!raw)return;
 const o=JSON.parse(raw),arr=o&&Array.isArray(o.items)?o.items:null;if(!arr)return;
-const L=[];for(const v of arr.slice(0,40)){if(!v||typeof v.id!=='string'||typeof v.t!=='string')continue;const due=typeof v.due==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.due)?v.due:'';L.push({id:'g-'+v.id.slice(0,40),t:v.t.slice(0,120),due,note:String(v.note||'').slice(0,800)});}
+const L=[];for(const v of arr.slice(0,40)){if(!v||typeof v.id!=='string'||typeof v.t!=='string')continue;const due=typeof v.due==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.due)?v.due:'';const tel=typeof v.tel==='string'&&/^\+?\d{5,15}$/.test(v.tel)?v.tel:'';L.push({id:'g-'+v.id.slice(0,40),t:v.t.slice(0,120),due,note:String(v.note||'').slice(0,800),tel});}
 if(JSON.stringify(L)!==JSON.stringify(S.todoSrc)){S.todoSrc=L;save();render();}
 }catch(e){}
 }
@@ -1670,7 +1671,7 @@ else if(k==='logsave')logSave();
 else if(k==='tdnew'){pushModal(todoNewHTML(),()=>{const i=$('#tdIn');if(i)setTimeout(()=>{try{i.focus();}catch(e){}},200);});}
 else if(k==='tdadd'){const v=(($('#tdIn')||{}).value||'').trim(),due=(($('#tdDue')||{}).value||'').trim();if(!v){toast('Напиши, что висит');const i=$('#tdIn');if(i)i.focus();return;}if(!Array.isArray(S.todoOwn))S.todoOwn=[];S.todoOwn.push({id:'u-'+Date.now().toString(36),t:v.slice(0,120),due:/^\d{4}-\d\d-\d\d$/.test(due)?due:'',note:'',c:Date.now()});save();nextModal();render();buzz(15);toast('Добавлено в висящие дела');syncSoon();}
 else if(k==='tddone'){const id=a.dataset.id;if(!todoBy(id)||S.todoDone[id])return;const before=xpAll();S.todoDone[id]=Date.now();save();nextModal();render();chime();buzz([20,40,20]);toast('Сделано! +5 света');gainCheck(before);syncSoon();}
-else if(k==='tddel'){const id=a.dataset.id;if(ui.tdArm!==id){ui.tdArm=id;const box=$('#modal .in');if(box)box.innerHTML=todoHTML(id);return;}S.todoOwn=(S.todoOwn||[]).filter(z=>z.id!==id);ui.tdArm=null;save();nextModal();render();toast('Удалено');syncSoon();}
+else if(k==='tddel'){const id=a.dataset.id;if(ui.tdArm!==id){ui.tdArm=id;const box=$('#modal .in');if(box)box.innerHTML=todoHTML(id);return;}if((S.todoOwn||[]).some(z=>z.id===id))S.todoOwn=S.todoOwn.filter(z=>z.id!==id);else{if(!S.todoHide||typeof S.todoHide!=='object')S.todoHide={};S.todoHide[id]=Date.now();}ui.tdArm=null;save();nextModal();render();toast('Удалено');syncSoon();}
 else if(k==='sumopen'){pushModal(sumHTML(),()=>{const i=$('#smIn');if(i&&!i.value)setTimeout(()=>{try{i.focus();}catch(e){}},200);});}
 else if(k==='sumsave'){const txt=(($('#smIn')||{}).value||'').trim(),blk=(($('#smBlock')||{}).value||'').trim();if(!txt&&!logOf(t).length){toast('Напиши хотя бы пару слов о дне');const i=$('#smIn');if(i)i.focus();return;}const before=xpAll(),wasRec=recorded(t),first=!S.diary[t],prev=S.diary[t]||{};S.diary[t]={did:txt.slice(0,2000),block:blk.slice(0,1000),mood:ui.mood??prev.mood??0,t:Date.now(),ch:(chOf(t)||{}).id||null};if(ui.sumFrom)delete ui.dr.dn;ui.sumFrom=0;ui.mood=null;save();nextModal();render();if(first){chime();buzz([20,40,20]);toast(wasRec?'Итог дня подведён':'Итог дня подведён · +10 света. Сундук и серия открыты!');}else toast('Итог обновлён');gainCheck(before);pushDiary(t,true);}
 else if(k==='dlogadd'){const i=$('#dNew'),v=((i||{}).value||'').trim();if(!v){toast('Напиши хотя бы пару слов');if(i)i.focus();return;}if(!Array.isArray(S.log[t]))S.log[t]=[];const z={t:Date.now(),x:v.slice(0,2000)};S.log[t].push(z);delete ui.dr.dn;save();a.blur();render();buzz(15);toast('Запись добавлена · '+hmTs(z.t));syncSoon(600);}
