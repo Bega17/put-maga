@@ -348,6 +348,15 @@ input::placeholder,textarea::placeholder{color:#7f9e97}
 .sumb .k{color:var(--gold)}
 .sumb p{margin:6px 0 0!important;font-size:15px}
 .sumb .mut{color:var(--mute)}
+.tdc .k{color:var(--coral)}
+.tdl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.tdr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:10px 12px;border-radius:14px;background:var(--s2);border:1.5px solid var(--line);color:var(--ink);text-align:left}
+.tdr b{display:block;font-size:15.5px;line-height:1.3}
+.tdr small{display:block;margin-top:2px;font-size:13px;font-weight:800;color:var(--mute)}
+.tdr.hot{border-color:var(--coral)}
+.tdr.hot small{color:var(--coral)}
+.tdr em{font-style:normal;font-weight:900;color:var(--mute)}
+.tdm{margin-top:8px!important;font-size:13px;color:var(--mute)}
 .orc{background:linear-gradient(160deg,color-mix(in srgb,var(--lilac) 14%,var(--s1)),var(--s1));border-color:color-mix(in srgb,var(--lilac) 55%,var(--line))}
 .orc .k{color:var(--lilac)}
 .orc .pred{margin-top:10px!important;padding:12px 14px;border-radius:14px;background:rgba(201,173,255,.12);font-style:italic;color:var(--ink)}
@@ -680,7 +689,7 @@ const sp=t=>esc(t).replace(/\{s\}/g,'<b>'+esc(S.spirit)+'</b>');
 const hmTs=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
 
 /* ---------- state ---------- */
-function def(){return {v:3,hero:'Бега',spirit:'Искра',intro:false,done:{},checks:{},notes:{},spells:{},riddles:{},honest:{},diary:{},bonus:{},letters:{},sync:{},sound:false,vibe:true,tm:{},fact:{},punct:{},moves:{},wake:{},sleep:{},push:{},pushRec:{},custom:[],awards:{},seenAw:{},ep:{},chest:{},links:{},dl:{},seenCh:{},cards:{},cardFor:{},dayCard:{},chestCard:{},pred:{},setDone:{},seenCard:{},log:{},mig:{}};}
+function def(){return {v:3,hero:'Бега',spirit:'Искра',intro:false,done:{},checks:{},notes:{},spells:{},riddles:{},honest:{},diary:{},bonus:{},letters:{},sync:{},sound:false,vibe:true,tm:{},fact:{},punct:{},moves:{},wake:{},sleep:{},push:{},pushRec:{},custom:[],awards:{},seenAw:{},ep:{},chest:{},links:{},dl:{},seenCh:{},cards:{},cardFor:{},dayCard:{},chestCard:{},pred:{},setDone:{},seenCard:{},log:{},mig:{},todoSrc:[],todoOwn:[],todoDone:{}};}
 function load(){
 const d=def();let o=null;
 try{o=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){o=null;}
@@ -749,6 +758,7 @@ for(const d in S.pushRec)if(S.pushRec[d])x+=5;
 for(const d in S.chest)x+=chestL(d);
 for(const u of S.custom)x+=awardL(u);
 for(const st of CD.sets)if(setFull(st.id))x+=25;
+x+=5*Object.keys(S.todoDone).length;
 return x;
 }
 function dayLight(d){
@@ -758,6 +768,7 @@ if(recorded(d))x+=10;
 if(wakeOk(d))x+=5;if(sleepOk(d))x+=5;if(S.pushRec[d])x+=5;x+=chestL(d);
 const bn=Math.round(+S.bonus[d]||0);if(bn>0&&bn<=100)x+=bn;
 for(const u of S.custom)if(u.date===d)x+=awardL(u);
+for(const id in S.todoDone)if(lday(S.todoDone[id])===d)x+=5;
 return x;
 }
 function dayPot(d){const c=chOf(d);let x=10;if(c){for(const b of c.plan){if(b.type==='quest')x+=b.xp;if(b.type==='wake'||b.type==='sleep')x+=5;}x+=30;}return x;}
@@ -879,6 +890,45 @@ h+='<div class="setc'+(full?' full':'')+'"><div class="seth"><b>'+esc(st.n)+'</b
 $('#v-lib').innerHTML=h;
 }
 
+/* ---------- pending tasks ---------- */
+const todoAll=()=>(Array.isArray(S.todoSrc)?S.todoSrc:[]).concat(Array.isArray(S.todoOwn)?S.todoOwn:[]);
+const todoOpen=()=>todoAll().filter(x=>!S.todoDone[x.id]).sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:0);
+const todoBy=id=>todoAll().find(x=>x.id===id);
+function dueTxt(x){
+if(!x.due)return {t:'без срока',hot:false};
+const n=Math.round((parse(x.due).getTime()-parse(today()).getTime())/864e5);
+if(n<0)return {t:'просрочено на '+(-n)+' '+pl(-n,['день','дня','дней']),hot:true};
+if(n===0)return {t:'срок сегодня',hot:true};
+return {t:'до '+dshort(x.due)+' · осталось '+n+' '+pl(n,['день','дня','дней']),hot:n<=3};
+}
+function todoCardHTML(date){
+if(date!==today())return '';
+const L=todoOpen(),done=todoAll().filter(x=>S.todoDone[x.id]).length;
+let h='<div class="sec card tdc"><span class="k">Висящие дела'+(L.length?' · '+L.length:'')+'</span>';
+if(L.length)h+='<ul class="tdl">'+L.map(x=>{const d=dueTxt(x);return '<li><button type="button" class="tdr'+(d.hot?' hot':'')+'" data-td="'+esc(x.id)+'"><span><b>'+esc(x.t)+'</b><small>'+esc(d.t)+'</small></span><em>›</em></button></li>';}).join('')+'</ul>';
+else h+='<p class="tdm">Пусто. Если что-то висит — добавь, чтобы не держать в голове.</p>';
+h+='<div class="row"><button type="button" class="sec2" data-a="tdnew">+ Дело</button></div>';
+if(done)h+='<p class="tdm">Сделано: '+done+' · за каждое +5 света</p>';
+return h+'</div>';
+}
+function todoHTML(id){
+const x=todoBy(id);if(!x)return '<p>Дело не найдено.</p><div class="acts"><button type="button" class="big" data-a="mclose">Закрыть</button></div>';
+const d=dueTxt(x),own=(S.todoOwn||[]).some(z=>z.id===id);
+return '<span class="mk">Висящее дело'+(own?'':' · от Гильдии')+'</span><h2>'+esc(x.t)+'</h2><p class="'+(d.hot?'dst bad':'dst')+'">'+esc(d.t)+'</p>'+(x.note?'<p style="text-align:left">'+esc(x.note).replace(/\n/g,'<br>')+'</p>':'')+'<div class="acts stick"><button type="button" class="big" data-a="tddone" data-id="'+esc(id)+'">Сделано · +5</button>'+(own?'<button type="button" class="sec2" data-a="tddel" data-id="'+esc(id)+'">'+(ui.tdArm===id?'Точно удалить?':'Удалить')+'</button>':'')+'<button type="button" class="sec2" data-a="mclose">Закрыть</button></div>';
+}
+function todoNewHTML(){return '<span class="mk">Висящее дело</span><h2>Что висит?</h2><input type="text" id="tdIn" maxlength="120" placeholder="Например: продлить полис"><label class="fld" for="tdDue">Срок (по желанию)</label><input type="date" id="tdDue"><div class="acts stick"><button type="button" class="big" data-a="tdadd">Добавить</button><button type="button" class="sec2" data-a="mclose">Отмена</button></div>';}
+let tdAt=0;
+async function fetchTodo(){
+if(!tok()||Date.now()-tdAt<60000)return;
+tdAt=Date.now();
+try{
+const raw=await ghGet('todo.json');if(!raw)return;
+const o=JSON.parse(raw),arr=o&&Array.isArray(o.items)?o.items:null;if(!arr)return;
+const L=[];for(const v of arr.slice(0,40)){if(!v||typeof v.id!=='string'||typeof v.t!=='string')continue;const due=typeof v.due==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.due)?v.due:'';L.push({id:'g-'+v.id.slice(0,40),t:v.t.slice(0,120),due,note:String(v.note||'').slice(0,800)});}
+if(JSON.stringify(L)!==JSON.stringify(S.todoSrc)){S.todoSrc=L;save();render();}
+}catch(e){}
+}
+
 /* ---------- quick log ---------- */
 const logOf=d=>Array.isArray(S.log[d])?S.log[d]:[];
 function logRowHTML(date){
@@ -939,6 +989,7 @@ const lg=Array.isArray(S.log[d])?S.log[d]:[];
 if(lg.length)m+='\n## Записи за день\n'+lg.map(z=>'- '+hmTs(z.t)+' — '+String(z.x).replace(/\s*\n\s*/g,' ')).join('\n')+'\n';
 m+='\n## Итог дня\n'+(S.diary[d]?(String(e.did||'').trim()||'Без отдельного текста — итог по записям дня.')+' (подведён в '+hmTs(e.t)+')':(lg.length?(recorded(d)?'Не подведён — день засчитан по записям.':'Ещё не подведён.'):'—'))+'\n';
 if(String(e.block||'').trim())m+='\n## Что помешало\n'+String(e.block).trim()+'\n';
+{const O=todoOpen(),DN=todoAll().filter(z=>S.todoDone[z.id]&&lday(S.todoDone[z.id])===d);if(O.length||DN.length)m+='\n## Висящие дела\n'+O.map(z=>'- '+z.t+(z.due?' (до '+z.due+')':'')).join('\n')+(O.length&&DN.length?'\n':'')+DN.map(z=>'- ✓ '+z.t+' — сделано '+hmTs(S.todoDone[z.id])).join('\n')+'\n';}
 m+='\n## План и факт\n| Время | Дело | План | Факт | Статус |\n|---|---|---|---|---|\n';
 for(const b of dayBlocks(d)){
 if(b.type!=='quest'&&b.type!=='own'&&b.type!=='dl')continue;
@@ -993,7 +1044,7 @@ await ghPut('state.json',JSON.stringify(S,null,1),'Подключение дне
 ui.ghSt='Связь есть: записи будут уходить в put-maga-diary ✓';render();
 const pend=[...new Set(Object.keys(S.diary).concat(Object.keys(S.log)))].filter(d=>!S.sync[d]||S.sync[d]<Math.max((S.diary[d]||{}).t||0,...logOf(d).map(z=>z.t)));
 for(const d of pend)await pushDiary(d,true);
-letterAt=0;fetchLetter();awAt=0;fetchAwards();
+letterAt=0;fetchLetter();awAt=0;fetchAwards();tdAt=0;fetchTodo();
 }catch(err){ui.ghSt='Не вышло: '+(err&&err.st?ghErr(err.st):'нет связи с GitHub');render();}
 }
 let letterAt=0;
@@ -1318,6 +1369,7 @@ h+='<div class="card meta" style="margin-top:12px"><span class="k">Пока гл
 h+=nowHTML(date);
 h+=logRowHTML(date);
 h+=ringHTML(date);
+h+=todoCardHTML(date);
 h+=oracleHTML(date);
 h+=honestHTML(date);
 h+='<div class="sec"><div class="sech"><h2>Расписание</h2><span>'+(date===t?'сегодня':dshort(date))+'</span></div>'+tlHTML(date)+(date>=t?'<button type="button" class="addb" data-a="uadd">+ Своя задача</button>':'')+'</div>';
@@ -1569,6 +1621,7 @@ document.addEventListener('click',e=>{
 const T=e.target;
 const tb=T.closest('[data-t]');if(tb){go(tb.dataset.t);return;}
 const cb=T.closest('[data-card]');if(cb){const id=cb.dataset.card;if(cb.closest('#modal')){ui.mq.unshift({html:cardHTML(id)});nextModal();}else pushModal(cardHTML(id));render();return;}
+const tdb=T.closest('[data-td]');if(tdb){ui.tdArm=null;pushModal(todoHTML(tdb.dataset.td));return;}
 const qb=T.closest('[data-q]');if(qb){openSheet(qb.dataset.q);return;}
 const ub=T.closest('[data-u]');if(ub&&!T.closest('[data-a]')){openSheet(ub.dataset.u);return;}
 const dy=T.closest('[data-day]');if(dy){ui.day=dy.dataset.day;go('today');return;}
@@ -1614,6 +1667,10 @@ else if(k==='fsave'){readFact(a.dataset.id);save();render();toast('Время с
 else if(k==='askcopy')askCopy(ui.sheet);
 else if(k==='logopen'){ui.logArm=null;pushModal(logHTML(),()=>{const i=$('#lgIn');if(i)setTimeout(()=>{try{i.focus();}catch(e){}},200);});}
 else if(k==='logsave')logSave();
+else if(k==='tdnew'){pushModal(todoNewHTML(),()=>{const i=$('#tdIn');if(i)setTimeout(()=>{try{i.focus();}catch(e){}},200);});}
+else if(k==='tdadd'){const v=(($('#tdIn')||{}).value||'').trim(),due=(($('#tdDue')||{}).value||'').trim();if(!v){toast('Напиши, что висит');const i=$('#tdIn');if(i)i.focus();return;}if(!Array.isArray(S.todoOwn))S.todoOwn=[];S.todoOwn.push({id:'u-'+Date.now().toString(36),t:v.slice(0,120),due:/^\d{4}-\d\d-\d\d$/.test(due)?due:'',note:'',c:Date.now()});save();nextModal();render();buzz(15);toast('Добавлено в висящие дела');syncSoon();}
+else if(k==='tddone'){const id=a.dataset.id;if(!todoBy(id)||S.todoDone[id])return;const before=xpAll();S.todoDone[id]=Date.now();save();nextModal();render();chime();buzz([20,40,20]);toast('Сделано! +5 света');gainCheck(before);syncSoon();}
+else if(k==='tddel'){const id=a.dataset.id;if(ui.tdArm!==id){ui.tdArm=id;const box=$('#modal .in');if(box)box.innerHTML=todoHTML(id);return;}S.todoOwn=(S.todoOwn||[]).filter(z=>z.id!==id);ui.tdArm=null;save();nextModal();render();toast('Удалено');syncSoon();}
 else if(k==='sumopen'){pushModal(sumHTML(),()=>{const i=$('#smIn');if(i&&!i.value)setTimeout(()=>{try{i.focus();}catch(e){}},200);});}
 else if(k==='sumsave'){const txt=(($('#smIn')||{}).value||'').trim(),blk=(($('#smBlock')||{}).value||'').trim();if(!txt&&!logOf(t).length){toast('Напиши хотя бы пару слов о дне');const i=$('#smIn');if(i)i.focus();return;}const before=xpAll(),wasRec=recorded(t),first=!S.diary[t],prev=S.diary[t]||{};S.diary[t]={did:txt.slice(0,2000),block:blk.slice(0,1000),mood:ui.mood??prev.mood??0,t:Date.now(),ch:(chOf(t)||{}).id||null};if(ui.sumFrom)delete ui.dr.dn;ui.sumFrom=0;ui.mood=null;save();nextModal();render();if(first){chime();buzz([20,40,20]);toast(wasRec?'Итог дня подведён':'Итог дня подведён · +10 света. Сундук и серия открыты!');}else toast('Итог обновлён');gainCheck(before);pushDiary(t,true);}
 else if(k==='dlogadd'){const i=$('#dNew'),v=((i||{}).value||'').trim();if(!v){toast('Напиши хотя бы пару слов');if(i)i.focus();return;}if(!Array.isArray(S.log[t]))S.log[t]=[];const z={t:Date.now(),x:v.slice(0,2000)};S.log[t].push(z);delete ui.dr.dn;save();a.blur();render();buzz(15);toast('Запись добавлена · '+hmTs(z.t));syncSoon(600);}
@@ -1657,7 +1714,7 @@ document.addEventListener('input',e=>{const el=e.target;if(el.id==='ntIn'&&ui.sh
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet();});
 document.addEventListener('toggle',e=>{const el=e.target;if(!el||!el.matches)return;if(el.matches('details.ltr'))ui.letOpen=el.open;else if(el.matches('details.dlog'))ui.dlogOpen=el.open;else if(el.matches('details.plot'))ui.plotOpen=el.open;},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#modal').hidden&&!ui.flow&&S.intro)nextModal();else if(ui.sheet)closeSheet();}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();fetchLetter();fetchAwards();}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();fetchLetter();fetchAwards();fetchTodo();}});
 addEventListener('online',()=>{if(ui.syncErr[today()])syncSoon(1500);});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['today','path','lib','bag'].includes(h)&&h!==ui.tab){ui.tab=h;render();}});
 let tickN=0;
@@ -1685,7 +1742,7 @@ ui.day=today();ui.lastDay=ui.day;
 save();
 render();
 if(!S.intro)pushModal(introHTML());else{retroCards();chapterIntro();}
-fetchLetter();fetchAwards();
+fetchLetter();fetchAwards();fetchTodo();
 if(migMsg){setTimeout(()=>toast(migMsg),900);syncSoon(2500);}
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 }
