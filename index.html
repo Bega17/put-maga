@@ -676,7 +676,7 @@ const sp=t=>esc(t).replace(/\{s\}/g,'<b>'+esc(S.spirit)+'</b>');
 const hmTs=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
 
 /* ---------- state ---------- */
-function def(){return {v:3,hero:'Бега',spirit:'Искра',intro:false,done:{},checks:{},notes:{},spells:{},riddles:{},honest:{},diary:{},bonus:{},letters:{},sync:{},sound:false,vibe:true,tm:{},fact:{},punct:{},moves:{},wake:{},sleep:{},push:{},pushRec:{},custom:[],awards:{},seenAw:{},ep:{},chest:{},links:{},dl:{},seenCh:{},cards:{},cardFor:{},dayCard:{},chestCard:{},pred:{},setDone:{},seenCard:{},log:{}};}
+function def(){return {v:3,hero:'Бега',spirit:'Искра',intro:false,done:{},checks:{},notes:{},spells:{},riddles:{},honest:{},diary:{},bonus:{},letters:{},sync:{},sound:false,vibe:true,tm:{},fact:{},punct:{},moves:{},wake:{},sleep:{},push:{},pushRec:{},custom:[],awards:{},seenAw:{},ep:{},chest:{},links:{},dl:{},seenCh:{},cards:{},cardFor:{},dayCard:{},chestCard:{},pred:{},setDone:{},seenCard:{},log:{},mig:{}};}
 function load(){
 const d=def();let o=null;
 try{o=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){o=null;}
@@ -884,7 +884,7 @@ return '<div class="logr"><button type="button" class="logb" data-a="logopen">�
 }
 function logHTML(){
 const t=today(),L=logOf(t);
-let h='<span class="mk">Запись в дневник</span><h2>Что сейчас происходит?</h2><p>Одна-две строки. Время поставлю сам, запись сразу уйдёт в дневник.</p><textarea id="lgIn" rows="3" maxlength="600" style="min-height:92px" placeholder="Например: сел за FastQC, жду очередь на кластере"></textarea><div class="acts stick"><button type="button" class="big" data-a="logsave">Записать</button><button type="button" class="sec2" data-a="mclose">Закрыть</button></div>';
+let h='<span class="mk">Запись в дневник</span><h2>Что сейчас происходит?</h2><p>Одна-две строки. Время поставлю сам, запись сразу уйдёт в дневник.</p><textarea id="lgIn" rows="3" maxlength="2000" style="min-height:92px" placeholder="Например: сел за FastQC, жду очередь на кластере"></textarea><div class="acts stick"><button type="button" class="big" data-a="logsave">Записать</button><button type="button" class="sec2" data-a="mclose">Закрыть</button></div>';
 if(L.length)h+='<p class="h4" style="text-align:left">Сегодня</p><ul class="logl">'+L.map((z,i)=>[z,i]).reverse().map(a=>'<li><time>'+hmTs(a[0].t)+'</time><span>'+esc(a[0].x)+'</span><button type="button" class="lnk" data-a="logdel" data-i="'+a[1]+'" aria-label="Удалить запись">'+(ui.logArm===a[1]?'точно?':'×')+'</button></li>').join('')+'</ul>';
 return h;
 }
@@ -892,7 +892,7 @@ function logSave(){
 const i=$('#lgIn'),v=((i||{}).value||'').trim();
 if(!v){toast('Напиши хотя бы пару слов');if(i)i.focus();return;}
 const t=today();if(!Array.isArray(S.log[t]))S.log[t]=[];
-const z={t:Date.now(),x:v.slice(0,600)};S.log[t].push(z);ui.logArm=null;save();
+const z={t:Date.now(),x:v.slice(0,2000)};S.log[t].push(z);ui.logArm=null;save();
 nextModal();render();buzz(15);toast('Записано в '+hmTs(z.t));syncSoon(600);
 }
 function askCopy(id){
@@ -1263,7 +1263,24 @@ if(!pc||pc.shift||mainDone(pc)||S.honest[pc.date])return '';
 return '<div class="sec card hon"><span class="k">Вчерашний туман</span><p>«'+esc(pc.title)+'»: главное осталось недоделанным. Одна честная строка, без оправданий: что помешало?</p><input type="text" id="honIn" maxlength="200" placeholder="Например: залип в телефон после пар" style="margin-top:10px"><div class="row"><button type="button" class="sec2" data-a="honest" data-d="'+pc.date+'">Записать</button></div></div>';
 }
 function pfSum(d){let plan=0,fact=0,n=0;for(const b of dayBlocks(d)){if(!((b.type==='quest'&&!b.notime)||b.type==='own'))continue;const x=disp(b,d);if(x.f!=null&&x.e>x.f)plan+=x.e-x.f;if(S.fact[b.id]){fact+=S.fact[b.id];n++;}}return {plan,fact,n};}
+const EVE_M=20*60;
+const tsMin=ts=>{const d=new Date(ts);let m=d.getHours()*60+d.getMinutes();if(d.getHours()<DAY0)m+=1440;return m;};
+function eveOpen(t){
+if(t!==today()||S.diary[t])return true;
+if(nowMin()>=EVE_M)return true;
+const c=chOf(t);if(c){const qs=c.plan.filter(b=>b.type==='quest'&&!b.opt);if(qs.length&&qs.every(q=>S.done[q.id]))return true;}
+return false;
+}
+function dayNotesHTML(t){
+const L=logOf(t),dn=ui.dr.dn??'';
+let h='<div class="sec card diary" id="diaryCard"><span class="k">Дневник дня · '+dshort(t)+'</span><p>Пиши сюда по ходу дня. Каждая запись сохраняется со своим временем и сразу уходит в дневник. Старые записи не стираются.</p>';
+if(L.length)h+='<ul class="logl" style="margin-top:12px">'+L.map(z=>'<li><time>'+hmTs(z.t)+'</time><span>'+esc(z.x)+'</span><i></i></li>').join('')+'</ul>';
+h+='<label class="fld" for="dNew">Новая запись</label><textarea id="dNew" rows="3" maxlength="2000" placeholder="Например: FastQC считается, пока убираю квартиру">'+esc(dn)+'</textarea><div class="acts"><button type="button" class="big" data-a="dlogadd">Добавить запись</button></div>';
+h+='<p class="pfs">Итог дня — что сделал, что помешало, самочувствие — откроется здесь в 20:00 или раньше, если пройдёшь все квесты. За него +10 света, сундук и серия.</p>';
+return h+'</div>';
+}
 function diaryHTML(t){
+if(!eveOpen(t))return dayNotesHTML(t);
 const e=S.diary[t],ed=!e||ui.dEdit;
 let h='<div class="sec card diary" id="diaryCard"><span class="k">Вечерняя запись · '+dshort(t)+(e?'':' · +10')+'</span>';
 if(!ed){h+='<p><b>Что сделал:</b> '+esc(e.did)+'</p>'+(String(e.block||'').trim()?'<p><b>Что помешало:</b> '+esc(e.block)+'</p>':'')+'<p><b>Самочувствие:</b> '+(e.mood?e.mood+' из 5':'не указано')+'</p>'+diaryStatus(t)+'<div class="row"><button type="button" class="sec2" data-a="dedit">Изменить запись</button></div>';}
@@ -1595,6 +1612,7 @@ else if(k==='fsave'){readFact(a.dataset.id);save();render();toast('Время с
 else if(k==='askcopy')askCopy(ui.sheet);
 else if(k==='logopen'){ui.logArm=null;pushModal(logHTML(),()=>{const i=$('#lgIn');if(i)setTimeout(()=>{try{i.focus();}catch(e){}},200);});}
 else if(k==='logsave')logSave();
+else if(k==='dlogadd'){const i=$('#dNew'),v=((i||{}).value||'').trim();if(!v){toast('Напиши хотя бы пару слов');if(i)i.focus();return;}if(!Array.isArray(S.log[t]))S.log[t]=[];const z={t:Date.now(),x:v.slice(0,2000)};S.log[t].push(z);delete ui.dr.dn;save();a.blur();render();buzz(15);toast('Запись добавлена · '+hmTs(z.t));syncSoon(600);}
 else if(k==='logdel'){const i=+a.dataset.i,t2=today(),L=logOf(t2);if(!(i>=0&&i<L.length))return;const keep=(($('#lgIn')||{}).value||'');if(ui.logArm!==i){ui.logArm=i;}else{L.splice(i,1);if(!L.length)delete S.log[t2];ui.logArm=null;save();render();syncSoon(1500);}const box=$('#modal .in');if(box){box.innerHTML=logHTML();const n=$('#lgIn');if(n)n.value=keep;}}
 else if(k==='intro'){
 if(ui.introStep<2){ui.introStep++;$('#modal .in').innerHTML=introHTML();return;}
@@ -1610,7 +1628,7 @@ else if(k==='clang'){ui.clangRu=!ui.clangRu;const box=$('#modal .in');if(box)box
 else if(k==='golib'){nextModal();go('lib');}
 else if(k==='pred'){if(S.pred[t])return;S.pred[t]=Date.now();save();buzz([15,30,15]);chime();render();}
 else if(k==='daycard'){if(S.dayCard[t]&&CARD[S.dayCard[t]]){pushModal(cardHTML(S.dayCard[t]));return;}const before=xpAll(),cid=giveCard(null,'day','day:'+t,dayNum(t));if(!cid){toast('Все карточки уже открыты!');return;}S.dayCard[t]=cid;const ns=newSets();save();chime();buzz([20,40,20]);render();pushModal(cardHTML(cid,true),sparkle);gainCheck(before);ns.forEach(st=>pushModal(setHTML(st),sparkle));}
-else if(k==='diary'){const did=(($('#dDid')||{}).value||'').trim(),blk=(($('#dBlock')||{}).value||'').trim();if(!did){toast('Напиши хотя бы пару слов о дне');const i=$('#dDid');if(i)i.focus();return;}const before=xpAll(),first=!S.diary[t],prev=S.diary[t]||{};S.diary[t]={did:did.slice(0,2000),block:blk.slice(0,1000),mood:ui.mood??prev.mood??0,t:Date.now(),ch:(chOf(t)||{}).id||null};ui.dEdit=false;ui.mood=null;delete ui.dr.dd;delete ui.dr.db;save();a.blur();render();if(first){chime();buzz([20,40,20]);toast('Запись сохранена · +10 света. Сундук и серия открыты!');}else toast('Запись обновлена');gainCheck(before);pushDiary(t,true);}
+else if(k==='diary'){const did=(($('#dDid')||{}).value||'').trim(),blk=(($('#dBlock')||{}).value||'').trim();if(!did){toast('Напиши хотя бы пару слов о дне');const i=$('#dDid');if(i)i.focus();return;}const before=xpAll(),first=!S.diary[t],prev=S.diary[t]||{};S.diary[t]={did:did.slice(0,2000),block:blk.slice(0,1000),mood:ui.mood??prev.mood??0,t:Date.now(),ch:(chOf(t)||{}).id||null};ui.dEdit=false;ui.mood=null;delete ui.dr.dd;delete ui.dr.db;save();a.blur();render();if(first){chime();buzz([20,40,20]);toast('Итог дня сохранён · +10 света. Сундук и серия открыты!');}else toast('Запись обновлена');gainCheck(before);pushDiary(t,true);}
 else if(k==='dedit'){ui.dEdit=true;render();}
 else if(k==='dretry'){pushDiary(a.dataset.d);}
 else if(k==='letread'){const L=S.letters[t];if(L){L.read=1;save();render();}}
@@ -1631,7 +1649,7 @@ else if(el.id==='nmIn'){const v=el.value.trim();if(v){S.spirit=v.slice(0,24);sav
 else if(el.id==='ntIn'&&ui.sheet){S.notes[ui.sheet]=el.value.slice(0,2000);save();syncSoon(3000);}
 else if(el.dataset&&el.dataset.lk){const k=el.dataset.lk,v=el.value.trim();if(v&&!/^https:\/\/\S+$/.test(v)){toast('Ссылка должна начинаться с https://');return;}if(v)S.links[k]=v.slice(0,500);else delete S.links[k];save();toast(v?'Портал «'+LINKS[k].n+'» готов':'Ссылка убрана');}
 });
-document.addEventListener('input',e=>{const el=e.target;if(el.id==='ntIn'&&ui.sheet){S.notes[ui.sheet]=el.value.slice(0,2000);save();}else if(el.id==='dDid')ui.dr.dd=el.value;else if(el.id==='dBlock')ui.dr.db=el.value;else if(el.id==='fIn'){const box=el.previousElementSibling;if(box)box.querySelectorAll('[data-fm]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.fm===String(el.value).trim())));}});
+document.addEventListener('input',e=>{const el=e.target;if(el.id==='ntIn'&&ui.sheet){S.notes[ui.sheet]=el.value.slice(0,2000);save();}else if(el.id==='dDid')ui.dr.dd=el.value;else if(el.id==='dNew')ui.dr.dn=el.value;else if(el.id==='dBlock')ui.dr.db=el.value;else if(el.id==='fIn'){const box=el.previousElementSibling;if(box)box.querySelectorAll('[data-fm]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.fm===String(el.value).trim())));}});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet();});
 document.addEventListener('toggle',e=>{const el=e.target;if(!el||!el.matches)return;if(el.matches('details.ltr'))ui.letOpen=el.open;else if(el.matches('details.dlog'))ui.dlogOpen=el.open;else if(el.matches('details.plot'))ui.plotOpen=el.open;},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#modal').hidden&&!ui.flow&&S.intro)nextModal();else if(ui.sheet)closeSheet();}});
@@ -1647,12 +1665,24 @@ if(tickN%30===0&&ui.tab==='today'&&!ui.sheet&&$('#modal').hidden&&!document.hidd
 },1000);
 
 /* ---------- start ---------- */
+let migMsg='';
+if(!S.mig.d2l){const t0=today(),dd=S.diary[t0];
+if(dd&&dd.t&&lday(dd.t)===t0&&!S.chest[t0]&&!S.ep[t0]&&tsMin(dd.t)<EVE_M){
+const x=(String(dd.did||'').trim()+(String(dd.block||'').trim()?' Помешало: '+String(dd.block).trim():'')).slice(0,2000);
+if(!Array.isArray(S.log[t0]))S.log[t0]=[];
+if(x)S.log[t0].push({t:dd.t,x});
+S.log[t0].sort((a,b)=>a.t-b.t);
+delete S.diary[t0];
+migMsg='Запись '+hmTs(dd.t)+' перенесена в «Дневник дня». Итог дня откроется в 20:00';
+}
+S.mig.d2l=1;}
 ui.day=today();ui.lastDay=ui.day;
 {const h=location.hash.slice(1);if(['today','path','lib','bag'].includes(h))ui.tab=h;}
 save();
 render();
 if(!S.intro)pushModal(introHTML());else{retroCards();chapterIntro();}
 fetchLetter();fetchAwards();
+if(migMsg){setTimeout(()=>toast(migMsg),900);syncSoon(2500);}
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 }
 </script>
