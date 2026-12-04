@@ -116,7 +116,23 @@ h3{font-size:18px}
 .tr.run .bd{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--s1))}
 .tr.over .bd{border-style:dashed;opacity:.86}
 .tr.lock .bd{opacity:.72}
-.bd.ev{display:block;padding:8px 12px;background:transparent;border:1.5px dashed var(--line)}
+.bd.ev{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:transparent;border:1.5px dashed var(--line)}
+.bd.ev>span{display:block;min-width:0}
+.bd.ev b,.bd.ev .tk{display:block}
+.snb{flex:none;min-height:36px;padding:0 11px;border-radius:11px;border:1.5px solid var(--line);font-size:13px;font-weight:900;color:var(--mana);white-space:nowrap}
+.tr.oof .bd{border-color:var(--coral)}
+.frm{margin:0 0 12px;padding:10px 12px;border-radius:14px;background:var(--s2);border:1.5px solid var(--line);font-size:14px;font-weight:800;color:var(--soft);line-height:1.45}
+.frm b{color:var(--ink)}
+.frm.bad{border-color:var(--coral)}
+.frm.bad b{color:var(--coral)}
+.frm small{display:block;margin-top:4px;font-size:13px;font-weight:700;color:var(--mute)}
+.mvr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mvr .sec2{min-height:44px;font-size:14px}
+.tcl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px;text-align:left}
+.tcl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;padding:9px 11px;border-radius:12px;background:var(--s2)}
+.tcl small{display:block;font-size:12px;font-weight:800;color:var(--mute)}
+.tcl p{margin:2px 0 0!important;font-size:15px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.tcl button{min-height:32px;min-width:32px;padding:0;border-radius:9px;color:var(--mute);font-weight:900}
 .bd.ev b{font-size:15px;color:var(--soft)}
 .bd.ev .tk{font-size:13px;color:var(--mute)}
 .bd.own{border-style:dashed;border-color:color-mix(in srgb,var(--lilac) 60%,var(--line))}
@@ -686,16 +702,16 @@ ask:"Дискретка, занятие 2 — квест «Две руны: фо
 {id:'c3-py',type:'quest',from:'15:25',to:'16:05',flex:1,kind:'magic',t:'Змеиный укус',task:'Python: первая тренировка — одна-две задачи руками, без ИИ и автодополнения',dur:'40 мин',xp:20,art:'fang',reg:'snake',portals:['py'],askTo:'py',notes:'Мой уровень и что повторить к следующему разу',
 fl:'На экзамене в Змеиной башне не будет ни подсказок, ни автодополнения. Сегодня первая вылазка: узнать, как высоко башня на самом деле.',
 steps:['Открой в проекте новый чат — это будет чат Python. Вставь запрос','Реши задачу сам, без ИИ и автодополнения','Пришли код и разбери ошибки','Запиши в заметки, какой у тебя уровень и что повторить'],ex:'пишу цикл по списку без подсказок',say:'Один укус — и яд экзамена уже не так страшен.',
-ask:"Python, первая тренировка — квест «Змеиный укус» из игры. У меня 40 минут.\nПрочитай в проекте claude/chat-briefs.md, раздел Python.\nЭкзамен 15 января: короткие задачи вживую, с включённой камерой, без подсказок.\nНачни с самого простого и усложняй, только когда видишь, что я справляюсь. Дай одну задачу уровня первых лекций: списки, циклы или строки. Решение пишу я сам, без ИИ и автодополнения, и присылаю код.\nПроверяй так: сначала намёк, в какой строке ошибка, потом подробный разбор с нуля.\nЕсли останется время — вторая задача чуть сложнее.\nВ конце: строка «Заклинание: …», одной фразой — какой у меня сейчас уровень, и что повторить к следующему разу.\nИгровой режим: прочитай в проекте claude/play-layer.md и веди занятие по нему. Главное оттуда: сцена в две-три строки в начале; раунды минут по десять; после каждого раунда награда на 2–4 строки — история, факт или загадка (спроси, что мне сегодня кидать); перед вычислением я делаю ставку на ответ; формы заданий чередуются; последняя задача — босс. Напишу «сухо» — сразу меняй форму."},
+ask:"Python, первая тренировка — квест «Змеиный укус» из игры. У меня 40 минут.\nПрочитай в проекте claude/chat-briefs.md, раздел Python.\nЭкзамен 15 января: короткие задачи вживую, с включённой камерой, без подсказок.\nНачни с самого простого и усложняй, только когда видишь, что я справляюсь. Дай одну задачу уровня первых лекций: списки, циклы или строки. Решение пишу я сам, без ИИ и автодополнения, и присылаю код.\nПроверяй так: сначала намёк, в какой строке ошибка, потом подробный разбор с нуля.\nЕсли останется время — вторая задача чуть сложнее.\nВ конце: строка «Заклинание: …», одной фразой — какой у меня сейчас уровень, и что повторить к следующему разу.\nИгровой режим: прочитай в проекте claude/play-layer.md и веди занятие по нему. Главное оттуда: сцена в две-три строки в начале; раунды минут по десять; после каждого раунда награда на 2–4 строки — история, факт или загадка (спроси, что мне сегодня кидать); формы заданий чередуются; последняя задача — босс. Напишу «сухо» — сразу меняй форму."},
 {id:'c3-fort',type:'quest',from:'16:05',to:'16:45',flex:1,kind:'side',t:'Разведка у Форпоста',task:'МИФИ, ДЗ 3: понять, что требуют, и разбить на шаги',dur:'40 мин',xp:20,art:'spyglass',reg:'fort',portals:['mephi'],askTo:'mephi',notes:'План ДЗ 3 по шагам и по дням',
 fl:'До срока у Форпоста девять дней. Сегодня стену никто не штурмует: разведчик только смотрит, из чего она сложена.',
 steps:['Открой в проекте новый чат — это будет чат МИФИ. Вставь запрос','Пришли условие ДЗ 3 и материалы к нему','Разберись, что именно требуют','Разбей задание на шаги и расставь их по дням до 13 декабря','План положи в заметки квеста'],ex:'знаю, из каких шагов состоит ДЗ 3',say:'Сначала посмотри на стену. Штурм — по плану и по частям.',
-ask:"Курс МИФИ по анализу данных, ДЗ 3 — квест «Разведка у Форпоста» из игры. У меня 40 минут.\nПрочитай в проекте claude/chat-briefs.md, раздел MEPhI data analysis course.\nСрок сдачи — 13 декабря, задание даёт 30 баллов. Решение пишу я сам: готовое решение не давай.\nСегодня только разведка. Я присылаю условие и материалы.\n1. Объясни подробно и с нуля, что от меня требуется: каждое незнакомое слово — простыми словами.\n2. Вместе разбиваем задание на шаги по 30–40 минут и расставляем их по дням до 13 декабря.\n3. Называем темы, которые мне нужно повторить для каждого шага.\nВ конце: план по шагам одним блоком — я положу его в заметки квеста, и «Заклинание: …».\nИгровой режим: прочитай в проекте claude/play-layer.md и веди занятие по нему. Главное оттуда: сцена в две-три строки в начале; раунды минут по десять; после каждого раунда награда на 2–4 строки — история, факт или загадка (спроси, что мне сегодня кидать); перед вычислением я делаю ставку на ответ; формы заданий чередуются; последняя задача — босс. Напишу «сухо» — сразу меняй форму."},
+ask:"Курс МИФИ по анализу данных, ДЗ 3 — квест «Разведка у Форпоста» из игры. У меня 40 минут.\nПрочитай в проекте claude/chat-briefs.md, раздел MEPhI data analysis course.\nСрок сдачи — 13 декабря, задание даёт 30 баллов. Решение пишу я сам: готовое решение не давай.\nСегодня только разведка. Я присылаю условие и материалы.\n1. Объясни подробно и с нуля, что от меня требуется: каждое незнакомое слово — простыми словами.\n2. Вместе разбиваем задание на шаги по 30–40 минут и расставляем их по дням до 13 декабря.\n3. Называем темы, которые мне нужно повторить для каждого шага.\nВ конце: план по шагам одним блоком — я положу его в заметки квеста, и «Заклинание: …».\nИгровой режим: прочитай в проекте claude/play-layer.md и веди занятие по нему. Главное оттуда: сцена в две-три строки в начале; раунды минут по десять; после каждого раунда награда на 2–4 строки — история, факт или загадка (спроси, что мне сегодня кидать); формы заданий чередуются; последняя задача — босс. Напишу «сухо» — сразу меняй форму."},
 {id:'c3-rest2',type:'event',from:'16:45',to:'17:10',flex:1,t:'Перекус',sub:'чай, еда, пять минут у окна'},
 {id:'c3-scroll',type:'quest',from:'17:10',to:'18:10',flex:1,kind:'lore',t:'Свиток счётчика',task:'Курс ФББ, занятие 2: как считает Kallisto и что такое TPM',dur:'1 ч',xp:25,art:'scroll',reg:'cit',sets:['count','bulk'],portals:['course','isaev'],askTo:'course',
 fl:'Утром ты проверял работу счётной машины. Теперь открой её крышку: внутри словарь из коротких слов и один честный способ делить спорное.',
 steps:['Открой чат курса и вставь запрос; если лекции 2 в чате нет — прикрепи её','Лекция 2, слайды 11 и 35–38','После каждого блока перескажи своими словами','Пять вопросов в конце и заклинание'],ex:'объясняю, что такое TPM и почему его сумма в образце — миллион',say:'Пять слайдов — и счётная машина перестанет быть чёрным ящиком.',
-ask:"Курс ФББ, занятие 2 — квест «Свиток счётчика» из игры. У меня 60 минут.\nПрочитай в проекте claude/fbb-course.md. Лекция 2 прикреплена в этом чате выше; если её не видно — скажи, я прикреплю.\nСегодня пять слайдов лекции 2: 11 и 35–38 — как Kallisto считает экспрессию и что такое TPM. Идею мне уже объясняли простыми словами в чате проекта, поэтому начни с вопроса, что я помню.\nФормат:\n1. Три вопроса до чтения — я пробую угадать.\n2. Идём по одному-двум слайдам. Объясняй подробно и с нуля: каждый термин простыми словами, каждую картинку — что на ней нарисовано и что из неё следует для моих данных (226 образцов, single-end). Термины давай по-английски. Таблицы с числами, аналогии и симуляции мне помогают.\n3. После каждого блока я пересказываю своими словами, ты поправляешь.\n4. В конце пять вопросов, без подсказок и без вопросов-ловушек. Если я застрял — сразу прямой ответ.\nВ конце: строка для таблицы занятий в fbb-course.md и «Заклинание: …».\nИгровой режим: прочитай в проекте claude/play-layer.md и веди занятие по нему. Главное оттуда: сцена в две-три строки в начале; раунды минут по десять; после каждого раунда награда на 2–4 строки — история, факт или загадка (спроси, что мне сегодня кидать); перед вычислением я делаю ставку на ответ; формы заданий чередуются; последняя задача — босс. Напишу «сухо» — сразу меняй форму."},
+ask:"Курс ФББ, занятие 2 — квест «Свиток счётчика» из игры. У меня 60 минут.\nПрочитай в проекте claude/fbb-course.md. Лекция 2 прикреплена в этом чате выше; если её не видно — скажи, я прикреплю.\nСегодня пять слайдов лекции 2: 11 и 35–38 — как Kallisto считает экспрессию и что такое TPM. Идею мне уже объясняли простыми словами в чате проекта, поэтому начни с вопроса, что я помню.\nФормат:\n1. Три вопроса до чтения — я пробую угадать.\n2. Идём по одному-двум слайдам. Объясняй подробно и с нуля: каждый термин простыми словами, каждую картинку — что на ней нарисовано и что из неё следует для моих данных (226 образцов, single-end). Термины давай по-английски. Таблицы с числами, аналогии и симуляции мне помогают.\n3. После каждого блока я пересказываю своими словами, ты поправляешь.\n4. В конце пять вопросов, без подсказок и без вопросов-ловушек. Если я застрял — сразу прямой ответ.\nВ конце: строка для таблицы занятий в fbb-course.md и «Заклинание: …».\nИгровой режим: прочитай в проекте claude/play-layer.md и веди занятие по нему. Главное оттуда: сцена в две-три строки в начале; раунды минут по десять; после каждого раунда награда на 2–4 строки — история, факт или загадка (спроси, что мне сегодня кидать); формы заданий чередуются; последняя задача — босс. Напишу «сухо» — сразу меняй форму."},
 {id:'c3-hearth',type:'quest',from:'18:10',to:'19:40',flex:1,kind:'life',t:'Припасы и очаг',task:'Магазин и готовка на два дня',dur:'1,5 ч',xp:15,art:'pot',reg:'tavern',
 fl:'Четыре дороги пройдены, осталась пятая — до лавки и обратно. Котелок на огне закрывает рабочий день лучше любого колокола.',
 steps:['Список: что нужно на два дня','Магазин','Приготовь основное блюдо на два дня','Разложи по контейнерам'],ex:'готовлю на два дня вперёд',say:'Пахнет ужином. Завтрашний ты скажет спасибо.'},
@@ -706,7 +722,7 @@ steps:['Открой чат English и напиши: go','Начни с пары
 {id:'c3-rune2',type:'quest',from:'20:50',to:'21:20',flex:1,opt:1,kind:'magic',t:'Руна про запас',task:'Дискретка: ещё одна задача из ДЗ 4 — №4 или №1',dur:'30 мин',xp:15,art:'rune',reg:'rune',sets:['forms','logic','runes'],portals:['dm'],askTo:'dm',
 fl:'Дороги уже закрыты, но калитка к рунам не заперта. Хочешь — зайди, не хочешь — вечер твой.',
 steps:['Вставь запрос в чат дискретки','Идея на похожем примере, потом твоя задача','Перескажи ход решения в двух предложениях'],ex:'проверяю правило «если…, то…» на четырёх картах',say:'Руна про запас. Только если сам хочешь.',
-ask:"Вечерняя руна — квест «Руна про запас» из игры, 30 минут.\nБерём ДЗ 4 №4 (упростить (x ⟹ y) ⟹ y и ¬(x ⟹ ¬y), оставив только ∧, ∨, ¬), если днём до неё не дошли. Иначе — ДЗ 4 №1: четыре карты (6, 1, красная, зелёная) и правило «если на одной стороне чётное число, то другая сторона красная» — какие карты нужно перевернуть, чтобы проверить правило.\nНачни с самого простого, идею покажи на похожем примере, не на моей задаче. Мою задачу решаю я, ты даёшь подсказки.\nВ конце: статусы задач, строка для заметок и «Заклинание: …».\nИгровой режим: прочитай в проекте claude/play-layer.md и веди занятие по нему. Главное оттуда: сцена в две-три строки в начале; раунды минут по десять; после каждого раунда награда на 2–4 строки — история, факт или загадка (спроси, что мне сегодня кидать); перед вычислением я делаю ставку на ответ; формы заданий чередуются; последняя задача — босс. Напишу «сухо» — сразу меняй форму."},
+ask:"Вечерняя руна — квест «Руна про запас» из игры, 30 минут.\nБерём ДЗ 4 №4 (упростить (x ⟹ y) ⟹ y и ¬(x ⟹ ¬y), оставив только ∧, ∨, ¬), если днём до неё не дошли. Иначе — ДЗ 4 №1: четыре карты (6, 1, красная, зелёная) и правило «если на одной стороне чётное число, то другая сторона красная» — какие карты нужно перевернуть, чтобы проверить правило.\nНачни с самого простого, идею покажи на похожем примере, не на моей задаче. Мою задачу решаю я, ты даёшь подсказки.\nВ конце: статусы задач, строка для заметок и «Заклинание: …».\nИгровой режим: прочитай в проекте claude/play-layer.md и веди занятие по нему. Главное оттуда: сцена в две-три строки в начале; раунды минут по десять; после каждого раунда награда на 2–4 строки — история, факт или загадка (спроси, что мне сегодня кидать); формы заданий чередуются; последняя задача — босс. Напишу «сухо» — сразу меняй форму."},
 {id:'c3-eng2',type:'quest',from:'21:20',to:'21:35',flex:1,opt:1,kind:'eng',t:'Руна времён',task:'English, Level 2: Past Simple или Present Perfect',dur:'15 мин',xp:10,art:'horn',reg:'tower',portals:['eng'],
 fl:'Одна грамматическая руна — короткое правило и несколько заданий. По желанию.',
 steps:['Напиши в чате English: Level 2','Короткое правило и 6–8 заданий текстом','Запиши заклинание'],ex:'I have finished — или I finished? Теперь знаю',say:'Пятнадцать минут — и одной руной больше.'},
@@ -758,7 +774,7 @@ const sp=t=>esc(t).replace(/\{s\}/g,'<b>'+esc(S.spirit)+'</b>');
 const hmTs=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
 
 /* ---------- state ---------- */
-function def(){return {v:3,hero:'Бега',spirit:'Искра',intro:false,done:{},checks:{},notes:{},spells:{},riddles:{},honest:{},diary:{},bonus:{},letters:{},sync:{},sound:false,vibe:true,tm:{},fact:{},punct:{},moves:{},wake:{},sleep:{},push:{},pushRec:{},custom:[],awards:{},seenAw:{},ep:{},chest:{},links:{},dl:{},seenCh:{},cards:{},cardFor:{},dayCard:{},chestCard:{},pred:{},setDone:{},seenCard:{},log:{},mig:{},todoSrc:[],todoOwn:[],todoDone:{},todoHide:{}};}
+function def(){return {v:3,hero:'Бега',spirit:'Искра',intro:false,done:{},checks:{},notes:{},spells:{},riddles:{},honest:{},diary:{},bonus:{},letters:{},sync:{},sound:false,vibe:true,tm:{},fact:{},punct:{},moves:{},wake:{},sleep:{},push:{},pushRec:{},custom:[],awards:{},seenAw:{},ep:{},chest:{},links:{},dl:{},seenCh:{},cards:{},cardFor:{},dayCard:{},chestCard:{},pred:{},setDone:{},seenCard:{},log:{},mig:{},todoSrc:[],todoOwn:[],todoDone:{},todoHide:{},todoEdit:{},todoCom:{}};}
 function load(){
 const d=def();let o=null;
 try{o=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){o=null;}
@@ -800,11 +816,77 @@ function wakeOk(d){const b=anc(d,'wake');return !!(b&&S.wake[d]&&minOf(S.wake[d]
 function sleepOk(d){const b=anc(d,'sleep');return !!(b&&S.sleep[d]&&minOf(S.sleep[d],d)<=tm(b.from));}
 function regimeDay(d){const c=chOf(d);if(!c)return false;const as=c.plan.filter(b=>b.type==='wake'||b.type==='sleep');return as.length>0&&as.every(b=>b.type==='wake'?wakeOk(d):sleepOk(d));}
 function regime(){let d=today(),n=0;if(!regimeDay(d))d=add(d,-1);while(regimeDay(d)){n++;d=add(d,-1);}return n;}
+const soft=b=>!!(b&&b.ch&&b.from&&!b.any&&b.type!=='wake'&&b.type!=='sleep'&&(b.flex||b.type==='diary'||b.type==='ep'));
+const durOf=b=>b.to?Math.max(0,tm(b.to)-tm(b.from)):0;
 function overlap(b,date){
-if(!b.flex||b.any||!b.from||!b.ch)return null;
+if(!soft(b))return null;
 const base=tm(b.from);
-const nf=b.ch.plan.filter(x=>!x.flex&&!x.any&&x.from&&x.type!=='wake'&&x.type!=='sleep'&&tm(x.from)>=base).sort((a,c)=>tm(a.from)-tm(c.from))[0];
+const nf=b.ch.plan.filter(x=>!soft(x)&&!x.any&&x.from&&x.type!=='wake'&&x.type!=='sleep'&&tm(x.from)>=base).sort((a,c)=>tm(a.from)-tm(c.from))[0];
 if(!nf)return null;const m=Math.round(disp(b,date).e-disp(nf,date).f);return m>0?{t:nf.t,m}:null;
+}
+
+/* ---------- live schedule: start now, reorder, bedtime frame ---------- */
+function pendSoft(date,nm,keep){
+const c=chOf(date);if(!c)return [];
+let fr=-1;for(const b of c.plan){if(b.type==='quest'&&S.done[b.id]&&b.from&&!b.any){const f=disp(b,date).f;if(f>fr)fr=f;}}
+return c.plan.filter(b=>soft(b)&&!isDone(b,date)&&(b.id===keep||disp(b,date).e>nm||disp(b,date).f>fr)).sort((a,b)=>disp(a,date).f-disp(b,date).f);
+}
+function hardBusy(date,nm){
+const c=chOf(date),L=[];if(!c)return L;
+for(const b of c.plan){if(soft(b)||b.any||!b.from||b.type==='wake'||b.type==='sleep'||isDone(b,date))continue;const d=disp(b,date);if(d.e>d.f&&d.e>nm)L.push([d.f,d.e]);}
+for(const u of S.custom){if(u.date===date&&!u.done&&u.e>u.f&&u.f>nm)L.push([u.f,u.e]);}
+return L.sort((a,b)=>a[0]-b[0]);
+}
+function packFrom(date,list,t0){
+const mv=S.moves[date]||(S.moves[date]={}),busy=hardBusy(date,t0);let t=t0;
+for(const b of list){const du=durOf(b);let st=t,go=true;
+while(go){go=false;for(const h of busy){if(st<h[1]&&st+Math.max(du,1)>h[0]){st=h[1];go=true;}}}
+const m=Math.round(st-tm(b.from));if(m)mv[b.id]=m;else delete mv[b.id];t=st+du;}
+if(!Object.keys(mv).length)delete S.moves[date];
+}
+function frameOf(date){
+const c=chOf(date);if(!c)return null;const sl=c.plan.find(b=>b.type==='sleep');if(!sl)return null;
+const nm=nowMin(),lim=tm(sl.from),P=pendSoft(date,nm,null),ids=new Set(P.map(b=>b.id));
+let t=nm,out=[],slip=false;
+for(const b of P){const d=disp(b,date),du=durOf(b),T=S.tm[b.id],going=d.f<=nm&&d.e>nm&&T&&(T.run||T.acc);
+const st=going?nm:Math.max(t,d.f),en=going?Math.max(d.e,nm):st+du;if(st>d.f+3&&!going)slip=true;t=Math.max(t,en);if(en>lim)out.push(b);}
+const over=c.plan.filter(b=>b.type==='quest'&&!b.any&&!b.opt&&!S.done[b.id]&&b.from&&!ids.has(b.id)&&runId()!==b.id);
+return {lim,end:t,out,over,overMin:over.reduce((a,b)=>a+durOf(b),0),n:P.length,slip};
+}
+function frameHTML(date){
+if(date!==today()||S.sleep[date])return '';const F=frameOf(date);if(!F||(!F.n&&!F.over.length))return '';
+const bad=F.out.length>0;let h='<div class="frm'+(bad?' bad':'')+'">';
+if(!F.n)h+='По расписанию впереди ничего нет.';
+else if(bad)h+='<b>Не влезает до отбоя в '+hm(F.lim)+':</b> '+F.out.map(b=>'«'+esc(b.t)+'»'+(b.opt?' (по желанию)':'')).join(', ')+'. '+(F.slip?'Если продолжить с этой минуты, день кончится в ':'По расписанию день кончается в ')+hm(F.end)+'.';
+else h+=(F.slip?'Если продолжить с этой минуты, день кончится в <b>':'По расписанию день кончается в <b>')+hm(F.end)+'</b> · до отбоя в '+hm(F.lim)+' запас '+durTxt(F.lim-F.end)+'.';
+if(F.over.length)h+='<small>Выше остались неотмеченные: '+F.over.map(b=>'«'+esc(b.t)+'»').join(', ')+' — ещё '+durTxt(F.overMin)+'. Нажми в квесте «Начать сейчас», и он встанет на текущую минуту.</small>';
+if(S.moves[date]&&Object.keys(S.moves[date]).length)h+='<button type="button" class="lnk" data-a="unmove" style="margin-top:6px">вернуть исходное время</button>';
+return h+'</div>';
+}
+function startNow(id,timer){
+const b=BBY[id],date=today();
+if(!b||!b.ch||b.ch.date!==date||!soft(b)||isDone(b,date)){if(timer)startQ(id);return;}
+const nm=nowMin(),was=disp(b,date).f;
+if(timer&&!b.notime&&b.type==='quest')startQ(id);
+if(Math.abs(was-nm)<=3){render();return;}
+const rest=pendSoft(date,nm,id).filter(x=>x.id!==id);
+packFrom(date,[b].concat(rest),nm);
+save();render();buzz(20);
+const F=frameOf(date),d=disp(b,date);
+toast('«'+b.t+'» — с '+hm(d.f)+(d.e>d.f?' до '+hm(d.e):'')+'. '+(rest.length?'Остальное сдвинул за ним. ':'')+(F&&F.out.length?'До отбоя не влезает: '+F.out.length+' '+pl(F.out.length,['дело','дела','дел'])+'.':F?'День кончится в '+hm(F.end)+'.':''));
+}
+function moveQ(id,dir){
+const b=BBY[id],date=today();if(!b||!b.ch||b.ch.date!==date||!soft(b)||isDone(b,date))return;
+const nm=nowMin(),P=pendSoft(date,nm,id),i=P.findIndex(x=>x.id===id),j=i+dir;
+if(i<0||j<0||j>=P.length){toast(dir<0?'Выше некуда: это ближайшее дело':'Ниже некуда: это последнее дело');return;}
+const k=Math.min(i,j),a=P[k],z=P[k+1],t0=Math.max(disp(a,date).f,nm);
+packFrom(date,[z,a].concat(P.slice(k+2)),disp(a,date).f<nm?nm:disp(a,date).f);
+save();render();buzz(15);toast('Переставил: «'+z.t+'» теперь перед «'+a.t+'»');
+}
+function mvCtl(q,date,st){
+if(st!=='today'||!soft(q)||S.done[q.id])return '';
+const nm=nowMin(),d=disp(q,date),P=pendSoft(date,nm,q.id),i=P.findIndex(x=>x.id===q.id);
+return '<div class="mvr"><button type="button" class="sec2" data-a="qup" data-id="'+q.id+'"'+(i<=0?' disabled':'')+'>↑ Раньше</button><button type="button" class="sec2" data-a="qdown" data-id="'+q.id+'"'+(i<0||i>=P.length-1?' disabled':'')+'>↓ Позже</button></div>'+(Math.abs(d.f-nm)>3&&runId()!==q.id&&q.notime?'<button type="button" class="sec2" data-a="snow" data-id="'+q.id+'">Начать сейчас · сдвинуть расписание</button>':'');
 }
 
 /* ---------- light ---------- */
@@ -960,7 +1042,9 @@ $('#v-lib').innerHTML=h;
 }
 
 /* ---------- pending tasks ---------- */
-const todoAll=()=>(Array.isArray(S.todoSrc)?S.todoSrc:[]).concat(Array.isArray(S.todoOwn)?S.todoOwn:[]);
+const todoAll=()=>(Array.isArray(S.todoSrc)?S.todoSrc:[]).concat(Array.isArray(S.todoOwn)?S.todoOwn:[]).map(x=>{const e=(S.todoEdit||{})[x.id];return e?Object.assign({},x,{t:e.t||x.t,due:e.due!==undefined?e.due:x.due}):x;});
+const todoComs=id=>{const L=(S.todoCom||{})[id];return Array.isArray(L)?L:[];};
+const dmTs=ts=>{const d=new Date(ts);return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+' '+hmTs(ts);};
 const todoOpen=()=>todoAll().filter(x=>!S.todoDone[x.id]&&!(S.todoHide||{})[x.id]).sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:0);
 const todoBy=id=>todoAll().find(x=>x.id===id);
 function dueTxt(x){
@@ -974,7 +1058,7 @@ function todoCardHTML(date){
 if(date!==today())return '';
 const L=todoOpen(),done=todoAll().filter(x=>S.todoDone[x.id]).length;
 let h='<div class="sec card tdc"><span class="k">Висящие дела'+(L.length?' · '+L.length:'')+'</span>';
-if(L.length)h+='<ul class="tdl">'+L.map(x=>{const d=dueTxt(x);return '<li><button type="button" class="tdr'+(d.hot?' hot':'')+'" data-td="'+esc(x.id)+'"><span><b>'+esc(x.t)+'</b><small>'+esc(d.t)+'</small></span><em>›</em></button></li>';}).join('')+'</ul>';
+if(L.length)h+='<ul class="tdl">'+L.map(x=>{const d=dueTxt(x);return '<li><button type="button" class="tdr'+(d.hot?' hot':'')+'" data-td="'+esc(x.id)+'"><span><b>'+esc(x.t)+'</b><small>'+esc(d.t)+(todoComs(x.id).length?' · 💬 '+todoComs(x.id).length:'')+'</small></span><em>›</em></button></li>';}).join('')+'</ul>';
 else h+='<p class="tdm">Пусто. Если что-то висит — добавь, чтобы не держать в голове.</p>';
 h+='<div class="row"><button type="button" class="sec2" data-a="tdnew">+ Дело</button></div>';
 if(done)h+='<p class="tdm">Сделано: '+done+' · за каждое +5 света</p>';
@@ -983,8 +1067,13 @@ return h+'</div>';
 function todoHTML(id){
 const x=todoBy(id);if(!x)return '<p>Дело не найдено.</p><div class="acts"><button type="button" class="big" data-a="mclose">Закрыть</button></div>';
 const d=dueTxt(x),own=(S.todoOwn||[]).some(z=>z.id===id);
-return '<span class="mk">Висящее дело'+(own?'':' · от Гильдии')+'</span><h2>'+esc(x.t)+'</h2><p class="'+(d.hot?'dst bad':'dst')+'">'+esc(d.t)+'</p>'+(x.note?'<p style="text-align:left">'+esc(x.note).replace(/\n/g,'<br>')+'</p>':'')+'<div class="acts stick">'+(x.tel?'<a class="sec2 go" href="tel:'+esc(x.tel)+'">Позвонить</a>':'')+'<button type="button" class="big" data-a="tddone" data-id="'+esc(id)+'">Сделано · +5</button><button type="button" class="sec2" data-a="tddel" data-id="'+esc(id)+'">'+(ui.tdArm===id?'Точно удалить?':'Удалить')+'</button><button type="button" class="sec2" data-a="mclose">Закрыть</button></div>';
+return '<span class="mk">Висящее дело'+(own?'':' · от Гильдии')+'</span><h2>'+esc(x.t)+'</h2><p class="'+(d.hot?'dst bad':'dst')+'">'+esc(d.t)+'</p>'+(x.note?'<p style="text-align:left">'+esc(x.note).replace(/\n/g,'<br>')+'</p>':'')+todoComHTML(id)+'<div class="acts stick">'+(x.tel?'<a class="sec2 go" href="tel:'+esc(x.tel)+'">Позвонить</a>':'')+'<button type="button" class="big" data-a="tddone" data-id="'+esc(id)+'">Сделано · +5</button><button type="button" class="sec2" data-a="tdedit" data-id="'+esc(id)+'">Изменить название и срок</button><button type="button" class="sec2" data-a="tddel" data-id="'+esc(id)+'">'+(ui.tdArm===id?'Точно удалить?':'Удалить')+'</button><button type="button" class="sec2" data-a="mclose">Закрыть</button></div>';
 }
+function todoComHTML(id){
+const L=todoComs(id);
+return '<p class="h4" style="text-align:left;margin-top:14px">Комментарии'+(L.length?' · '+L.length:'')+'</p>'+(L.length?'<ul class="tcl">'+L.map((z,i)=>'<li><div><small>'+dmTs(z.t)+'</small><p>'+esc(z.x)+'</p></div><button type="button" data-a="tdcdel" data-id="'+esc(id)+'" data-i="'+i+'" aria-label="Удалить комментарий">×</button></li>').join('')+'</ul>':'')+'<textarea id="tdCom" maxlength="500" placeholder="Например: звонил, сказали прийти с паспортом" style="margin-top:10px;min-height:64px"></textarea><div class="row"><button type="button" class="sec2 go" data-a="tdcadd" data-id="'+esc(id)+'">Добавить комментарий</button></div>';
+}
+function todoEditHTML(id){const x=todoBy(id);if(!x)return todoHTML(id);return '<span class="mk">Изменить дело</span><label class="fld" for="tdIn">Название</label><input type="text" id="tdIn" maxlength="120" value="'+esc(x.t)+'"><label class="fld" for="tdDue">Срок (можно убрать)</label><input type="date" id="tdDue" value="'+esc(x.due||'')+'"><div class="acts stick"><button type="button" class="big" data-a="tdsave" data-id="'+esc(id)+'">Сохранить</button><button type="button" class="sec2" data-a="tdback" data-id="'+esc(id)+'">Назад</button></div>';}
 function todoNewHTML(){return '<span class="mk">Висящее дело</span><h2>Что висит?</h2><input type="text" id="tdIn" maxlength="120" placeholder="Например: сдать справку в деканат"><label class="fld" for="tdDue">Срок (по желанию)</label><input type="date" id="tdDue"><div class="acts stick"><button type="button" class="big" data-a="tdadd">Добавить</button><button type="button" class="sec2" data-a="mclose">Отмена</button></div>';}
 let tdAt=0;
 async function fetchTodo(){
@@ -1058,7 +1147,7 @@ const lg=Array.isArray(S.log[d])?S.log[d]:[];
 if(lg.length)m+='\n## Записи за день\n'+lg.map(z=>'- '+hmTs(z.t)+' — '+String(z.x).replace(/\s*\n\s*/g,' ')).join('\n')+'\n';
 m+='\n## Итог дня\n'+(S.diary[d]?(String(e.did||'').trim()||'Без отдельного текста — итог по записям дня.')+' (подведён в '+hmTs(e.t)+')':(lg.length?(recorded(d)?'Не подведён — день засчитан по записям.':'Ещё не подведён.'):'—'))+'\n';
 if(String(e.block||'').trim())m+='\n## Что помешало\n'+String(e.block).trim()+'\n';
-{const O=todoOpen(),DN=todoAll().filter(z=>S.todoDone[z.id]&&lday(S.todoDone[z.id])===d);if(O.length||DN.length)m+='\n## Висящие дела\n'+O.map(z=>'- '+z.t+(z.due?' (до '+z.due+')':'')).join('\n')+(O.length&&DN.length?'\n':'')+DN.map(z=>'- ✓ '+z.t+' — сделано '+hmTs(S.todoDone[z.id])).join('\n')+'\n';}
+{const O=todoOpen(),DN=todoAll().filter(z=>S.todoDone[z.id]&&lday(S.todoDone[z.id])===d);if(O.length||DN.length)m+='\n## Висящие дела\n'+O.map(z=>'- '+z.t+(z.due?' (до '+z.due+')':'')+todoComs(z.id).map(q=>'\n  - '+dmTs(q.t)+': '+String(q.x).replace(/\n/g,' ')).join('')).join('\n')+(O.length&&DN.length?'\n':'')+DN.map(z=>'- ✓ '+z.t+' — сделано '+hmTs(S.todoDone[z.id])).join('\n')+'\n';}
 m+='\n## План и факт\n| Время | Дело | План | Факт | Статус |\n|---|---|---|---|---|\n';
 for(const b of dayBlocks(d)){
 if(b.type!=='quest'&&b.type!=='own'&&b.type!=='dl')continue;
@@ -1069,7 +1158,7 @@ if(b.type==='own'){const a=S.awards[b.id];st+=a?' · оценено +'+a.l:' · 
 if(b.type==='quest'&&S.punct[b.id])st+=' · начат вовремя';
 m+='| '+time+' | '+String(name).replace(/\|/g,'/')+' | '+plan+' | '+fct+' | '+st+' |\n';
 }
-const notes=c?c.plan.filter(b=>b.type==='quest'&&String(S.notes[b.id]||'').trim()):[];
+const notes=(c?c.plan.filter(b=>b.type==='quest'):[]).concat(S.custom.filter(u=>u.date===d)).filter(b=>String(S.notes[b.id]||'').trim());
 if(notes.length)m+='\n## Заметки\n'+notes.map(b=>'- '+b.t+': '+String(S.notes[b.id]).replace(/\n/g,' ')).join('\n')+'\n';
 const sps=c?c.plan.filter(b=>b.type==='quest'&&S.done[b.id]&&String(S.spells[b.id]||'').trim()):[];
 if(sps.length)m+='\n## Заклинания\n'+sps.map(b=>'- '+b.t+': «'+S.spells[b.id]+'»').join('\n')+'\n';
@@ -1335,7 +1424,8 @@ const d=disp(b,date),done=isDone(b,date);
 const tc=b.any?'<time class="lab">'+esc(b.lab||'')+'</time>':'<time>'+hm(d.f)+(d.e>d.f?'<small>'+hm(d.e)+'</small>':'')+'</time>';
 const cur=st==='today'&&!b.any&&d.e>d.f&&nm>=d.f&&nm<d.e;
 const over=st==='today'&&!b.any&&d.e>d.f&&nm>=d.e;
-let cls='tr t-'+b.type+(done?' done':'')+(r===b.id?' run':cur&&!done?' cur':'')+(st==='future'?' lock':'');
+const slb=st==='today'&&b.ch?b.ch.plan.find(x=>x.type==='sleep'):null,oof=!!(slb&&!done&&soft(b)&&d.e>tm(slb.from)&&(d.e>nm||b.type==='diary'||b.type==='ep'));
+let cls='tr t-'+b.type+(done?' done':'')+(r===b.id?' run':cur&&!done?' cur':'')+(st==='future'?' lock':'')+(oof?' oof':'');
 if(!done&&(b.type==='quest'||b.type==='own')&&(over||st==='past'))cls+=' over';
 const prog=cur&&!done?'<span class="pbar"><i style="width:'+Math.max(2,Math.round((nm-d.f)/(d.e-d.f)*100))+'%"></i></span>':'';
 let inner='';
@@ -1344,7 +1434,8 @@ if(b.type==='quest'){
 const bg=[tbg(b.id)];
 if(done&&S.fact[b.id])bg.push('<span class="bg">факт '+durTxt(S.fact[b.id])+'</span>');
 if(S.punct[b.id])bg.push('<span class="bg gold">⏱ вовремя</span>');
-if(d.mv)bg.push('<span class="bg">сдвинут +'+d.mv+'</span>');
+if(d.mv&&!done)bg.push('<span class="bg">сдвинут '+(d.mv>0?'+':'−')+durTxt(Math.abs(d.mv))+'</span>');
+if(oof)bg.push('<span class="bg warn">⚠ после отбоя</span>');
 const ov=overlap(b,date);if(ov&&!done)bg.push('<span class="bg warn">⚠ залезает на «'+esc(ov.t)+'» на '+ov.m+' мин</span>');
 if(cur&&!done&&r!==b.id)bg.push('<span class="bg gold">сейчас · ещё '+durTxt(d.e-nm)+'</span>');
 const bgs=bg.filter(Boolean);
@@ -1355,7 +1446,7 @@ if(done&&S.fact[u.id])bg.push('<span class="bg">факт '+durTxt(S.fact[u.id])+
 bg.push(aw?'<span class="bg gold">Гильдия: +'+aw.l+'</span>':'<span class="bg lil">⚖ ждёт оценки Гильдии</span>');
 inner='<button type="button" class="bd own" data-u="'+u.id+'"><span class="ic">'+icon('quill')+'</span><span class="tx"><span class="k">Своя задача · '+durTxt(u.e-u.f)+'</span><b>'+esc(u.t)+'</b><span class="bgs">'+bg.filter(Boolean).join('')+'</span></span>'+(done?okIcon:'<span></span>')+prog+'</button>';
 }else if(b.type==='event'||b.type==='meal'){
-inner='<div class="bd ev"><b>'+esc(b.t)+'</b>'+(b.sub?'<span class="tk">'+esc(b.sub)+'</span>':'')+'</div>';
+inner='<div class="bd ev"><span><b>'+esc(b.t)+'</b>'+(b.sub?'<span class="tk">'+esc(b.sub)+'</span>':'')+(oof?'<span class="tk" style="color:var(--coral)">⚠ после отбоя</span>':'')+'</span>'+(st==='today'&&soft(b)&&Math.abs(d.f-nm)>3&&(d.e>nm||(b.type==='meal'&&d.f>nm-180))?'<button type="button" class="snb" data-a="snow" data-id="'+b.id+'">▶ сейчас</button>':'')+'</div>';
 }else if(b.type==='dl'){
 inner='<div class="bd flat dlr"><span class="tx"><span class="k">Дедлайн '+esc(b.dl||'')+'</span><b>'+esc(b.t)+'</b>'+(b.sub?'<span class="tk">'+esc(b.sub)+'</span>':'')+'</span><button type="button" class="tg'+(done?' on':'')+'" data-a="dl" data-id="'+b.id+'"'+(st==='future'?' disabled':'')+'>'+(done?'✓ Сдано':'Сдано?')+'</button></div>';
 }else if(b.type==='diary'){
@@ -1443,7 +1534,7 @@ h+=ringHTML(date);
 h+=todoCardHTML(date);
 h+=oracleHTML(date);
 h+=honestHTML(date);
-h+='<div class="sec"><div class="sech"><h2>Расписание</h2><span>'+(date===t?'сегодня':dshort(date))+'</span></div>'+tlHTML(date)+(date>=t?'<button type="button" class="addb" data-a="uadd">+ Своя задача</button>':'')+'</div>';
+h+='<div class="sec"><div class="sech"><h2>Расписание</h2><span>'+(date===t?'сегодня':dshort(date))+'</span></div>'+frameHTML(date)+tlHTML(date)+(date>=t?'<button type="button" class="addb" data-a="uadd">+ Своя задача</button>':'')+'</div>';
 if(c&&c.riddle){
 const r=c.riddle,ans=S.riddles[c.id],fut=date>t;
 h+='<div class="sec card rid"><span class="k">Загадка: '+esc(S.spirit)+' спрашивает · +10</span><p class="qq">'+esc(r.q)+'</p><div class="opts'+(r.o.some(o=>o.length>14)?' wide':'')+'">'+r.o.map((o,k)=>{let cl='';if(ans){if(k===r.a)cl=' right';else if(k===ans.pick)cl=' wrong';}return '<button type="button" class="opt'+cl+'" data-o="'+k+'"'+(ans||fut?' disabled':'')+'>'+esc(o)+'</button>';}).join('')+'</div>'+(ans?'<p class="expl">'+(ans.ok?'<b style="color:var(--mana)">Верно!</b> ':'<b style="color:var(--coral)">Мимо.</b> ')+esc(r.e)+'</p>':fut?'<p class="expl">Откроется '+WDTO[parse(date).getDay()]+'.</p>':'')+'</div>';
@@ -1516,9 +1607,9 @@ function portalsHTML(ps){
 if(!ps||!ps.length)return '';
 return '<div class="ports">'+ps.map(k=>{const L=LINKS[k];if(!L)return '';const u=L.user?S.links[k]:L.u;return u?'<a class="port" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(L.n)+' ↗</a>':'<button type="button" class="port add" data-a="link" data-k="'+k+'">+ '+esc(L.n)+': вставить ссылку</button>';}).join('')+'</div>';
 }
-function timerBox(id,label){
+function timerBox(id,label,shift){
 const r=runId()===id,ms=elMs(id);
-return '<div class="tbox">'+(r?'<span class="nk">Идёт · '+esc(label)+'</span><div class="big-t tmr" data-tid="'+id+'">'+fmtEl(ms)+'</div><button type="button" class="sec2" data-a="pause" data-id="'+id+'">Пауза</button>':ms?'<span class="nk">На паузе · '+fmtEl(ms)+'</span><button type="button" class="sec2 go" data-a="start" data-id="'+id+'">▶ Продолжить</button>':'<button type="button" class="sec2 go" data-a="start" data-id="'+id+'">▶ Начать — таймер посчитает время</button>')+'</div>';
+return '<div class="tbox">'+(r?'<span class="nk">Идёт · '+esc(label)+'</span><div class="big-t tmr" data-tid="'+id+'">'+fmtEl(ms)+'</div><button type="button" class="sec2" data-a="pause" data-id="'+id+'">Пауза</button>':ms?'<span class="nk">На паузе · '+fmtEl(ms)+'</span><button type="button" class="sec2 go" data-a="start" data-id="'+id+'">▶ Продолжить</button>':'<button type="button" class="sec2 go" data-a="start" data-id="'+id+'">'+(shift?'▶ Начать сейчас — расписание сдвинется':'▶ Начать — таймер посчитает время')+'</button>')+'</div>';
 }
 function questSheet(q,date,st){
 const d=disp(q,date),done=S.done[q.id],ck=Array.isArray(S.checks[q.id])?S.checks[q.id]:[];
@@ -1526,12 +1617,12 @@ let h='<div class="shh"><span class="ic">'+icon(q.art)+'</span><div><span class=
 h+='<p class="task">'+esc(q.task)+'</p><p class="flav">'+sp(q.fl)+'</p>'+portalsHTML(q.portals);
 if(q.ask){const L=LINKS[q.askTo];h+='<div class="askb"><p class="h4">Запрос для чата</p><p>Готовое первое сообщение'+(L?' · '+esc(L.n.charAt(0).toLowerCase()+L.n.slice(1)):'')+'. Скопируй, открой чат и вставь.</p><div class="row"><button type="button" class="sec2 go" data-a="askcopy">Скопировать запрос</button></div><details class="askd"><summary>Показать текст</summary><div class="askt">'+esc(q.ask)+'</div></details></div>';}
 h+='<p class="h4">Что сделать</p><ul class="steps">'+q.steps.map((s,k)=>'<li><button type="button" class="step" data-step="'+k+'" aria-pressed="'+(!!ck[k])+'"'+(st==='future'?' disabled':'')+'><span class="bx">'+check+'</span><span>'+esc(s)+'</span></button></li>').join('')+'</ul>';
-if(q.notes)h+='<label class="fld" for="ntIn">Заметки</label><textarea id="ntIn" placeholder="'+esc(q.notes)+'"'+(st==='future'?' disabled':'')+'>'+esc(S.notes[q.id]||'')+'</textarea>';
+h+='<label class="fld" for="ntIn">Заметки</label><textarea id="ntIn" placeholder="'+esc(q.notes||'Что сделал, что осталось, что было трудно')+'"'+(st==='future'?' disabled':'')+'>'+esc(S.notes[q.id]||'')+'</textarea>';
 if(q.push){const rec=pushRecord();h+='<label class="fld" for="puIn">Сколько раз отжался?'+(rec?' <span>рекорд: '+rec+'</span>':'')+'</label><input type="number" id="puIn" inputmode="numeric" min="1" max="999" placeholder="число" value="'+(S.push[date]||'')+'"'+(done||st==='future'?' disabled':'')+'>';}
 h+='<div class="rewl">'+icon(q.art)+'<div>'+ART[q.art].n+'</div><span style="margin-left:auto">+'+q.xp+'</span></div><div class="acts">';
 if(st==='future')h+='<div class="lockn">Квест откроется '+WDTO[parse(date).getDay()]+'</div>';
 else if(done){h+='<div class="donen">Пройдено · '+hmTs(done)+(String(S.spells[q.id]||'').trim()?'<p>Заклинание: '+esc(S.spells[q.id])+'</p>':'')+'</div>'+(askFact(q)?factHTML(q.id)+'<button type="button" class="sec2" data-a="fsave" data-id="'+q.id+'">Сохранить время</button>':'')+'<button type="button" class="link" data-a="undo">Снять отметку</button>';}
-else{if(!q.notime)h+=timerBox(q.id,q.t);h+='<button type="button" class="big" data-a="done">Готово <span style="font-size:15px;opacity:.75">+'+q.xp+'</span></button>';}
+else{if(!q.notime)h+=timerBox(q.id,q.t,st==='today'&&soft(q)&&Math.abs(d.f-nowMin())>3);h+=mvCtl(q,date,st);h+='<button type="button" class="big" data-a="done">Готово <span style="font-size:15px;opacity:.75">+'+q.xp+'</span></button>';}
 return h+'</div>';
 }
 function ownSheet(b,date,st){
@@ -1541,6 +1632,7 @@ h+='<p class="flav">'+(aw?'Гильдия оценила: <b>+'+aw.l+' свет�
 if(u.done){h+='<div class="donen">Сделано · '+hmTs(u.done)+'</div>'+factHTML(u.id)+'<button type="button" class="sec2" data-a="fsave" data-id="'+u.id+'">Сохранить время</button><button type="button" class="link" data-a="uundo" data-id="'+u.id+'">Снять отметку</button>';}
 else if(st!=='future'){h+=timerBox(u.id,u.t)+'<button type="button" class="big" data-a="done">Готово</button>';}
 else h+='<div class="lockn">Это задача на '+dshort(u.date)+'</div>';
+h+='<label class="fld" for="ntIn" style="text-align:left">Заметки</label><textarea id="ntIn" placeholder="Что это было и что получилось">'+esc(S.notes[u.id]||'')+'</textarea>';
 h+='<div class="row"><button type="button" class="sec2" data-a="uedit" data-id="'+u.id+'">Изменить</button><button type="button" class="sec2 del" data-a="udel" data-id="'+u.id+'">'+(ui.delArm===u.id?'Точно удалить?':'Удалить')+'</button></div>';
 return h+'</div>';
 }
@@ -1653,9 +1745,9 @@ ns.forEach(st=>pushModal(setHTML(st),sparkle));
 }
 function lateShift(){
 const date=today(),c=chOf(date);if(!c)return;const nm=nowMin();
-const fx=c.plan.filter(b=>!b.flex&&!b.any&&b.from&&b.type!=='sleep'&&b.type!=='wake').map(b=>disp(b,date).f).filter(f=>f>nm).sort((a,b)=>a-b);
+const fx=c.plan.filter(b=>!soft(b)&&!b.any&&b.from&&b.type!=='sleep'&&b.type!=='wake').map(b=>disp(b,date).f).filter(f=>f>nm).sort((a,b)=>a-b);
 const lim=fx.length?fx[0]:Infinity,mv=S.moves[date]||(S.moves[date]={});let n=0;
-for(const b of c.plan){if(!b.flex||b.any||isDone(b,date))continue;const d=disp(b,date);if(d.e>nm-30&&d.f<lim){mv[b.id]=(mv[b.id]||0)+30;n++;}}
+for(const b of c.plan){if(!soft(b)||isDone(b,date))continue;const d=disp(b,date);if((d.e>nm-30||((b.type==='diary'||b.type==='ep')&&d.f>=nm-30))&&d.f<lim){mv[b.id]=(mv[b.id]||0)+30;n++;}}
 if(!n&&!Object.keys(mv).length)delete S.moves[date];
 save();render();buzz(20);
 toast(n?'Сдвинул '+n+' '+pl(n,['дело','дела','дел'])+' на 30 минут. Пары и уроки остались на месте':'Сдвигать нечего: дальше фиксированные дела');
@@ -1715,7 +1807,9 @@ else if(k==='done'){if(QBY[ui.sheet])complete(ui.sheet);else ownDone(ui.sheet);}
 else if(k==='fin'){const id=a.dataset.id;if(QBY[id]){const q=QBY[id];if(q.push||q.notes){openSheet(id);return;}complete(id);}else ownDone(id);}
 else if(k==='undo'){const id=ui.sheet;delete S.done[id];delete S.spells[id];save();render();toast('Отметка снята');syncSoon();}
 else if(k==='uundo'){const u=S.custom.find(z=>z.id===a.dataset.id);if(u){u.done=0;save();render();toast('Отметка снята');syncSoon();}}
-else if(k==='start'){const id=a.dataset.id,b=blockAny(id);if(b&&b.notime){openSheet(id);return;}startQ(id);render();syncSoon(6000);}
+else if(k==='start'){const id=a.dataset.id,b=blockAny(id);if(b&&b.notime){openSheet(id);return;}const T0=S.tm[id];if(b&&b.type==='quest'&&!(T0&&(T0.run||T0.acc)))startNow(id,true);else startQ(id);render();syncSoon(6000);}
+else if(k==='snow'){startNow(a.dataset.id,false);if(ui.sheet)renderSheet(true);syncSoon(4000);}
+else if(k==='qup'||k==='qdown'){moveQ(a.dataset.id,k==='qup'?-1:1);if(ui.sheet)renderSheet(true);syncSoon(4000);}
 else if(k==='open'){openSheet(a.dataset.id);}
 else if(k==='pause'){pauseQ(a.dataset.id);render();toast('Пауза. Продолжишь — время доплюсуется');syncSoon(6000);}
 else if(k==='late'){lateShift();syncSoon();}
@@ -1740,6 +1834,10 @@ else if(k==='logopen'){ui.logArm=null;pushModal(logHTML(),()=>{const i=$('#lgIn'
 else if(k==='logsave')logSave();
 else if(k==='tdnew'){pushModal(todoNewHTML(),()=>{const i=$('#tdIn');if(i)setTimeout(()=>{try{i.focus();}catch(e){}},200);});}
 else if(k==='tdadd'){const v=(($('#tdIn')||{}).value||'').trim(),due=(($('#tdDue')||{}).value||'').trim();if(!v){toast('Напиши, что висит');const i=$('#tdIn');if(i)i.focus();return;}if(!Array.isArray(S.todoOwn))S.todoOwn=[];S.todoOwn.push({id:'u-'+Date.now().toString(36),t:v.slice(0,120),due:/^\d{4}-\d\d-\d\d$/.test(due)?due:'',note:'',c:Date.now()});save();nextModal();render();buzz(15);toast('Добавлено в висящие дела');syncSoon();}
+else if(k==='tdedit'||k==='tdback'){const id=a.dataset.id,box=$('#modal .in');ui.tdArm=null;if(box)box.innerHTML=k==='tdedit'?todoEditHTML(id):todoHTML(id);}
+else if(k==='tdsave'){const id=a.dataset.id,v=(($('#tdIn')||{}).value||'').trim(),due=(($('#tdDue')||{}).value||'').trim(),dd=/^\d{4}-\d\d-\d\d$/.test(due)?due:'';if(!v){toast('Название не может быть пустым');return;}const o=(S.todoOwn||[]).find(z=>z.id===id);if(o){o.t=v.slice(0,120);o.due=dd;}else{if(!S.todoEdit||typeof S.todoEdit!=='object')S.todoEdit={};S.todoEdit[id]={t:v.slice(0,120),due:dd};}save();render();const box=$('#modal .in');if(box)box.innerHTML=todoHTML(id);toast('Сохранено');syncSoon();}
+else if(k==='tdcadd'){const id=a.dataset.id,v=(($('#tdCom')||{}).value||'').trim();if(!v){toast('Напиши комментарий');const i=$('#tdCom');if(i)i.focus();return;}if(!S.todoCom||typeof S.todoCom!=='object')S.todoCom={};(S.todoCom[id]||(S.todoCom[id]=[])).push({t:Date.now(),x:v.slice(0,500)});save();render();const box=$('#modal .in');if(box)box.innerHTML=todoHTML(id);buzz(15);toast('Комментарий добавлен');syncSoon();}
+else if(k==='tdcdel'){const id=a.dataset.id,i=+a.dataset.i,L=todoComs(id);if(i>=0&&i<L.length){L.splice(i,1);save();render();const box=$('#modal .in');if(box)box.innerHTML=todoHTML(id);toast('Комментарий удалён');syncSoon();}}
 else if(k==='tddone'){const id=a.dataset.id;if(!todoBy(id)||S.todoDone[id])return;const before=xpAll();S.todoDone[id]=Date.now();save();nextModal();render();chime();buzz([20,40,20]);toast('Сделано! +5 света');gainCheck(before);syncSoon();}
 else if(k==='tddel'){const id=a.dataset.id;if(ui.tdArm!==id){ui.tdArm=id;const box=$('#modal .in');if(box)box.innerHTML=todoHTML(id);return;}if((S.todoOwn||[]).some(z=>z.id===id))S.todoOwn=S.todoOwn.filter(z=>z.id!==id);else{if(!S.todoHide||typeof S.todoHide!=='object')S.todoHide={};S.todoHide[id]=Date.now();}ui.tdArm=null;save();nextModal();render();toast('Удалено');syncSoon();}
 else if(k==='sumopen'){pushModal(sumHTML(),()=>{const i=$('#smIn');if(i&&!i.value)setTimeout(()=>{try{i.focus();}catch(e){}},200);});}
