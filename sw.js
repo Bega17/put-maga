@@ -1,5 +1,5 @@
 // Network first: always try the fresh version, fall back to the saved copy offline.
-const CACHE = 'puty-maga-v20';
+const CACHE = 'puty-maga-v21';
 const CORE = ['./', './index.html', './cards.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
