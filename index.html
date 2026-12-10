@@ -1056,6 +1056,7 @@ function chDone(c){const qs=c.plan.filter(b=>b.type==='quest'&&!b.opt);return qs
 function mainDone(c){const qs=c.plan.filter(b=>b.type==='quest'),m=qs.filter(q=>q.kind==='main'&&!q.opt);return m.length?m.every(q=>S.done[q.id]):qs.some(q=>S.done[q.id]);}
 const chestL=d=>{const c=S.chest[d];return c&&c.l>0&&c.l<=30?c.l:0;};
 const awardL=u=>{const a=S.awards[u.id];return u.done&&a?a.l:0;};
+const ownSpL=u=>u.done&&String(S.spells[u.id]||'').trim()?5:0;
 const qLight=q=>q.xp+(String(S.spells[q.id]||'').trim()?5:0)+(S.punct[q.id]?3:0);
 function xpAll(){
 let x=S.intro?5:0;
@@ -1069,7 +1070,7 @@ for(const d in S.wake)if(wakeOk(d))x+=5;
 for(const d in S.sleep)if(sleepOk(d))x+=5;
 for(const d in S.pushRec)if(S.pushRec[d])x+=5;
 for(const d in S.chest)x+=chestL(d);
-for(const u of S.custom)x+=awardL(u);
+for(const u of S.custom)x+=awardL(u)+ownSpL(u);
 for(const st of CD.sets)if(setFull(st.id))x+=25;
 x+=5*Object.keys(S.todoDone).length;
 return x;
@@ -1080,7 +1081,7 @@ if(c){for(const b of c.plan)if(b.type==='quest'&&S.done[b.id])x+=qLight(b);const
 if(recorded(d))x+=10;
 if(wakeOk(d))x+=5;if(sleepOk(d))x+=5;if(S.pushRec[d])x+=5;x+=chestL(d);
 const bn=Math.round(+S.bonus[d]||0);if(bn>0&&bn<=100)x+=bn;
-for(const u of S.custom)if(u.date===d)x+=awardL(u);
+for(const u of S.custom)if(u.date===d)x+=awardL(u)+ownSpL(u);
 for(const id in S.todoDone)if(lday(S.todoDone[id])===d)x+=5;
 return x;
 }
@@ -1322,8 +1323,8 @@ m+='| '+time+' | '+String(name).replace(/\|/g,'/')+' | '+plan+' | '+fct+' | '+st
 }
 const notes=(c?c.plan.filter(b=>b.type==='quest'):[]).concat(S.custom.filter(u=>u.date===d)).filter(b=>String(S.notes[b.id]||'').trim());
 if(notes.length)m+='\n## Заметки\n'+notes.map(b=>'- '+b.t+': '+String(S.notes[b.id]).replace(/\n/g,' ')).join('\n')+'\n';
-const sps=c?c.plan.filter(b=>b.type==='quest'&&S.done[b.id]&&String(S.spells[b.id]||'').trim()):[];
-if(sps.length)m+='\n## Заклинания\n'+sps.map(b=>'- '+b.t+': «'+S.spells[b.id]+'»').join('\n')+'\n';
+const sps=(c?c.plan.filter(b=>b.type==='quest'&&S.done[b.id]):[]).concat(S.custom.filter(u=>u.date===d&&u.done)).filter(b=>String(S.spells[b.id]||'').trim());
+if(sps.length)m+='\n## Заклинания\n'+sps.map(b=>'- '+(b.type?'':'Своя: ')+b.t+': «'+S.spells[b.id]+'»').join('\n')+'\n';
 m+='\n## Из игры\n';
 const r=c&&S.riddles[c.id];if(r)m+='- Загадка: '+(r.ok?'верно':'мимо')+'\n';
 if(S.honest[d])m+='- Честная строка: «'+S.honest[d]+'»\n';
@@ -1796,7 +1797,9 @@ const x=xpAll(),ri=rankOf(x);
 let h='<h1>Сумка</h1><div class="sec stats"><div class="stat"><b>'+x+'</b><span>света</span></div><div class="stat"><b>'+lvlOf(x)+'</b><span>уровень</span></div><div class="stat"><b>'+streak()+'</b><span>дней подряд</span></div><div class="stat"><b>'+regime()+'</b><span>режим</span></div><div class="stat"><b>'+pushRecord()+'</b><span>рекорд отжиманий</span></div><div class="stat"><b>'+epCount()+'</b><span>серий Фрирен</span></div></div>';
 const keys=Object.keys(ART),own=keys.filter(owned).length;
 h+='<div class="sec"><div class="sech"><h2>Находки</h2><span>'+own+' из '+keys.length+'</span></div><div class="arts">'+keys.map(k=>{const o=owned(k);return '<button type="button" class="art'+(o?'':' off')+'" data-art="'+k+'">'+icon(k)+'<b>'+(o?ART[k].n:'???')+'</b></button>';}).join('')+'</div></div>';
-const spells=QS.filter(q=>S.done[q.id]&&String(S.spells[q.id]||'').trim()).map(q=>[q.ch.num+' · '+q.t,S.spells[q.id]]);
+const spells=QS.filter(q=>S.done[q.id]&&String(S.spells[q.id]||'').trim()).map(q=>[q.ch.num+' · '+q.t,S.spells[q.id],q.ch.date]);
+for(const u of S.custom)if(u.done&&String(S.spells[u.id]||'').trim())spells.push(['Своя задача · '+dshort(u.date)+' · '+u.t,S.spells[u.id],u.date+'~']);
+spells.sort((a,b)=>a[2]<b[2]?-1:a[2]>b[2]?1:0);
 for(const id in S.done)if(!QBY[id]&&LEG[id]&&String(S.spells[id]||'').trim())spells.push(['Пробный путь · '+LEG[id][0],S.spells[id]]);
 h+='<div class="sec"><div class="sech"><h2>Гримуар</h2><span>'+spells.length+' '+pl(spells.length,['заклинание','заклинания','заклинаний'])+'</span></div><div class="card">'+(spells.length?spells.map(s=>'<div class="spl"><small>'+esc(s[0])+'</small><p>'+esc(s[1])+'</p></div>').join(''):'<p class="empty">Пока пусто. После квеста запиши, что ты теперь умеешь, — это и есть заклинание.</p>')+'</div></div>';
 const ck=Object.keys(S.chest).sort();
@@ -1858,7 +1861,7 @@ function ownSheet(b,date,st){
 const u=b.u,aw=S.awards[u.id];
 let h='<div class="shh"><span class="ic">'+icon('quill')+'</span><div><span class="k">Своя задача · '+hm(u.f)+'–'+hm(u.e)+' · '+dshort(u.date)+'</span><h3>'+esc(u.t)+'</h3></div><button type="button" class="x" data-a="close" aria-label="Закрыть">×</button></div>';
 h+='<p class="flav">'+(aw?'Гильдия оценила: <b>+'+aw.l+' света</b>'+(aw.why?' — '+esc(aw.why):''):'Свет за свою задачу ставит Гильдия: Claude оценит её, когда будете планировать следующий день.')+'</p><div class="acts">';
-if(u.done){h+='<div class="donen">Сделано · '+hmTs(u.done)+'</div>'+factHTML(u.id)+'<button type="button" class="sec2" data-a="fsave" data-id="'+u.id+'">Сохранить время</button><button type="button" class="link" data-a="uundo" data-id="'+u.id+'">Снять отметку</button>';}
+if(u.done){h+='<div class="donen">Сделано · '+hmTs(u.done)+'</div><label class="fld" for="spOwn" style="text-align:left">Заклинание: что ты теперь умеешь <span>+5</span></label><textarea id="spOwn" maxlength="200" rows="2" style="min-height:66px" placeholder="Например: теперь знаю, как …">'+esc(S.spells[u.id]||'')+'</textarea>'+factHTML(u.id)+'<button type="button" class="sec2" data-a="fsave" data-id="'+u.id+'">Сохранить</button><button type="button" class="link" data-a="uundo" data-id="'+u.id+'">Снять отметку</button>';}
 else if(st!=='future'){h+=timerBox(u.id,u.t)+'<button type="button" class="big" data-a="done">Готово</button>';}
 else h+='<div class="lockn">Это задача на '+dshort(u.date)+'</div>';
 h+='<label class="fld" for="ntIn" style="text-align:left">Заметки</label><textarea id="ntIn" placeholder="Что это было и что получилось">'+esc(S.notes[u.id]||'')+'</textarea>';
@@ -1910,7 +1913,7 @@ h+='<label class="fld" for="spIn">'+esc(q.spellQ||'Что ты теперь ум
 if(askFact(q))h+=atHTML(q)+factHTML(q.id);
 return h+'<div class="acts stick"><button type="button" class="big" data-a="claim">Забрать</button></div>';
 }
-function ownDoneHTML(u){return '<span class="mk">Задача закрыта</span><div class="mart pop">'+icon('quill')+'</div><h2>'+esc(u.t)+'</h2><p>Свет за свою задачу поставит Гильдия, когда Claude прочитает дневник.</p>'+factHTML(u.id)+'<div class="acts stick"><button type="button" class="big" data-a="claim">Готово</button></div>';}
+function ownDoneHTML(u){return '<span class="mk">Задача закрыта</span><div class="mart pop">'+icon('quill')+'</div><h2>'+esc(u.t)+'</h2><p>Свет за свою задачу поставит Гильдия, когда Claude прочитает дневник.</p><label class="fld" for="spIn">Что ты теперь умеешь? Это заклинание для гримуара <span>+5</span></label><textarea id="spIn" maxlength="200" rows="2" style="min-height:66px" placeholder="Например: теперь знаю, как …"></textarea>'+factHTML(u.id)+'<div class="acts stick"><button type="button" class="big" data-a="claim">Готово</button></div>';}
 function awardHTML(u,a){return '<span class="mk">Гильдия оценила</span><div class="mart pop">'+icon('seal')+'</div><h2>'+esc(u.t)+'</h2>'+(a.why?'<p>'+esc(a.why)+'</p>':'')+'<div class="gain">'+(a.l?'+'+a.l+' света':'без света')+'</div><div class="acts"><button type="button" class="big" data-a="mclose">Принять</button></div>';}
 function levelHTML(rankUp,ri,lv){return '<span class="mk">'+(rankUp?'Новый ранг':'Новый уровень')+'</span><div class="mart pop"><svg viewBox="0 0 120 120" aria-hidden="true">'+sigil(ri,lv)+'</svg></div><h2>'+(rankUp?RANKS[ri][1]:'Уровень '+lv)+'</h2><p>'+(rankUp?esc(S.spirit)+' светит ярче. Гильдия заметила твой путь.':'Фонарь стал чуть ярче.')+'</p><div class="acts"><button type="button" class="big" data-a="mclose">Дальше</button></div>';}
 function chapterHTML(c){return '<span class="mk">'+c.num+(c.id==='p'?' пройден':' пройдена')+' · +20 света</span><div class="ibuddy">'+buddySVG(true,'cb')+'</div><h2>'+esc(c.title)+'</h2><p>'+sp(c.end)+'</p><div class="acts"><button type="button" class="big" data-a="mclose">Дальше</button></div>';}
@@ -1961,12 +1964,12 @@ pushModal(ownDoneHTML(u),sparkle);
 function claim(read){
 const f=ui.flow;if(!f){nextModal();return;}
 const v=(($('#spIn')||{}).value||'').trim();
-if(v&&!f.own)S.spells[f.id]=v.slice(0,200);
+if(v)S.spells[f.id]=v.slice(0,200);
 readFact(f.id);if(!f.own)readAt(f.id,false);
 save();ui.flow=null;
 if(read&&f.card)ui.mq.unshift({html:cardHTML(f.card,true)});
 nextModal();render();syncSoon();
-if(f.own)return;
+if(f.own){gainCheck(f.before);return;}
 const ns=newSets();save();
 gainCheck(f.before);
 const q=QBY[f.id];if(q&&!f.was&&chDone(q.ch))pushModal(chapterHTML(q.ch),sparkle);
@@ -2035,7 +2038,7 @@ else if(k==='close')closeSheet();
 else if(k==='done'){if(QBY[ui.sheet])complete(ui.sheet);else ownDone(ui.sheet);}
 else if(k==='fin'){const id=a.dataset.id;if(QBY[id]){const q=QBY[id];if(q.push||q.notes){openSheet(id);return;}complete(id);}else ownDone(id);}
 else if(k==='undo'){const id=ui.sheet;delete S.done[id];delete S.spells[id];delete S.at[id];save();render();toast('Отметка снята');syncSoon();}
-else if(k==='uundo'){const u=S.custom.find(z=>z.id===a.dataset.id);if(u){u.done=0;save();render();toast('Отметка снята');syncSoon();}}
+else if(k==='uundo'){const u=S.custom.find(z=>z.id===a.dataset.id);if(u){u.done=0;delete S.spells[u.id];save();render();toast('Отметка снята');syncSoon();}}
 else if(k==='start'){const id=a.dataset.id,b=blockAny(id);if(b&&b.notime){openSheet(id);return;}const T0=S.tm[id];if(b&&b.type==='quest'&&!(T0&&(T0.run||T0.acc)))startNow(id,true);else startQ(id);render();syncSoon(6000);}
 else if(k==='snow'){startNow(a.dataset.id,false);if(ui.sheet)renderSheet(true);syncSoon(4000);}
 else if(k==='qup'||k==='qdown'){moveQ(a.dataset.id,k==='qup'?-1:1);if(ui.sheet)renderSheet(true);syncSoon(4000);}
@@ -2056,10 +2059,10 @@ else if(k==='chest')openChest();
 else if(k==='uadd'){ui.uEdit=null;ui.uDay=(ui.day&&ui.day>t)?1:0;pushModal(ownFormHTML(null));}
 else if(k==='uedit'){const u=S.custom.find(z=>z.id===a.dataset.id);if(!u)return;ui.uEdit=u.id;closeSheet();pushModal(ownFormHTML(u));}
 else if(k==='usave')saveOwn();
-else if(k==='udel'){const id=a.dataset.id;if(ui.delArm!==id){ui.delArm=id;renderSheet(true);return;}S.custom=S.custom.filter(z=>z.id!==id);delete S.tm[id];delete S.fact[id];ui.delArm=null;save();closeSheet();render();toast('Задача удалена');syncSoon();}
+else if(k==='udel'){const id=a.dataset.id;if(ui.delArm!==id){ui.delArm=id;renderSheet(true);return;}S.custom=S.custom.filter(z=>z.id!==id);delete S.tm[id];delete S.fact[id];delete S.spells[id];ui.delArm=null;save();closeSheet();render();toast('Задача удалена');syncSoon();}
 else if(k==='link'){pushModal(linkHTML(a.dataset.k));}
 else if(k==='lsave'){const v=(($('#lkIn')||{}).value||'').trim();if(v&&!/^https:\/\/\S+$/.test(v)){toast('Ссылка должна начинаться с https://');return;}if(v)S.links[a.dataset.k]=v.slice(0,500);else delete S.links[a.dataset.k];save();nextModal();render();toast(v?'Портал готов':'Ссылка убрана');}
-else if(k==='fsave'){readFact(a.dataset.id);readAt(a.dataset.id,true);save();render();toast('Время сохранено');syncSoon();}
+else if(k==='fsave'){const x0=xpAll(),so=$('#spOwn');readFact(a.dataset.id);readAt(a.dataset.id,true);if(so){const v=so.value.trim();if(v)S.spells[a.dataset.id]=v.slice(0,200);else delete S.spells[a.dataset.id];}save();render();toast(so?'Сохранено':'Время сохранено');gainCheck(x0);syncSoon();}
 else if(k==='askcopy')askCopy(ui.sheet);
 else if(k==='logopen'){ui.logArm=null;pushModal(logHTML(),()=>{const i=$('#lgIn');if(i)setTimeout(()=>{try{i.focus();}catch(e){}},200);});}
 else if(k==='logsave')logSave();
