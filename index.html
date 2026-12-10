@@ -272,6 +272,9 @@ input::placeholder,textarea::placeholder{color:#7f9e97}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}
 .two .fld{margin-top:12px}
 .fct{margin-bottom:8px}
+.atr{margin-bottom:10px}
+.atr label{display:grid;gap:4px;font-size:13px;font-weight:800;color:var(--mute)}
+.atr input{width:100%}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .spark{position:absolute;left:50%;top:84px;width:10px;height:10px;margin:-5px;pointer-events:none;background:var(--gold);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:fly .9s ease-out forwards}
 @keyframes fly{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1.1);opacity:0}}
@@ -929,7 +932,7 @@ const sp=t=>esc(t).replace(/\{s\}/g,'<b>'+esc(S.spirit)+'</b>');
 const hmTs=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
 
 /* ---------- state ---------- */
-function def(){return {v:3,hero:'Бега',spirit:'Искра',intro:false,done:{},checks:{},notes:{},spells:{},riddles:{},honest:{},diary:{},bonus:{},letters:{},sync:{},sound:false,vibe:true,tm:{},fact:{},punct:{},moves:{},wake:{},sleep:{},push:{},pushRec:{},custom:[],awards:{},seenAw:{},ep:{},chest:{},links:{},dl:{},seenCh:{},cards:{},cardFor:{},dayCard:{},chestCard:{},pred:{},setDone:{},seenCard:{},log:{},mig:{},todoSrc:[],todoOwn:[],todoDone:{},todoHide:{},todoEdit:{},todoCom:{}};}
+function def(){return {v:3,hero:'Бега',spirit:'Искра',intro:false,done:{},checks:{},notes:{},spells:{},riddles:{},honest:{},diary:{},bonus:{},letters:{},sync:{},sound:false,vibe:true,tm:{},fact:{},at:{},punct:{},moves:{},wake:{},sleep:{},push:{},pushRec:{},custom:[],awards:{},seenAw:{},ep:{},chest:{},links:{},dl:{},seenCh:{},cards:{},cardFor:{},dayCard:{},chestCard:{},pred:{},setDone:{},seenCard:{},log:{},mig:{},todoSrc:[],todoOwn:[],todoDone:{},todoHide:{},todoEdit:{},todoCom:{}};}
 function load(){
 const d=def();let o=null;
 try{o=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){o=null;}
@@ -1310,7 +1313,7 @@ if(String(e.block||'').trim())m+='\n## Что помешало\n'+String(e.block
 m+='\n## План и факт\n| Время | Дело | План | Факт | Статус |\n|---|---|---|---|---|\n';
 for(const b of dayBlocks(d)){
 if(b.type!=='quest'&&b.type!=='own'&&b.type!=='dl')continue;
-const x2=disp(b,d),time=b.any?(b.lab||''):hm(x2.f)+'–'+hm(x2.e),plan=b.any?'—':durTxt(x2.e-x2.f),fct=S.fact[b.id]?durTxt(S.fact[b.id]):'—';
+const x2=disp(b,d),x3=span(b,d),time=b.any&&!x3.at?(b.lab||''):hm(x3.f)+'–'+hm(x3.e)+(x3.at?' (факт)':''),plan=b.any?'—':durTxt(x2.e-x2.f),fct=S.fact[b.id]?durTxt(S.fact[b.id]):'—';
 let name=b.type==='own'?'Своя: '+b.t+' [id: '+b.id+']':b.t;if(x2.mv)name+=' (сдвинут на +'+x2.mv+' мин)';
 let st=isDone(b,d)?'✓':'—';
 if(b.type==='own'){const a=S.awards[b.id];st+=a?' · оценено +'+a.l:' · ждёт оценки';}
@@ -1527,6 +1530,26 @@ toast(pun?'Вовремя! +3 света за точность — засчит�
 function pauseQ(id){const T=S.tm[id];if(!T||!T.run)return;T.acc=(T.acc||0)+Math.max(0,Date.now()-T.run);T.run=null;save();}
 function readFact(id){const i=$('#fIn');if(!i)return;const v=String(i.value).trim();if(v===''){delete S.fact[id];return;}const n=Math.round(+v);if(n>0&&n<=1440)S.fact[id]=n;}
 const askFact=q=>!q.notime||q.kind==='work';
+const atOf=b=>{const a=b&&S.at[b.id];return Array.isArray(a)&&isFinite(a[0])&&isFinite(a[1])&&a[1]>a[0]?a:null;};
+const span=(b,date)=>{const a=isDone(b,date)?atOf(b):null;return a?{f:a[0],e:a[1],at:true}:disp(b,date);};
+const tmDay=v=>{let m=tm(v);if(m<DAY0*60)m+=1440;return m;};
+function atHTML(q){
+const date=q.ch.date,a=atOf(q);let f='',e='';
+if(a){f=hm(a[0]);e=hm(a[1]);}
+else if(!q.any&&q.from){const d=disp(q,date),dn=S.done[q.id]?Math.round(minOf(S.done[q.id],date)):null,pl=d.e-d.f;
+f=hm(d.f);e=hm(dn!=null&&dn>d.f&&dn-d.f<=pl*1.5+15?dn:S.fact[q.id]?d.f+S.fact[q.id]:d.e);}
+return '<span class="fld">Когда делал на самом деле?</span><div class="two atr"><label>с <input type="time" id="aF" value="'+f+'" data-def="'+f+'"></label><label>до <input type="time" id="aT" value="'+e+'" data-def="'+e+'"></label></div>';
+}
+function readAt(id,force){
+const i=$('#aF'),j=$('#aT'),b=BBY[id];if(!i||!j||!b||!b.ch)return;
+const v=String(i.value||''),w=String(j.value||'');
+if(!v&&!w){delete S.at[id];return;}
+if(!v||!w)return;
+if(!force&&!atOf(b)&&v===i.dataset.def&&w===j.dataset.def)return;
+let f=tmDay(v),e=tmDay(w);if(e<=f)e+=1440;if(e-f>1440)return;
+S.at[id]=[f,e];
+if(!b.any&&b.from){const date=b.ch.date,mv=S.moves[date]||(S.moves[date]={}),m=Math.round(f-tm(b.from));if(m)mv[id]=m;else delete mv[id];if(!Object.keys(mv).length)delete S.moves[date];}
+}
 function factHTML(id){
 const v=S.fact[id];
 return '<span class="fld">Сколько заняло на самом деле?</span><div class="chips fct">'+FACTS.map(m=>'<button type="button" class="chip" data-fm="'+m+'" aria-pressed="'+(v===m)+'">'+(m<60?m+' мин':m===90?'1,5 ч':(m/60)+' ч')+'</button>').join('')+'</div><input type="number" id="fIn" inputmode="numeric" min="1" max="1440" placeholder="или своё число минут" value="'+(v!=null?v:'')+'">';
@@ -1582,7 +1605,8 @@ return '<div class="ringc"><div class="rg"><svg viewBox="0 0 64 64" aria-hidden=
 }
 function rowHTML(b,date,st,nm,r){
 const d=disp(b,date),done=isDone(b,date);
-const tc=b.any?'<time class="lab">'+esc(b.lab||'')+'</time>':'<time>'+hm(d.f)+(d.e>d.f?'<small>'+hm(d.e)+'</small>':'')+'</time>';
+const sa=b.type==='quest'&&done?atOf(b):null;
+const tc=sa?'<time>'+hm(sa[0])+'<small>'+hm(sa[1])+'</small></time>':b.any?'<time class="lab">'+esc(b.lab||'')+'</time>':'<time>'+hm(d.f)+(d.e>d.f?'<small>'+hm(d.e)+'</small>':'')+'</time>';
 const cur=st==='today'&&!b.any&&d.e>d.f&&nm>=d.f&&nm<d.e;
 const over=st==='today'&&!b.any&&d.e>d.f&&nm>=d.e;
 const slb=st==='today'&&b.ch?b.ch.plan.find(x=>x.type==='sleep'):null,oof=!!(slb&&!done&&soft(b)&&d.e>tm(slb.aim||slb.from)&&(d.e>nm||b.type==='diary'||b.type==='ep'));
@@ -1738,7 +1762,7 @@ if(L.length)h+='<div class="dsec"><span class="mk">Записи · '+L.length+'<
 const B=dayBlocks(d).filter(b=>b.type==='quest'||b.type==='own'),done=B.filter(b=>isDone(b,d));
 const miss=d<t?B.filter(b=>b.type==='quest'&&!isDone(b,d)&&!b.opt&&!b.notime):[];
 const TD=todoAll().filter(z=>S.todoDone[z.id]&&lday(S.todoDone[z.id])===d);
-const row=(b,ok)=>{const x=disp(b,d),w=b.any?(b.lab||''):hm(x.f)+'–'+hm(x.e),f=S.fact[b.id],sp=String(S.spells[b.id]||'').trim(),nt=String(S.notes[b.id]||'').trim();return '<li class="'+(b.type==='own'?'own':'')+(ok?'':' miss')+'"><span class="tk">'+(ok?'✓':'·')+'</span><div><b>'+esc(b.t)+'</b><small>'+esc(w)+(f?' · заняло '+durTxt(f):'')+(b.type==='own'?' · своя задача':'')+'</small>'+(sp&&ok?'<p class="dsp">«'+esc(sp)+'»</p>':'')+(nt?'<details class="dnote"><summary>Заметка</summary><p>'+br(nt)+'</p></details>':'')+'</div></li>';};
+const row=(b,ok)=>{const x=span(b,d),w=b.any&&!x.at?(b.lab||''):hm(x.f)+'–'+hm(x.e),f=S.fact[b.id],sp=String(S.spells[b.id]||'').trim(),nt=String(S.notes[b.id]||'').trim();return '<li class="'+(b.type==='own'?'own':'')+(ok?'':' miss')+'"><span class="tk">'+(ok?'✓':'·')+'</span><div><b>'+esc(b.t)+'</b><small>'+esc(w)+(f?' · заняло '+durTxt(f):'')+(b.type==='own'?' · своя задача':'')+'</small>'+(sp&&ok?'<p class="dsp">«'+esc(sp)+'»</p>':'')+(nt?'<details class="dnote"><summary>Заметка</summary><p>'+br(nt)+'</p></details>':'')+'</div></li>';};
 const DL=done.map(b=>row(b,true)).concat(TD.map(z=>'<li><span class="tk">✓</span><div><b>'+esc(z.t)+'</b><small>висящее дело · '+hmTs(S.todoDone[z.id])+'</small></div></li>'));
 if(DL.length)h+='<div class="dsec"><span class="mk">Сделано · '+DL.length+'</span><ul class="ddone">'+DL.slice(0,DL.length>8?6:8).join('')+'</ul>'+(DL.length>8?'<details class="dnote dmore"><summary>Ещё '+(DL.length-6)+'</summary><ul class="ddone">'+DL.slice(6).join('')+'</ul></details>':'')+'</div>';
 if(miss.length)h+='<div class="dsec"><span class="mk">Не сделано · '+miss.length+'</span><ul class="ddone">'+miss.map(b=>row(b,false)).join('')+'</ul></div>';
@@ -1826,7 +1850,7 @@ h+='<label class="fld" for="ntIn">Заметки</label><textarea id="ntIn" plac
 if(q.push){const rec=pushRecord();h+='<label class="fld" for="puIn">Сколько раз отжался?'+(rec?' <span>рекорд: '+rec+'</span>':'')+'</label><input type="number" id="puIn" inputmode="numeric" min="1" max="999" placeholder="число" value="'+(S.push[date]||'')+'"'+(done||st==='future'?' disabled':'')+'>';}
 h+='<div class="rewl">'+icon(q.art)+'<div>'+ART[q.art].n+'</div><span style="margin-left:auto">+'+q.xp+'</span></div><div class="acts">';
 if(st==='future')h+='<div class="lockn">Квест откроется '+WDTO[parse(date).getDay()]+'</div>';
-else if(done){h+='<div class="donen">Пройдено · '+hmTs(done)+(String(S.spells[q.id]||'').trim()?'<p>Заклинание: '+esc(S.spells[q.id])+'</p>':'')+'</div>'+(askFact(q)?factHTML(q.id)+'<button type="button" class="sec2" data-a="fsave" data-id="'+q.id+'">Сохранить время</button>':'')+'<button type="button" class="link" data-a="undo">Снять отметку</button>';}
+else if(done){h+='<div class="donen">Пройдено · '+hmTs(done)+(String(S.spells[q.id]||'').trim()?'<p>Заклинание: '+esc(S.spells[q.id])+'</p>':'')+'</div>'+(askFact(q)?atHTML(q)+factHTML(q.id)+'<button type="button" class="sec2" data-a="fsave" data-id="'+q.id+'">Сохранить время</button>':'')+'<button type="button" class="link" data-a="undo">Снять отметку</button>';}
 else{if(!q.notime)h+=timerBox(q.id,q.t,st==='today'&&soft(q)&&Math.abs(d.f-nowMin())>3);h+=mvCtl(q,date,st);h+='<button type="button" class="big" data-a="done">Готово <span style="font-size:15px;opacity:.75">+'+q.xp+'</span></button>';}
 return h+'</div>';
 }
@@ -1883,7 +1907,7 @@ if(S.punct[q.id])h+='<p class="pun">⏱ Начал вовремя: +3</p>';
 if(q.push&&S.push[q.ch.date])h+='<p class="pun">'+(rec?'Новый рекорд: '+S.push[q.ch.date]+'! +5':'Отжиманий: '+S.push[q.ch.date])+'</p>';
 if(cid)h+=newCardHTML(cid,true);
 h+='<label class="fld" for="spIn">'+esc(q.spellQ||'Что ты теперь умеешь? Это заклинание для гримуара')+' <span>+5</span></label><textarea id="spIn" maxlength="200" rows="2" style="min-height:66px" placeholder="Например: '+esc(q.ex||'')+'"></textarea>';
-if(askFact(q))h+=factHTML(q.id);
+if(askFact(q))h+=atHTML(q)+factHTML(q.id);
 return h+'<div class="acts stick"><button type="button" class="big" data-a="claim">Забрать</button></div>';
 }
 function ownDoneHTML(u){return '<span class="mk">Задача закрыта</span><div class="mart pop">'+icon('quill')+'</div><h2>'+esc(u.t)+'</h2><p>Свет за свою задачу поставит Гильдия, когда Claude прочитает дневник.</p>'+factHTML(u.id)+'<div class="acts stick"><button type="button" class="big" data-a="claim">Готово</button></div>';}
@@ -1938,7 +1962,7 @@ function claim(read){
 const f=ui.flow;if(!f){nextModal();return;}
 const v=(($('#spIn')||{}).value||'').trim();
 if(v&&!f.own)S.spells[f.id]=v.slice(0,200);
-readFact(f.id);
+readFact(f.id);if(!f.own)readAt(f.id,false);
 save();ui.flow=null;
 if(read&&f.card)ui.mq.unshift({html:cardHTML(f.card,true)});
 nextModal();render();syncSoon();
@@ -2010,7 +2034,7 @@ if(k==='prev'||k==='next'){const L=dayList(),i=L.indexOf(ui.day||t),j=i+(k==='pr
 else if(k==='close')closeSheet();
 else if(k==='done'){if(QBY[ui.sheet])complete(ui.sheet);else ownDone(ui.sheet);}
 else if(k==='fin'){const id=a.dataset.id;if(QBY[id]){const q=QBY[id];if(q.push||q.notes){openSheet(id);return;}complete(id);}else ownDone(id);}
-else if(k==='undo'){const id=ui.sheet;delete S.done[id];delete S.spells[id];save();render();toast('Отметка снята');syncSoon();}
+else if(k==='undo'){const id=ui.sheet;delete S.done[id];delete S.spells[id];delete S.at[id];save();render();toast('Отметка снята');syncSoon();}
 else if(k==='uundo'){const u=S.custom.find(z=>z.id===a.dataset.id);if(u){u.done=0;save();render();toast('Отметка снята');syncSoon();}}
 else if(k==='start'){const id=a.dataset.id,b=blockAny(id);if(b&&b.notime){openSheet(id);return;}const T0=S.tm[id];if(b&&b.type==='quest'&&!(T0&&(T0.run||T0.acc)))startNow(id,true);else startQ(id);render();syncSoon(6000);}
 else if(k==='snow'){startNow(a.dataset.id,false);if(ui.sheet)renderSheet(true);syncSoon(4000);}
@@ -2035,7 +2059,7 @@ else if(k==='usave')saveOwn();
 else if(k==='udel'){const id=a.dataset.id;if(ui.delArm!==id){ui.delArm=id;renderSheet(true);return;}S.custom=S.custom.filter(z=>z.id!==id);delete S.tm[id];delete S.fact[id];ui.delArm=null;save();closeSheet();render();toast('Задача удалена');syncSoon();}
 else if(k==='link'){pushModal(linkHTML(a.dataset.k));}
 else if(k==='lsave'){const v=(($('#lkIn')||{}).value||'').trim();if(v&&!/^https:\/\/\S+$/.test(v)){toast('Ссылка должна начинаться с https://');return;}if(v)S.links[a.dataset.k]=v.slice(0,500);else delete S.links[a.dataset.k];save();nextModal();render();toast(v?'Портал готов':'Ссылка убрана');}
-else if(k==='fsave'){readFact(a.dataset.id);save();render();toast('Время сохранено');syncSoon();}
+else if(k==='fsave'){readFact(a.dataset.id);readAt(a.dataset.id,true);save();render();toast('Время сохранено');syncSoon();}
 else if(k==='askcopy')askCopy(ui.sheet);
 else if(k==='logopen'){ui.logArm=null;pushModal(logHTML(),()=>{const i=$('#lgIn');if(i)setTimeout(()=>{try{i.focus();}catch(e){}},200);});}
 else if(k==='logsave')logSave();
@@ -2086,7 +2110,7 @@ else if(el.id==='nmIn'){const v=el.value.trim();if(v){S.spirit=v.slice(0,24);sav
 else if(el.id==='ntIn'&&ui.sheet){S.notes[ui.sheet]=el.value.slice(0,2000);save();syncSoon(3000);}
 else if(el.dataset&&el.dataset.lk){const k=el.dataset.lk,v=el.value.trim();if(v&&!/^https:\/\/\S+$/.test(v)){toast('Ссылка должна начинаться с https://');return;}if(v)S.links[k]=v.slice(0,500);else delete S.links[k];save();toast(v?'Портал «'+LINKS[k].n+'» готов':'Ссылка убрана');}
 });
-document.addEventListener('input',e=>{const el=e.target;if(el.id==='ntIn'&&ui.sheet){S.notes[ui.sheet]=el.value.slice(0,2000);save();}else if(el.id==='dDid')ui.dr.dd=el.value;else if(el.id==='dNew')ui.dr.dn=el.value;else if(el.id==='dBlock')ui.dr.db=el.value;else if(el.id==='fIn'){const box=el.previousElementSibling;if(box)box.querySelectorAll('[data-fm]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.fm===String(el.value).trim())));}});
+document.addEventListener('input',e=>{const el=e.target;if(el.id==='ntIn'&&ui.sheet){S.notes[ui.sheet]=el.value.slice(0,2000);save();}else if(el.id==='dDid')ui.dr.dd=el.value;else if(el.id==='dNew')ui.dr.dn=el.value;else if(el.id==='dBlock')ui.dr.db=el.value;else if(el.id==='aF'||el.id==='aT'){const i=$('#aF'),j=$('#aT'),n=$('#fIn');if(i&&j&&n&&i.value&&j.value){let f=tmDay(i.value),e=tmDay(j.value);if(e<=f)e+=1440;if(e-f<=1440){n.value=e-f;const box=n.previousElementSibling;if(box)box.querySelectorAll('[data-fm]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.fm===String(e-f))));}}}else if(el.id==='fIn'){const box=el.previousElementSibling;if(box)box.querySelectorAll('[data-fm]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.fm===String(el.value).trim())));}});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet();});
 document.addEventListener('toggle',e=>{const el=e.target;if(!el||!el.matches)return;if(el.matches('details.ltr'))ui.letOpen=el.open;else if(el.matches('details.dlog'))ui.dlogOpen=el.open;else if(el.matches('details.plot'))ui.plotOpen=el.open;},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#modal').hidden&&!ui.flow&&S.intro)nextModal();else if(ui.sheet)closeSheet();}});
