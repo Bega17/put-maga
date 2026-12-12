@@ -920,7 +920,7 @@ const parse=s=>{const a=String(s).split('-').map(Number);return new Date(a[0],a[
 const add=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d);};
 const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 const lday=ts=>iso(new Date((ts==null?Date.now():ts)-DAY0*36e5));
-const today=()=>lday();
+const today=()=>lday();const yday=()=>add(today(),-1);const dOk=d=>d===today()||d===yday();
 const tm=s=>{const a=String(s).split(':').map(Number);return a[0]*60+(a[1]||0);};
 const hm=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
 const nowMin=()=>{const d=new Date();let m=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;if(d.getHours()<DAY0)m+=1440;return m;};
@@ -952,7 +952,7 @@ const ui={logArm:null,lastMd:{},clangRu:false,tab:'today',day:null,lastDay:null,
 
 /* ---------- days and blocks ---------- */
 const chOf=date=>CH.find(c=>c.date===date)||null;
-function dayList(){const t=today(),a=new Set(CH.map(c=>c.date));a.add(t);S.custom.forEach(u=>{if(u.date>=t)a.add(u.date);});return [...a].sort();}
+function dayList(){const t=today(),a=new Set(CH.map(c=>c.date));a.add(t);a.add(add(t,-1));S.custom.forEach(u=>{if(u.date>=t)a.add(u.date);});return [...a].sort();}
 function disp(b,date){
 if(b.type==='own')return {f:b.u.f,e:b.u.e,mv:0};
 if(b.any||!b.from)return {f:null,e:null,mv:0};
@@ -1208,7 +1208,7 @@ $('#v-lib').innerHTML=h;
 /* ---------- pending tasks ---------- */
 const todoAll=()=>(Array.isArray(S.todoSrc)?S.todoSrc:[]).concat(Array.isArray(S.todoOwn)?S.todoOwn:[]).map(x=>{const e=(S.todoEdit||{})[x.id];return e?Object.assign({},x,{t:e.t||x.t,due:e.due!==undefined?e.due:x.due}):x;});
 const todoComs=id=>{const L=(S.todoCom||{})[id];return Array.isArray(L)?L:[];};
-const dmTs=ts=>{const d=new Date(ts);return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+' '+hmTs(ts);};
+const dmTs=ts=>{const d=new Date(ts);return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+' '+hmTs(ts);};const tsD=(d,ts)=>lday(ts)===d?hmTs(ts):dmTs(ts);
 const todoOpen=()=>todoAll().filter(x=>!S.todoDone[x.id]&&!(S.todoHide||{})[x.id]).sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:0);
 const todoBy=id=>todoAll().find(x=>x.id===id);
 function dueTxt(x){
@@ -1308,8 +1308,8 @@ if(w)m+='Подъём: '+(S.wake[d]?hm(minOf(S.wake[d],d))+(wakeOk(d)?' (вов�
 if(sl)m+='Отбой: '+(S.sleep[d]?hm(minOf(S.sleep[d],d))+(sleepOk(d)?' (вовремя':' (позже цели')+', цель '+hm(tm(sl.from))+')':'ещё не отмечен (цель '+hm(tm(sl.from))+')')+'\n';
 if(S.push[d])m+='Отжимания: '+S.push[d]+(S.pushRec[d]?' (рекорд)':'')+'\n';
 const lg=Array.isArray(S.log[d])?S.log[d]:[];
-if(lg.length)m+='\n## Записи за день\n'+lg.map(z=>'- '+hmTs(z.t)+' — '+String(z.x).replace(/\s*\n\s*/g,' ')).join('\n')+'\n';
-m+='\n## Итог дня\n'+(S.diary[d]?(String(e.did||'').trim()||'Без отдельного текста — итог по записям дня.')+' (подведён в '+hmTs(e.t)+')':(lg.length?(recorded(d)?'Не подведён — день засчитан по записям.':'Ещё не подведён.'):'—'))+'\n';
+if(lg.length)m+='\n## Записи за день\n'+lg.map(z=>'- '+tsD(d,z.t)+' — '+String(z.x).replace(/\s*\n\s*/g,' ')).join('\n')+'\n';
+m+='\n## Итог дня\n'+(S.diary[d]?(String(e.did||'').trim()||'Без отдельного текста — итог по записям дня.')+' (подведён в '+tsD(d,e.t)+')':(lg.length?(recorded(d)?'Не подведён — день засчитан по записям.':'Ещё не подведён.'):'—'))+'\n';
 if(String(e.block||'').trim())m+='\n## Что помешало\n'+String(e.block).trim()+'\n';
 {const O=todoOpen(),DN=todoAll().filter(z=>S.todoDone[z.id]&&lday(S.todoDone[z.id])===d);if(O.length||DN.length)m+='\n## Висящие дела\n'+O.map(z=>'- '+z.t+(z.due?' (до '+z.due+')':'')+todoComs(z.id).map(q=>'\n  - '+dmTs(q.t)+': '+String(q.x).replace(/\n/g,' ')).join('')).join('\n')+(O.length&&DN.length?'\n':'')+DN.map(z=>'- ✓ '+z.t+' — сделано '+hmTs(S.todoDone[z.id])).join('\n')+'\n';}
 m+='\n## План и факт\n| Время | Дело | План | Факт | Статус |\n|---|---|---|---|---|\n';
@@ -1676,25 +1676,25 @@ function eveStart(d){const dy=dayBlocks(d).find(b=>b.type==='diary');return dy?d
 function recorded(d){if(S.diary[d])return true;if(!logOf(d).length)return false;const t=today();if(d<t)return true;return d===t&&nowMin()>=eveStart(d);}
 function sumBoxHTML(t){
 const e=S.diary[t];if(!e)return '';
-return '<div class="sumb"><span class="k">Итог дня · '+hmTs(e.t)+'</span>'+(String(e.did||'').trim()?'<p>'+esc(e.did)+'</p>':'<p class="mut">Без отдельного текста — итог по записям дня.</p>')+(String(e.block||'').trim()?'<p><b>Что помешало:</b> '+esc(e.block)+'</p>':'')+(e.mood?'<p><b>Самочувствие:</b> '+e.mood+' из 5</p>':'')+'<div class="row"><button type="button" class="sec2" data-a="sumopen">Изменить итог</button></div></div>';
+return '<div class="sumb"><span class="k">Итог дня · '+tsD(t,e.t)+'</span>'+(String(e.did||'').trim()?'<p>'+esc(e.did)+'</p>':'<p class="mut">Без отдельного текста — итог по записям дня.</p>')+(String(e.block||'').trim()?'<p><b>Что помешало:</b> '+esc(e.block)+'</p>':'')+(e.mood?'<p><b>Самочувствие:</b> '+e.mood+' из 5</p>':'')+'<div class="row"><button type="button" class="sec2" data-a="sumopen" data-d="'+t+'">Изменить итог</button></div></div>';
 }
 function diaryHTML(t){
 const L=logOf(t),e=S.diary[t],dn=ui.dr.dn??'',rec=recorded(t),pf=pfSum(t);
-let h='<div class="sec card diary" id="diaryCard"><span class="k">Дневник дня · '+dshort(t)+(rec?'':' · +10')+'</span>';
+let h='<div class="sec card diary" id="diaryCard"><span class="k">Дневник дня · '+dshort(t)+(rec?'':' · +10')+'</span>';if(t!==today())h+='<p class="mut">Это вчерашний день: дописать его можно до конца сегодняшнего.</p>';
 h+='<p>Пиши сколько угодно раз: каждая запись сохраняется со своим временем. Последнюю запись дня отправь кнопкой «Подвести итог дня». Забудешь — вечером день засчитается по записям.</p>';
-if(L.length)h+='<ul class="logl" style="margin-top:12px">'+L.map(z=>'<li><time>'+hmTs(z.t)+'</time><span>'+esc(z.x)+'</span><i></i></li>').join('')+'</ul>';
+if(L.length)h+='<ul class="logl" style="margin-top:12px">'+L.map(z=>'<li><time>'+tsD(t,z.t)+'</time><span>'+esc(z.x)+'</span><i></i></li>').join('')+'</ul>';
 h+=sumBoxHTML(t);
-h+='<label class="fld" for="dNew">'+(e?'Ещё запись':'Новая запись')+'</label><textarea id="dNew" rows="3" maxlength="2000" placeholder="Например: FastQC считается, пока убираю квартиру">'+esc(dn)+'</textarea><div class="acts"><button type="button" class="big" data-a="dlogadd">Добавить запись</button>'+(e?'':'<button type="button" class="sec2" data-a="sumopen">Подвести итог дня</button>')+'</div>';
+h+='<label class="fld" for="dNew">'+(e?'Ещё запись':'Новая запись')+'</label><textarea id="dNew" rows="3" maxlength="2000" placeholder="Например: FastQC считается, пока убираю квартиру">'+esc(dn)+'</textarea><div class="acts"><button type="button" class="big" data-a="dlogadd" data-d="'+t+'">Добавить запись</button>'+(e?'':'<button type="button" class="sec2" data-a="sumopen" data-d="'+t+'">Подвести итог дня</button>')+'</div>';
 if(pf.plan)h+='<p class="pfs">План на день: '+durTxt(pf.plan)+'. Факт отмечен у '+pf.n+' '+pl(pf.n,['дела','дел','дел'])+(pf.n?': '+durTxt(pf.fact):'')+'. Не отмечено — открой квест и выбери, сколько он занял: план и факт уйдут в дневник сами.</p>';
 h+=diaryStatus(t)+'</div>';
-if(rec){const ch=S.chest[t];h+='<div class="sec card chestc">'+(ch?'<span class="k">Сундук дня · открыт</span><p class="lore">'+esc(LORE[ch.k%LORE.length])+'</p><p class="dst ok">+'+ch.l+' света · свиток '+(ch.k%LORE.length+1)+' из '+LORE.length+'</p>'+(S.chestCard[t]?newCardHTML(S.chestCard[t]):''):'<span class="k">Сундук дня</span><div class="chrow">'+icon('chest')+'<p>День записан — сундук ждёт. Внутри свет, свиток из архива Гильдии и редкая карточка.</p></div><div class="acts"><button type="button" class="big" data-a="chest">Открыть сундук</button></div>')+'</div>';}
+if(rec){const ch=S.chest[t];h+='<div class="sec card chestc">'+(ch?'<span class="k">Сундук дня · открыт</span><p class="lore">'+esc(LORE[ch.k%LORE.length])+'</p><p class="dst ok">+'+ch.l+' света · свиток '+(ch.k%LORE.length+1)+' из '+LORE.length+'</p>'+(S.chestCard[t]?newCardHTML(S.chestCard[t]):''):'<span class="k">Сундук дня</span><div class="chrow">'+icon('chest')+'<p>День записан — сундук ждёт. Внутри свет, свиток из архива Гильдии и редкая карточка.</p></div><div class="acts"><button type="button" class="big" data-a="chest" data-d="'+t+'">Открыть сундук</button></div>')+'</div>';}
 return h;
 }
-function sumHTML(){
-const t=today(),e=S.diary[t]||{},draft=(($('#dNew')||{}).value||'').trim(),L=logOf(t);
+function sumHTML(d){
+const t=(d&&dOk(d))?d:today(),e=S.diary[t]||{},draft=(($('#dNew')||{}).value||'').trim(),L=logOf(t);
 ui.sumFrom=draft&&!S.diary[t]?1:0;ui.mood=e.mood||null;
 const txt=S.diary[t]?String(e.did||''):draft;
-return '<span class="mk">Дневник дня</span><h2>'+(S.diary[t]?'Изменить итог дня':'Подвести итог дня?')+'</h2><p>'+(L.length?'Текст можно оставить пустым — тогда итогом будут твои записи за день ('+L.length+').':'Пара строк о том, как прошёл день.')+(S.diary[t]?'':' После итога откроются сундук и серия.')+'</p><textarea id="smIn" rows="4" maxlength="2000" placeholder="Например: QC запущен, курс шёл медленнее плана, урок провёл">'+esc(txt)+'</textarea><label class="fld" for="smBlock">Что помешало (по желанию)</label><textarea id="smBlock" rows="2" maxlength="1000" style="min-height:66px">'+esc(e.block||'')+'</textarea><span class="fld">Самочувствие (по желанию)</span><div class="chips">'+[1,2,3,4,5].map(n=>'<button type="button" class="chip" data-mood="'+n+'" aria-pressed="'+(e.mood===n)+'">'+n+'</button>').join('')+'</div><span class="moodl">1 — совсем без сил, 5 — отлично</span><div class="acts stick"><button type="button" class="big" data-a="sumsave">'+(S.diary[t]?'Сохранить итог':'Подвести итог')+'</button><button type="button" class="sec2" data-a="mclose">Отмена</button></div>';
+return '<span class="mk">Дневник дня</span><h2>'+(t!==today()?'Итог вчерашнего дня · '+dshort(t):(S.diary[t]?'Изменить итог дня':'Подвести итог дня?'))+'</h2><p>'+(L.length?'Текст можно оставить пустым — тогда итогом будут твои записи за день ('+L.length+').':'Пара строк о том, как прошёл день.')+(S.diary[t]?'':' После итога откроются сундук и серия.')+'</p><textarea id="smIn" rows="4" maxlength="2000" placeholder="Например: QC запущен, курс шёл медленнее плана, урок провёл">'+esc(txt)+'</textarea><label class="fld" for="smBlock">Что помешало (по желанию)</label><textarea id="smBlock" rows="2" maxlength="1000" style="min-height:66px">'+esc(e.block||'')+'</textarea><span class="fld">Самочувствие (по желанию)</span><div class="chips">'+[1,2,3,4,5].map(n=>'<button type="button" class="chip" data-mood="'+n+'" aria-pressed="'+(e.mood===n)+'">'+n+'</button>').join('')+'</div><span class="moodl">1 — совсем без сил, 5 — отлично</span><div class="acts stick"><button type="button" class="big" data-a="sumsave" data-d="'+t+'">'+(S.diary[t]?'Сохранить итог':'Подвести итог')+'</button><button type="button" class="sec2" data-a="mclose">Отмена</button></div>';
 }
 function todayView(){
 const t=today(),L=dayList();
@@ -1730,7 +1730,7 @@ if(c){
 if(mainDone(c)&&date<=t)h+='<div class="sec card endc"><span class="k">Сцена дня'+(chDone(c)?' · глава пройдена':'')+'</span><p>'+sp(c.end)+'</p></div>';
 else h+='<div class="sec card endc wait"><span class="k">Сцена дня</span><p>Откроется, когда пройдёшь '+(c.plan.some(q=>q.type==='quest'&&q.kind==='main')?'главный квест':'хотя бы один квест')+'.</p></div>';
 }
-if(date===t)h+=diaryHTML(t);
+if(date===t||date===add(t,-1))h+=diaryHTML(date);
 h+='<p class="ver">Путь мага 3 · главы пишутся по одной · сборка 3 декабря</p>';
 $('#v-today').innerHTML=h;
 }
@@ -1760,7 +1760,7 @@ const lt=dayLight(d);if(lt)meta.push('свет '+lt);
 if(e||L.length){const last=Math.max((e&&e.t)||0,...L.map(z=>z.t));meta.push(S.sync[d]&&S.sync[d]>=last?'в GitHub ✓':tok()?'не отправлено':'только в телефоне');}
 let h='<article class="card dday" id="dd-'+d+'"><span class="lab">'+(d===t?'Сегодня · ':'')+cap(dlong(d))+'</span><h3>'+(c?esc(c.num)+' · '+esc(c.title):'День без главы')+'</h3>'+(meta.length?'<p class="dmeta">'+meta.join(' · ')+'</p>':'');
 if(e){const did=String(e.did||'').trim(),blk=String(e.block||'').trim();h+='<div class="dsec"><span class="mk">Итог дня</span><p style="margin:0">'+(did?br(did):'Без отдельного текста — итог по записям дня.')+'</p>'+(blk?'<p class="dmeta">Что помешало: '+br(blk)+'</p>':'')+'</div>';}
-if(L.length)h+='<div class="dsec"><span class="mk">Записи · '+L.length+'</span><ul class="dlog">'+L.map(z=>'<li><time>'+hmTs(z.t)+'</time><p>'+br(z.x)+'</p></li>').join('')+'</ul></div>';
+if(L.length)h+='<div class="dsec"><span class="mk">Записи · '+L.length+'</span><ul class="dlog">'+L.map(z=>'<li><time>'+tsD(d,z.t)+'</time><p>'+br(z.x)+'</p></li>').join('')+'</ul></div>';
 const B=dayBlocks(d).filter(b=>b.type==='quest'||b.type==='own'),done=B.filter(b=>isDone(b,d));
 const miss=d<t?B.filter(b=>b.type==='quest'&&!isDone(b,d)&&!b.opt&&!b.notime):[];
 const TD=todoAll().filter(z=>S.todoDone[z.id]&&lday(S.todoDone[z.id])===d);
@@ -1985,8 +1985,8 @@ if(!n&&!Object.keys(mv).length)delete S.moves[date];
 save();render();buzz(20);
 toast(n?'Сдвинул '+n+' '+pl(n,['дело','дела','дел'])+' на 30 минут. Пары и уроки остались на месте':'Сдвигать нечего: дальше фиксированные дела');
 }
-function openChest(){
-const t=today();if(!recorded(t)||S.chest[t])return;
+function openChest(d){
+const t=(d&&dOk(d))?d:today();if(!recorded(t)||S.chest[t])return;
 const before=xpAll();let h=7;for(const ch of t)h=(h*31+ch.charCodeAt(0))%9973;
 S.chest[t]={l:5+(h%11),k:Object.keys(S.chest).length,t:Date.now()};
 let cid=null;if(!S.chestCard[t]){cid=giveCard(null,'rare','chest:'+t);if(cid)S.chestCard[t]=cid;}
@@ -2054,9 +2054,9 @@ else if(k==='asave'){const v=(($('#aIn')||{}).value||''),m=/^(\d{1,2}):(\d{2})$/
 else if(k==='dl'){const id=a.dataset.id;if(S.dl[id])delete S.dl[id];else S.dl[id]=Date.now();save();render();buzz(15);syncSoon();}
 else if(k==='djump'){const el=document.getElementById('dd-'+a.dataset.d);if(el)el.scrollIntoView({behavior:calm()?'auto':'smooth',block:'start'});}
 else if(k==='dwrite'){ui.day=t;go('today');setTimeout(()=>{const el=$('#diaryCard');if(el){el.scrollIntoView({behavior:calm()?'auto':'smooth',block:'start'});const i=$('#dNew');if(i)setTimeout(()=>i.focus({preventScroll:true}),400);}},60);}
-else if(k==='godiary'){if(ui.day!==t){ui.day=t;render();}const el=$('#diaryCard');if(el){el.scrollIntoView({behavior:calm()?'auto':'smooth',block:'start'});const i=$('#dNew');if(i)setTimeout(()=>i.focus({preventScroll:true}),400);}}
+else if(k==='godiary'){const dd=ui.day===add(t,-1)?ui.day:t;if((ui.day||t)!==dd){ui.day=dd;render();}const el=$('#diaryCard');if(el){el.scrollIntoView({behavior:calm()?'auto':'smooth',block:'start'});const i=$('#dNew');if(i)setTimeout(()=>i.focus({preventScroll:true}),400);}}
 else if(k==='ep'){if(!recorded(t)||S.ep[t])return;S.ep[t]=Date.now();save();chime();buzz([20,40,20]);render();toast('Приятного просмотра! Потом — «Ложусь»');syncSoon();}
-else if(k==='chest')openChest();
+else if(k==='chest')openChest(a.dataset.d);
 else if(k==='uadd'){ui.uEdit=null;ui.uDay=(ui.day&&ui.day>t)?1:0;pushModal(ownFormHTML(null));}
 else if(k==='uedit'){const u=S.custom.find(z=>z.id===a.dataset.id);if(!u)return;ui.uEdit=u.id;closeSheet();pushModal(ownFormHTML(u));}
 else if(k==='usave')saveOwn();
@@ -2075,9 +2075,9 @@ else if(k==='tdcadd'){const id=a.dataset.id,v=(($('#tdCom')||{}).value||'').trim
 else if(k==='tdcdel'){const id=a.dataset.id,i=+a.dataset.i,L=todoComs(id);if(i>=0&&i<L.length){L.splice(i,1);save();render();const box=$('#modal .in');if(box)box.innerHTML=todoHTML(id);toast('Комментарий удалён');syncSoon();}}
 else if(k==='tddone'){const id=a.dataset.id;if(!todoBy(id)||S.todoDone[id])return;const before=xpAll();S.todoDone[id]=Date.now();save();nextModal();render();chime();buzz([20,40,20]);toast('Сделано! +5 света');gainCheck(before);syncSoon();}
 else if(k==='tddel'){const id=a.dataset.id;if(ui.tdArm!==id){ui.tdArm=id;const box=$('#modal .in');if(box)box.innerHTML=todoHTML(id);return;}if((S.todoOwn||[]).some(z=>z.id===id))S.todoOwn=S.todoOwn.filter(z=>z.id!==id);else{if(!S.todoHide||typeof S.todoHide!=='object')S.todoHide={};S.todoHide[id]=Date.now();}ui.tdArm=null;save();nextModal();render();toast('Удалено');syncSoon();}
-else if(k==='sumopen'){pushModal(sumHTML(),()=>{const i=$('#smIn');if(i&&!i.value)setTimeout(()=>{try{i.focus();}catch(e){}},200);});}
-else if(k==='sumsave'){const txt=(($('#smIn')||{}).value||'').trim(),blk=(($('#smBlock')||{}).value||'').trim();if(!txt&&!logOf(t).length){toast('Напиши хотя бы пару слов о дне');const i=$('#smIn');if(i)i.focus();return;}const before=xpAll(),wasRec=recorded(t),first=!S.diary[t],prev=S.diary[t]||{};S.diary[t]={did:txt.slice(0,2000),block:blk.slice(0,1000),mood:ui.mood??prev.mood??0,t:Date.now(),ch:(chOf(t)||{}).id||null};if(ui.sumFrom)delete ui.dr.dn;ui.sumFrom=0;ui.mood=null;save();nextModal();render();if(first){chime();buzz([20,40,20]);toast(wasRec?'Итог дня подведён':'Итог дня подведён · +10 света. Сундук и серия открыты!');}else toast('Итог обновлён');gainCheck(before);pushDiary(t,true);}
-else if(k==='dlogadd'){const i=$('#dNew'),v=((i||{}).value||'').trim();if(!v){toast('Напиши хотя бы пару слов');if(i)i.focus();return;}if(!Array.isArray(S.log[t]))S.log[t]=[];const z={t:Date.now(),x:v.slice(0,2000)};S.log[t].push(z);delete ui.dr.dn;save();a.blur();render();buzz(15);toast('Запись добавлена · '+hmTs(z.t));syncSoon(600);}
+else if(k==='sumopen'){pushModal(sumHTML(a.dataset.d),()=>{const i=$('#smIn');if(i&&!i.value)setTimeout(()=>{try{i.focus();}catch(e){}},200);});}
+else if(k==='sumsave'){const t=(a.dataset.d&&dOk(a.dataset.d))?a.dataset.d:today();const txt=(($('#smIn')||{}).value||'').trim(),blk=(($('#smBlock')||{}).value||'').trim();if(!txt&&!logOf(t).length){toast('Напиши хотя бы пару слов о дне');const i=$('#smIn');if(i)i.focus();return;}const before=xpAll(),wasRec=recorded(t),first=!S.diary[t],prev=S.diary[t]||{};S.diary[t]={did:txt.slice(0,2000),block:blk.slice(0,1000),mood:ui.mood??prev.mood??0,t:Date.now(),ch:(chOf(t)||{}).id||null};if(ui.sumFrom)delete ui.dr.dn;ui.sumFrom=0;ui.mood=null;save();nextModal();render();if(first){chime();buzz([20,40,20]);toast(wasRec?'Итог дня подведён':'Итог дня подведён · +10 света. Сундук и серия открыты!');}else toast('Итог обновлён');gainCheck(before);pushDiary(t,true);}
+else if(k==='dlogadd'){const t=(a.dataset.d&&dOk(a.dataset.d))?a.dataset.d:today();const i=$('#dNew'),v=((i||{}).value||'').trim();if(!v){toast('Напиши хотя бы пару слов');if(i)i.focus();return;}if(!Array.isArray(S.log[t]))S.log[t]=[];const z={t:Date.now(),x:v.slice(0,2000)};S.log[t].push(z);delete ui.dr.dn;save();a.blur();render();buzz(15);toast('Запись добавлена · '+hmTs(z.t));syncSoon(600);}
 else if(k==='logdel'){const i=+a.dataset.i,t2=today(),L=logOf(t2);if(!(i>=0&&i<L.length))return;const keep=(($('#lgIn')||{}).value||'');if(ui.logArm!==i){ui.logArm=i;}else{L.splice(i,1);if(!L.length)delete S.log[t2];ui.logArm=null;save();render();syncSoon(1500);}const box=$('#modal .in');if(box){box.innerHTML=logHTML();const n=$('#lgIn');if(n)n.value=keep;}}
 else if(k==='intro'){
 if(ui.introStep<2){ui.introStep++;$('#modal .in').innerHTML=introHTML();return;}
