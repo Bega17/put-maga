@@ -105,6 +105,11 @@ window.PM_CARDS={
 "id": "batch",
 "n": "Тени партий",
 "d": "Как техника прячется в данных и как её поймать"
+},
+{
+"id": "pylists",
+"n": "Змеиные списки",
+"d": "Списки и таблицы без ловушек"
 }
 ],
 "cards": [
@@ -1032,6 +1037,46 @@ window.PM_CARDS={
 "src": "F. J. Anscombe, The American Statistician, 1973",
 "en": "Four small datasets share the same means, the same variances, a correlation of 0.816 and the same regression line, yet look completely different when plotted: a line, a curve, a line with one outlier and a vertical stack. Frank Anscombe built them in 1973 to show that data must be drawn, not just summarised.",
 "et": "Anscombe's quartet"
+},
+{
+"id": "pl1",
+"s": "pylists",
+"ty": "tip",
+"t": "Одинаковые строки — одна строка",
+"x": "t = [[0] * 3] * 2 создаёт не две строки, а две ссылки на одну и ту же. Напиши t[0][0] = 5 — и получишь [[5, 0, 0], [5, 0, 0]]. Таблицу собирай так: t = [[0] * 3 for _ in range(2)] — тогда каждая строка создаётся заново.",
+"src": "Python FAQ: How do I create a multidimensional list?"
+},
+{
+"id": "pl2",
+"s": "pylists",
+"ty": "tip",
+"t": "Сначала строка, потом столбец",
+"x": "В t[i][j] первая скобка выбирает строку, вторая — элемент в ней. У таблицы из двух строк по три числа len(t) == 2 — это число строк, а len(t[0]) == 3 — число столбцов. Перепутаешь — получишь IndexError или не тот элемент.",
+"src": "Python Tutorial, 3.1.3 Lists"
+},
+{
+"id": "pl3",
+"s": "pylists",
+"ty": "tip",
+"t": "Сумма столбца — проход по строкам",
+"x": "Сумма строки i — sum(t[i]). Для столбца j нужно взять j-й элемент из каждой строки: sum(row[j] for row in t). Если строки одной длины, zip(*t) переворачивает таблицу, и [sum(col) for col in zip(*t)] — это суммы всех столбцов сразу.",
+"src": "Python Tutorial, 5.1.4 Nested List Comprehensions"
+},
+{
+"id": "pl4",
+"s": "pylists",
+"ty": "fact",
+"t": "Правая граница не входит",
+"x": "range(2, 8, 2) даёт 2, 4, 6 — восьмёрки нет. Поэтому range(len(t)) проходит индексы от 0 до len(t) − 1, то есть ровно все строки. Срезы устроены так же: t[1:3] — это элементы с индексами 1 и 2.",
+"src": "Python docs: range, Common Sequence Operations"
+},
+{
+"id": "pl5",
+"s": "pylists",
+"ty": "tip",
+"t": "Копия или та же самая таблица",
+"x": "b = a не копирует список: у одного списка просто два имени. a.copy() и a[:] создают новый внешний список, но строки внутри остаются общими. Независимая копия таблицы — [row[:] for row in a] или copy.deepcopy(a).",
+"src": "Python docs: copy — Shallow and deep copy operations"
 }
 ],
 "preds": [
