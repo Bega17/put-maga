@@ -938,7 +938,7 @@ const sp=t=>esc(t).replace(/\{s\}/g,'<b>'+esc(S.spirit)+'</b>');
 const hmTs=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
 
 /* ---------- state ---------- */
-function def(){return {v:3,hero:'Бега',spirit:'Искра',intro:false,done:{},checks:{},notes:{},spells:{},riddles:{},honest:{},diary:{},bonus:{},letters:{},sync:{},sound:false,vibe:true,tm:{},fact:{},at:{},punct:{},moves:{},wake:{},sleep:{},push:{},pushRec:{},custom:[],awards:{},seenAw:{},ep:{},chest:{},links:{},dl:{},seenCh:{},cards:{},cardFor:{},dayCard:{},chestCard:{},pred:{},setDone:{},seenCard:{},log:{},mig:{},todoSrc:[],todoOwn:[],todoDone:{},todoHide:{},todoEdit:{},todoCom:{},money:{},moneySrc:[],moneyHide:{}};}
+function def(){return {v:3,hero:'Бега',spirit:'Искра',intro:false,done:{},checks:{},notes:{},spells:{},riddles:{},honest:{},diary:{},bonus:{},letters:{},sync:{},sound:false,vibe:true,tm:{},fact:{},at:{},punct:{},moves:{},wake:{},sleep:{},push:{},pushRec:{},custom:[],awards:{},seenAw:{},ep:{},chest:{},links:{},dl:{},seenCh:{},cards:{},cardFor:{},dayCard:{},chestCard:{},pred:{},setDone:{},seenCard:{},log:{},mig:{},todoSrc:[],todoOwn:[],todoDone:{},todoHide:{},todoEdit:{},todoCom:{},money:{},moneySrc:[],moneyHide:{},inbox:{}};}
 function load(){
 const d=def();let o=null;
 try{o=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){o=null;}
@@ -1300,6 +1300,36 @@ if(JSON.stringify(L)!==JSON.stringify(S.moneySrc)){S.moneySrc=L;save();render();
 }catch(e){}
 }
 
+/* ---------- inbox: the conductor fills quest notes, spell and time from other chats ---------- */
+let ibAt=0;
+async function fetchInbox(){
+if(!tok()||Date.now()-ibAt<60000)return;
+ibAt=Date.now();
+try{
+const raw=await ghGet('inbox.json');if(!raw)return;
+const o=JSON.parse(raw),arr=o&&Array.isArray(o.items)?o.items:null;if(!arr)return;
+if(!S.inbox||typeof S.inbox!=='object'||Array.isArray(S.inbox))S.inbox={};
+const got=[];let ch=false;
+for(const v of arr.slice(0,60)){
+if(!v||typeof v.id!=='string'||typeof v.q!=='string')continue;
+const key=v.id.slice(0,40);if(S.inbox[key])continue;
+const q=QBY[v.q];if(!q||!q.ch||q.ch.date>today())continue;
+const id=q.id;let n=0;
+const nt=String(v.note||'').trim().slice(0,2000);
+if(nt){const cur=String(S.notes[id]||'').trim();if(!cur){S.notes[id]=nt;n++;}else if(cur.indexOf(nt.slice(0,60))<0){S.notes[id]=(cur+'\n\n'+nt).slice(0,2000);n++;}}
+const sp=String(v.spell||'').trim().slice(0,200);
+if(sp&&!String(S.spells[id]||'').trim()){S.spells[id]=sp;n++;}
+if(Array.isArray(v.at)&&v.at.length===2&&!atOf(q)){const f=Math.round(+v.at[0]),e=Math.round(+v.at[1]);if(isFinite(f)&&isFinite(e)&&f>=0&&f<2880&&e>f&&e-f<=1440){S.at[id]=[f,e];if(!q.any&&q.from){const date=q.ch.date,mv=S.moves[date]||(S.moves[date]={}),m=Math.round(f-tm(q.from));if(m)mv[id]=m;else delete mv[id];if(!Object.keys(mv).length)delete S.moves[date];}n++;}}
+const fm=Math.round(+v.fact);if(fm>0&&fm<=1440&&S.fact[id]==null){S.fact[id]=fm;n++;}
+S.inbox[key]=Date.now();ch=true;
+if(n)got.push(q);
+}
+if(!ch)return;
+save();render();
+if(got.length)toast(got.length===1?'Дирижёр дописал «'+got[0].t+'»'+(S.done[got[0].id]?'':' — открой и отметь'):'Дирижёр дописал квесты: '+got.length);
+}catch(e){}
+}
+
 /* ---------- quick log ---------- */
 const logOf=d=>Array.isArray(S.log[d])?S.log[d]:[];
 function logRowHTML(date){
@@ -1415,7 +1445,7 @@ await ghPut('state.json',JSON.stringify(S,null,1),'Подключение дне
 ui.ghSt='Связь есть: записи будут уходить в put-maga-diary ✓';render();
 const pend=[...new Set(Object.keys(S.diary).concat(Object.keys(S.log)))].filter(d=>!S.sync[d]||S.sync[d]<Math.max((S.diary[d]||{}).t||0,...logOf(d).map(z=>z.t)));
 for(const d of pend)await pushDiary(d,true);
-letterAt=0;fetchLetter();awAt=0;fetchAwards();tdAt=0;fetchTodo();mnAt=0;fetchMoney();
+letterAt=0;fetchLetter();awAt=0;fetchAwards();tdAt=0;fetchTodo();mnAt=0;fetchMoney();ibAt=0;fetchInbox();
 }catch(err){ui.ghSt='Не вышло: '+(err&&err.st?ghErr(err.st):'нет связи с GitHub');render();}
 }
 let letterAt=0;
@@ -1960,11 +1990,11 @@ let h='<span class="mk">Квест пройден</span><div class="mart pop">'+
 if(S.punct[q.id])h+='<p class="pun">⏱ Начал вовремя: +3</p>';
 if(q.push&&S.push[q.ch.date])h+='<p class="pun">'+(rec?'Новый рекорд: '+S.push[q.ch.date]+'! +5':'Отжиманий: '+S.push[q.ch.date])+'</p>';
 if(cid)h+=newCardHTML(cid,true);
-h+='<label class="fld" for="spIn">'+esc(q.spellQ||'Что ты теперь умеешь? Это заклинание для гримуара')+' <span>+5</span></label><textarea id="spIn" maxlength="200" rows="2" style="min-height:66px" placeholder="Например: '+esc(q.ex||'')+'"></textarea>';
+h+='<label class="fld" for="spIn">'+esc(q.spellQ||'Что ты теперь умеешь? Это заклинание для гримуара')+' <span>+5</span></label><textarea id="spIn" maxlength="200" rows="2" style="min-height:66px" placeholder="Например: '+esc(q.ex||'')+'">'+esc(S.spells[q.id]||'')+'</textarea>';
 if(askFact(q))h+=atHTML(q)+factHTML(q.id);
 return h+'<div class="acts stick"><button type="button" class="big" data-a="claim">Забрать</button></div>';
 }
-function ownDoneHTML(u){return '<span class="mk">Задача закрыта</span><div class="mart pop">'+icon('quill')+'</div><h2>'+esc(u.t)+'</h2><p>Свет за свою задачу поставит Гильдия, когда Claude прочитает дневник.</p><label class="fld" for="spIn">Что ты теперь умеешь? Это заклинание для гримуара <span>+5</span></label><textarea id="spIn" maxlength="200" rows="2" style="min-height:66px" placeholder="Например: теперь знаю, как …"></textarea>'+factHTML(u.id)+'<div class="acts stick"><button type="button" class="big" data-a="claim">Готово</button></div>';}
+function ownDoneHTML(u){return '<span class="mk">Задача закрыта</span><div class="mart pop">'+icon('quill')+'</div><h2>'+esc(u.t)+'</h2><p>Свет за свою задачу поставит Гильдия, когда Claude прочитает дневник.</p><label class="fld" for="spIn">Что ты теперь умеешь? Это заклинание для гримуара <span>+5</span></label><textarea id="spIn" maxlength="200" rows="2" style="min-height:66px" placeholder="Например: теперь знаю, как …">'+esc(S.spells[u.id]||'')+'</textarea>'+factHTML(u.id)+'<div class="acts stick"><button type="button" class="big" data-a="claim">Готово</button></div>';}
 function awardHTML(u,a){return '<span class="mk">Гильдия оценила</span><div class="mart pop">'+icon('seal')+'</div><h2>'+esc(u.t)+'</h2>'+(a.why?'<p>'+esc(a.why)+'</p>':'')+'<div class="gain">'+(a.l?'+'+a.l+' света':'без света')+'</div><div class="acts"><button type="button" class="big" data-a="mclose">Принять</button></div>';}
 function levelHTML(rankUp,ri,lv){return '<span class="mk">'+(rankUp?'Новый ранг':'Новый уровень')+'</span><div class="mart pop"><svg viewBox="0 0 120 120" aria-hidden="true">'+sigil(ri,lv)+'</svg></div><h2>'+(rankUp?RANKS[ri][1]:'Уровень '+lv)+'</h2><p>'+(rankUp?esc(S.spirit)+' светит ярче. Гильдия заметила твой путь.':'Фонарь стал чуть ярче.')+'</p><div class="acts"><button type="button" class="big" data-a="mclose">Дальше</button></div>';}
 function chapterHTML(c){return '<span class="mk">'+c.num+(c.id==='p'?' пройден':' пройдена')+' · +20 света</span><div class="ibuddy">'+buddySVG(true,'cb')+'</div><h2>'+esc(c.title)+'</h2><p>'+sp(c.end)+'</p><div class="acts"><button type="button" class="big" data-a="mclose">Дальше</button></div>';}
@@ -2173,7 +2203,7 @@ document.addEventListener('input',e=>{const el=e.target;if(el.id==='ntIn'&&ui.sh
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet();});
 document.addEventListener('toggle',e=>{const el=e.target;if(!el||!el.matches)return;if(el.matches('details.ltr'))ui.letOpen=el.open;else if(el.matches('details.dlog'))ui.dlogOpen=el.open;else if(el.matches('details.plot'))ui.plotOpen=el.open;},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#modal').hidden&&!ui.flow&&S.intro)nextModal();else if(ui.sheet)closeSheet();}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();fetchLetter();fetchAwards();fetchTodo();fetchMoney();}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();fetchLetter();fetchAwards();fetchTodo();fetchMoney();fetchInbox();}});
 addEventListener('online',()=>{if(ui.syncErr[today()])syncSoon(1500);});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['today','diary','path','lib','bag'].includes(h)&&h!==ui.tab){ui.tab=h;render();}});
 let tickN=0;
@@ -2201,7 +2231,7 @@ ui.day=today();ui.lastDay=ui.day;
 save();
 render();
 if(!S.intro)pushModal(introHTML());else{retroCards();chapterIntro();}
-fetchLetter();fetchAwards();fetchTodo();fetchMoney();
+fetchLetter();fetchAwards();fetchTodo();fetchMoney();fetchInbox();
 if(migMsg){setTimeout(()=>toast(migMsg),900);syncSoon(2500);}
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 }
